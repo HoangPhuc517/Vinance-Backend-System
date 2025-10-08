@@ -1,0 +1,55 @@
+﻿namespace ExpenseAssistant.Domain.Stores
+{
+	public static class ErrorMessages
+	{
+		#region Login Error
+		public const string ErrorMessageIncorrectEmail = "Email đã nhập không đúng.";
+		public const string ErrorMessageIncorrectPassword = "Mật khẩu đã nhập không đúng.";
+		public const string ErrorMessageUserDeleted = "Tài khoản đã bị xóa.";
+		public const string ErrorMessageUserIsUnactive = "Tài khoản đã bị ban.";
+		#endregion
+		public const string ErrorMessageUnauthorized = "Bạn chưa đăng nhập.";
+		#region Create Object Error
+		public const string ErrorMessageServiceTypeExisted = "This service type is existed.";
+		#endregion
+		public const string ErrorMessageNoPermission = "Bạn không có quyền truy cập vào tài nguyên này.";
+		public const string ErrorMessageForbidden = "Bạn không được phép chỉnh sửa dữ liệu này.";
+		public const string ErrorMessageInvalidEmail = "Email của bạn chưa được xác minh.";
+		public const string ErrorMessageEmailTaken = "Email này đã được sử dụng.";
+		public const string ErrorMessageInvalidFileType = "Loại tệp không hợp lệ.";
+		public const string ErrorMessagePhoneTaken = "Số điện thoại này đã được sử dụng.";
+		public const string ErrorMessageFileTooLarge = "Kích thước tệp vượt quá giới hạn cho phép.";
+
+		public const string ErrorMessageEmailConfirmationError = "Lỗi xảy ra khi xác thực email của bạn.";
+
+		public const string USER_NOT_FOUND = "Không tìm thấy người dùng.";
+		public const string EMAIL_ALREADY_EXISTS = "Email này đã được sử dụng.";
+		public const string USER_CREATION_FAILED = "Không thể tạo tài khoản người dùng.";
+		public const string EMAIL_ALREADY_CONFIRMED = "Email đã được xác thực.";
+		public const string EMAIL_CONFIRMATION_FAILED = "Không thể xác thực email.";
+		public const string EMAIL_SEND_FAILED = "Không thể gửi email.";
+		public const string INTERNAL_SERVER_ERROR = "Lỗi hệ thống.";
+		public const string SEND_OTP_ERROR = "Thất bại trong quá trình gửi mã OTP.";
+
+		public const string ErrorMessageLastNameRequired = "Họ và tên là bắt buộc.";
+		public const string ErrorMessageInvalidNameLength = "Độ dài họ tên phải từ 2 đến 50 ký tự.";
+
+		public const string ErrorMessageEmailRequired = "Email là bắt buộc.";
+		public const string ErrorMessageTokenRequired = "Token là bắt buộc.";
+		public const string ErrorMessageOTPRequired = "Mã OTP là bắt buộc.";
+		public const string ErrorMessageInvalidEmailFormat = "Định dạng email không hợp lệ.";
+		public const string ErrorMessageOTPLengthFormat = "Mã OTP phải chính xác 6 kí tự.";
+		public const string ErrorMessageOTPDigitFormat = "Mã OTP phải chính xác 6 chữ số.";
+
+		public const string ErrorMessagePhoneRequired = "Số điện thoại là bắt buộc.";
+		public const string ErrorMessageInvalidPhoneFormat = "Số điện thoại không hợp lệ. Phải bắt đầu bằng 0 và có 10 chữ số.";
+
+		public const string ErrorMessagePasswordRequired = "Mật khẩu là bắt buộc.";
+		public const string ErrorMessageWeakPassword = "Mật khẩu phải có ít nhất 8 ký tự, gồm 1 chữ in hoa và 1 ký tự đặc biệt.";
+
+		public const string ErrorMessageInvalidFormat = "Định dạng không hợp lệ.";
+		public const string ErrorMessageFieldRequired = "Trường này là bắt buộc.";
+		public const string ErrorMessageMinLength = "Độ dài quá ngắn.";
+		public const string ErrorMessageMaxLength = "Độ dài quá dài.";
+	}
+}

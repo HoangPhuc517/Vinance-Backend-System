@@ -1,0 +1,6 @@
+@ExpenseAssistant.Presentation_HostAddress = http://localhost:5191
+
+GET {{ExpenseAssistant.Presentation_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

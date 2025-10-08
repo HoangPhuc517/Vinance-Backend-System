@@ -1,0 +1,14 @@
+[
+  {
+    "UserId": "b1a7c1e2-1234-4cde-8a2b-123456789abc",
+    "RoleId": "1e2d3c4b-5a6f-7e8d-9c0b-1a2d3e4f5b6c"
+  },
+  {
+    "UserId": "c2b8d2e3-2345-5def-9b3c-23456789abcd",
+    "RoleId": "2f3e4d5c-6b7a-8d9e-0c1b-2a3d4e5f6b7c"
+  },
+  {
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "RoleId": "2f3e4d5c-6b7a-8d9e-0c1b-2a3d4e5f6b7c"
+  }
+] 

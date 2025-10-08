@@ -1,0 +1,12 @@
+[
+  {
+    "Id": "1e2d3c4b-5a6f-7e8d-9c0b-1a2d3e4f5b6c",
+    "Name": "Admin",
+    "NormalizedName": "ADMIN"
+  },
+  {
+    "Id": "2f3e4d5c-6b7a-8d9e-0c1b-2a3d4e5f6b7c",
+    "Name": "Member",
+    "NormalizedName": "MEMBER"
+  }
+] 

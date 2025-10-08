@@ -1,0 +1,29 @@
+{
+  "Groups": [
+    {
+      "Name": "Đăng kí",
+      "Steps": [
+        {
+          "Label": "Chạy API Register",
+          "Url": "https://localhost:7263/api/auth/register",
+          "Note": "Email phải chính xác để nhận mail confirm"
+        }
+      ]
+    },
+    {
+      "Name": "Đăng nhập",
+      "Steps": [
+        {
+          "Label": "Sử dụng API Login",
+          "Url": "https://localhost:7263/api/auth/login",
+          "Note": "Có tài khoản sẽ bật 2FA(đảm bảo tài khoản đó là sdt của mình để nhận OTP), lấy OTP sử dụng API tiếp theo"
+        },
+        {
+          "Label": "Xác thực OTP",
+          "Url": "https://localhost:7263/api/auth/verify-2fa",
+          "Note": ""
+        }
+      ]
+    }
+  ]
+}

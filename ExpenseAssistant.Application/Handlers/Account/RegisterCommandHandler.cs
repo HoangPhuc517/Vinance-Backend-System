@@ -1,0 +1,82 @@
+﻿using AutoMapper;
+using ExpenseAssistant.Domain.Bases;
+using ExpenseAssistant.Domain.Interfaces.UnitOfWork;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using System.Net;
+
+namespace ExpenseAssistant.Application.Handlers.Account
+{
+	public class RegisterCommandHandler : IRequestHandler<RegisterCommand, string>
+	{
+		private readonly IEmailService _emailService;
+		private readonly ILogger<RegisterCommandHandler> _logger;
+		private readonly UserManager<User> _userManager;
+		private readonly RoleManager<IdentityRole<Guid>> _roleManager;
+		private readonly IMapper _mapper;
+		private readonly IUnitOfWork _unitOfWork;
+
+		public RegisterCommandHandler(IEmailService emailService, ILogger<RegisterCommandHandler> logger, UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, IMapper mapper, IUnitOfWork unitOfWork)
+		{
+			_emailService = emailService;
+			_logger = logger;
+			_userManager = userManager;
+			_roleManager = roleManager;
+			_mapper = mapper;
+			_unitOfWork = unitOfWork;
+		}
+
+		public async Task<string> Handle(RegisterCommand request, CancellationToken cancellationToken)
+		{
+			#region Duplicate Check
+
+			User? user = await _userManager.FindByEmailAsync(request.RegisterRequest.Email);
+
+			if (user != null)
+			{
+				throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEmailTaken);
+			}
+
+			if (await _userManager.Users.AnyAsync(u => u.PhoneNumber == request.RegisterRequest.PhoneNumber))
+			{
+				throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessagePhoneTaken);
+			}
+			#endregion
+
+			_unitOfWork.BeginTransaction();
+			try
+			{
+				User? newUser = _mapper.Map<User>(request.RegisterRequest);
+
+				newUser.IsActive = true;
+				newUser.CreatedTime = DateTimeOffset.UtcNow; 
+				newUser.LastUpdatedTime = newUser.CreatedTime;
+				newUser.UserName = request.RegisterRequest.Email;
+				newUser.AvatarUrl = null;
+				newUser.LockoutEnabled = true;
+
+				IdentityResult? result = await _userManager.CreateAsync(newUser, request.RegisterRequest.Password);
+				if (result.Succeeded)
+				{
+
+					await _emailService.SendWelcomeEmailAsync(newUser.Email);
+					await _userManager.AddToRoleAsync(newUser, RoleEnum.Member.ToString());
+				}
+				else
+				{
+					var errors = string.Join(" | ", result.Errors.Select(e => e.Description));
+					throw new BaseException(StatusCodes.Status400BadRequest, errors);
+				}
+				await _unitOfWork.SaveAsync();
+				_unitOfWork.CommitTransaction();
+				return newUser.Id.ToString();
+			}
+			catch
+			{
+				_unitOfWork.RollBack();
+				throw;
+			}
+
+		}
+	}
+}
