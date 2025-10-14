@@ -2,13 +2,10 @@
 {
 	public abstract class BaseEntity
 	{
-		private static readonly TimeZoneInfo VietnamTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
-
 		protected BaseEntity()
 		{
 			Id = Guid.NewGuid();
-			var vietnamTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, VietnamTimeZone);
-			CreatedTime = new DateTimeOffset(vietnamTime, TimeSpan.FromHours(7));
+			CreatedTime = DateTimeOffset.UtcNow;
 			LastUpdatedTime = CreatedTime;
 		}
 
@@ -26,8 +23,7 @@
 		{
 			if (isDeleted && !IsDeleted)
 			{
-				var vietnamTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, VietnamTimeZone);
-				DeletedTime = new DateTimeOffset(vietnamTime, TimeSpan.FromHours(7));
+				DeletedTime = DateTimeOffset.UtcNow;
 				DeletedBy = deletedBy;
 			}
 			else if (!isDeleted && IsDeleted)
@@ -45,8 +41,7 @@
 			}
 			else
 			{
-				var vietnamTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, VietnamTimeZone);
-				LastUpdatedTime = new DateTimeOffset(vietnamTime, TimeSpan.FromHours(7));
+				LastUpdatedTime = DateTimeOffset.UtcNow;
 			}
 
 			LastUpdatedBy = lastModifiedBy;

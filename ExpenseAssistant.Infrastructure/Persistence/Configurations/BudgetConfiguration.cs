@@ -33,6 +33,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
 			builder.Property(b => b.CategoryId)
 				.IsRequired();
 
+
 			builder.HasIndex(b => b.UserId);
 			builder.HasIndex(b => b.CategoryId);
 			builder.HasIndex(b => b.StartDate);

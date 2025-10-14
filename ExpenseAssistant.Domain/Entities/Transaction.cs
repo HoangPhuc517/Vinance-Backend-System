@@ -6,8 +6,8 @@ namespace ExpenseAssistant.Domain.Entities
     {
         public string? Note { get; set; }
         public decimal Amount { get; set; }
-        public DateTime TransactionDate { get; set; }
-        public string? Invoice { get; set; }
+        public DateTimeOffset TransactionDate { get; set; }
+        public byte[]? Invoice { get; set; }
         public bool IsEvent { get; set; } = false;
 
         public Guid UserId { get; set; }

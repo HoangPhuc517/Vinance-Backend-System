@@ -17,6 +17,5 @@ namespace ExpenseAssistant.Domain.Entities
         public ICollection<PersonalCategory> Children { get; set; } = new List<PersonalCategory>();
         public DefaultCategory? DefaultParent { get; set; }
         public User User { get; set; } = null!;
-        public ICollection<Budget> Budgets { get; set; } = new List<Budget>();
     }
 }

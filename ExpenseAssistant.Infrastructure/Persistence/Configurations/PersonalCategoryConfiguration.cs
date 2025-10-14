@@ -17,7 +17,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .HasMaxLength(50);
 
             builder.Property(pc => pc.Icon)
-                .HasMaxLength(100);
+                .HasMaxLength(500); 
 
             builder.HasOne(pc => pc.User)
                 .WithMany(pc => pc.PersonalCategories)

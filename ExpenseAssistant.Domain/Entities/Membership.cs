@@ -4,8 +4,8 @@ namespace ExpenseAssistant.Domain.Entities
 {
     public class Membership : BaseEntity
     {
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+        public DateTimeOffset StartDate { get; set; }
+        public DateTimeOffset EndDate { get; set; }
         public bool IsAutoRenew { get; set; } = false;
 
         public Guid UserId { get; set; }
