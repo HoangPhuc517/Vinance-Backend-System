@@ -4,7 +4,7 @@ namespace ExpenseAssistant.Domain.Entities
 {
 	public class UserProfile : BaseEntity
 	{
-		public DateTime DOB { get; set; }
+		public DateTimeOffset DOB { get; set; }
 		public string Gender { get; set; }
 		public decimal Salary { get; set; }
 		public string Location { get; set; }

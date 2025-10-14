@@ -49,7 +49,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("DeletedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<DateTimeOffset>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LastUpdatedBy")
@@ -62,10 +62,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<Guid?>("PersonalCategoryId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("StartDate")
+                    b.Property<DateTimeOffset>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -76,8 +73,6 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("EndDate");
-
-                    b.HasIndex("PersonalCategoryId");
 
                     b.HasIndex("StartDate");
 
@@ -105,8 +100,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Icon")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("LastUpdatedBy")
                         .HasColumnType("text");
@@ -159,7 +154,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("DeletedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<DateTimeOffset>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LastUpdatedBy")
@@ -177,7 +172,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<DateTime>("StartDate")
+                    b.Property<DateTimeOffset>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -212,7 +207,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("DeletedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<DateTimeOffset>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsAutoRenew")
@@ -226,7 +221,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("LastUpdatedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("StartDate")
+                    b.Property<DateTimeOffset>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("SubscriptionId")
@@ -270,8 +265,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Icon")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("LastUpdatedBy")
                         .HasColumnType("text");
@@ -314,9 +309,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Attachment")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                    b.Property<byte[]>("Attachment")
+                        .HasColumnType("bytea");
 
                     b.Property<string>("Content")
                         .IsRequired()
@@ -341,10 +335,10 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Reply")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
-                    b.Property<DateTime?>("ReplyDate")
+                    b.Property<DateTimeOffset?>("ReplyDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("ReportTypeId")
@@ -425,7 +419,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<decimal>("AmountAvailable")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<DateTime?>("CompleteDate")
+                    b.Property<DateTimeOffset?>("CompleteDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CreatedBy")
@@ -440,7 +434,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("DeletedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<DateTimeOffset>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LastUpdatedBy")
@@ -456,7 +450,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<Guid>("SavingTypeId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("StartDate")
+                    b.Property<DateTimeOffset>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
@@ -504,8 +498,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Icon")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("LastUpdatedBy")
                         .HasColumnType("text");
@@ -611,9 +605,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("DeletedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Invoice")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                    b.Property<byte[]>("Invoice")
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("InvoiceContentType")
+                        .HasColumnType("text");
 
                     b.Property<bool>("IsEvent")
                         .ValueGeneratedOnAdd()
@@ -627,10 +623,10 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Note")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
-                    b.Property<DateTime>("TransactionDate")
+                    b.Property<DateTimeOffset>("TransactionDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -772,7 +768,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("CreatedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("DOB")
+                    b.Property<DateTimeOffset>("DOB")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("DeletedBy")
@@ -948,14 +944,10 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Budget", b =>
                 {
-                    b.HasOne("ExpenseAssistant.Domain.Entities.PersonalCategory", null)
-                        .WithMany("Budgets")
-                        .HasForeignKey("PersonalCategoryId");
-
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Budgets")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -976,7 +968,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Events")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -987,13 +979,13 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasOne("ExpenseAssistant.Domain.Entities.Subscription", "Subscription")
                         .WithMany("Memberships")
                         .HasForeignKey("SubscriptionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Memberships")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.Navigation("Subscription");
@@ -1016,7 +1008,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("PersonalCategories")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.Navigation("DefaultParent");
@@ -1031,13 +1023,13 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasOne("ExpenseAssistant.Domain.Entities.ReportType", "ReportType")
                         .WithMany("Reports")
                         .HasForeignKey("ReportTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Reports")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.Navigation("ReportType");
@@ -1050,13 +1042,13 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasOne("ExpenseAssistant.Domain.Entities.SavingType", "SavingType")
                         .WithMany("SavingGoals")
                         .HasForeignKey("SavingTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("SavingGoals")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.Navigation("SavingType");
@@ -1069,7 +1061,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Transactions")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1080,7 +1072,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithOne("Profile")
                         .HasForeignKey("ExpenseAssistant.Domain.Entities.UserProfile", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1146,8 +1138,6 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.PersonalCategory", b =>
                 {
-                    b.Navigation("Budgets");
-
                     b.Navigation("Children");
                 });
 

@@ -99,6 +99,9 @@
         {
             IQueryable<T> query = _dbSet;
 
+            if (predicate != null)
+                query = query.Where(predicate);
+
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 var parameter = Expression.Parameter(typeof(T), "x");
@@ -126,9 +129,6 @@
                     query = query.Where(lambda);
                 }
             }
-
-            if (predicate != null)
-                query = query.Where(predicate);
 
             if (includes != null)
                 query = includes(query);

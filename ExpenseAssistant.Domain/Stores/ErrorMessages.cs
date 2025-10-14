@@ -51,5 +51,13 @@
 		public const string ErrorMessageFieldRequired = "Trường này là bắt buộc.";
 		public const string ErrorMessageMinLength = "Độ dài quá ngắn.";
 		public const string ErrorMessageMaxLength = "Độ dài quá dài.";
-	}
+
+        #region Base Error
+        public const string ErrorMessageNotFound = "Không tìm thấy dữ liệu.";
+        #endregion
+
+        #region Server Error
+        public const string ErrorMessageInternalServerError = "Lỗi ở phái Server.";
+        #endregion
+    }
 }

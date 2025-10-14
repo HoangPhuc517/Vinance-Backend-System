@@ -1,0 +1,71 @@
+﻿
+using ExpenseAssistant.Application.Queries.Expense;
+
+namespace ExpenseAssistant.Application.Handlers.Expense
+{
+    public class ExpenseListQueryHandler : IRequestHandler<ExpenseListQuery, BasePaginatedList<ExpenseResponse>>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
+
+        public ExpenseListQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        {
+            _unitOfWork = unitOfWork;
+            _mapper = mapper;
+        }
+
+        public async Task<BasePaginatedList<ExpenseResponse>> Handle(ExpenseListQuery expenseListQuery, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var param = expenseListQuery.expenseRequest;
+
+                var startD = param.StartDate?.ToUniversalTime();
+                var endD = param.EndDate?.ToUniversalTime();
+
+                var transactionPaginatedList = await _unitOfWork.GetRepository<Transaction>()
+                    .GetPaginationWithIncludesAsync
+                    (
+                    keyword: param.Keyword,
+                    predicate: x => (param.StartDate == null || x.TransactionDate >= startD) &&
+                                     (param.EndDate == null || x.TransactionDate <= endD) &&
+                                     (param.MinAmount == null || x.Amount >= param.MinAmount) &&
+                                     (param.MaxAmount == null || x.Amount <= param.MaxAmount) &&
+                                     (param.CategoryId == null || x.CategoryId == param.CategoryId) &&
+                                     (param.UserId == null || x.UserId == param.UserId) &&
+                                     (!x.DeletedTime.HasValue),
+                    includes: null,
+                    pageIndex: param.PageNumber,
+                    pageSize: param.PageSize,
+                    orderBy: param.orderByDate != null ? (x => x.TransactionDate) : null,
+                    isDescending: param.orderByDate ?? false
+                    );
+
+                var expensePaginatedList = _mapper.Map<BasePaginatedList<ExpenseResponse>>(transactionPaginatedList);
+
+                if (expensePaginatedList.Items.Any())
+                {
+                    var categoryIds = expensePaginatedList.Items.Select(e => e.CategoryId).Distinct().ToList();
+
+                    var categories = await _unitOfWork.GetRepository<DefaultCategory>()
+                                                      .Entities
+                                                      .Where(c => categoryIds.Contains(c.Id))
+                                                      .ToDictionaryAsync(c => c.Id, c => c.Name);
+
+                    foreach (var expense in expensePaginatedList.Items)
+                    {
+                        expense.CategoryName = categories.TryGetValue(expense.CategoryId, out var name)
+                            ? name
+                            : "Không xác định";
+                    }
+                }
+
+                return expensePaginatedList;
+            }
+            catch
+            {
+                throw;
+            }
+        }
+    }
+}

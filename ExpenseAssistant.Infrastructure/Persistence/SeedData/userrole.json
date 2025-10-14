@@ -10,5 +10,9 @@
   {
     "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
     "RoleId": "2f3e4d5c-6b7a-8d9e-0c1b-2a3d4e5f6b7c"
+  },
+  {
+    "UserId": "b274c9a7-a01b-4acb-924f-a3f872b02c1b",
+    "RoleId": "2f3e4d5c-6b7a-8d9e-0c1b-2a3d4e5f6b7c"
   }
 ] 

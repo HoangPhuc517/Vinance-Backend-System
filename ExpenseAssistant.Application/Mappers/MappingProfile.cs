@@ -6,7 +6,18 @@ namespace ExpenseAssistant.Application.Mappers
 	{
 		public MappingProfile()
 		{
-			CreateMap<User, RegisterRequest>().ReverseMap();
-		}
-	}
+            #region User Mappings
+            CreateMap<User, RegisterRequest>().ReverseMap();
+            #endregion
+
+            #region Transaction Mappings
+            CreateMap<CreateExpenseRequest, Transaction>()
+                .ForMember(dest => dest.Invoice, opt => opt.Ignore());
+            CreateMap<Transaction, ExpenseResponse>().ReverseMap();
+            CreateMap<Transaction, ExpenseDetailResponse>();
+            CreateMap<UpdateExpenseRequest, Transaction>();
+            CreateMap<BasePaginatedList<Transaction>, BasePaginatedList<ExpenseResponse>>();
+            #endregion
+        }
+    }
 }

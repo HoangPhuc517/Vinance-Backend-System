@@ -7,8 +7,8 @@ namespace ExpenseAssistant.Domain.Entities
         public string? Note { get; set; }
         public decimal Amount { get; set; }
         public decimal AmountUsed { get; set; } = 0;
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+        public DateTimeOffset StartDate { get; set; }
+        public DateTimeOffset EndDate { get; set; }
 
         public Guid UserId { get; set; }
         public Guid CategoryId { get; set; }
