@@ -7,9 +7,9 @@ namespace ExpenseAssistant.Domain.Entities
     {
         public string Title { get; set; } = string.Empty;
         public string Content { get; set; } = string.Empty;
-        public string? Attachment { get; set; }
+        public byte[]? Attachment { get; set; }
         public string? Reply { get; set; }
-        public DateTime? ReplyDate { get; set; }
+        public DateTimeOffset? ReplyDate { get; set; }
         public string Status { get; set; } = ReportStatus.Pending.ToString();
 
         public Guid UserId { get; set; }

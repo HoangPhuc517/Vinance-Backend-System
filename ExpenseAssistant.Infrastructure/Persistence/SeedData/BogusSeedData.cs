@@ -17,15 +17,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
             return dateTime.HasValue ? ToUtc(dateTime.Value) : null;
         }
 
-        private static DateTime ToUtcDateTime(DateTime dateTime)
-        {
-            return DateTime.SpecifyKind(dateTime.Date, DateTimeKind.Utc);
-        }
-
-        private static DateTime? ToUtcDateTimeNullable(DateTime? dateTime)
-        {
-            return dateTime.HasValue ? ToUtcDateTime(dateTime.Value) : null;
-        }
         private static bool TableExists(DatabaseContext context, string tableName)
         {
             try
@@ -141,8 +132,8 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                 {
                     var membershipFaker = new Faker<Membership>()
                         .RuleFor(m => m.Id, f => Guid.NewGuid())
-                        .RuleFor(m => m.StartDate, f => ToUtcDateTime(f.Date.Past(1)))
-                        .RuleFor(m => m.EndDate, (f, m) => ToUtcDateTime(m.StartDate.AddDays(f.Random.Int(30, 365))))
+                        .RuleFor(m => m.StartDate, f => ToUtc(f.Date.Past(1)))
+                        .RuleFor(m => m.EndDate, (f, m) => ToUtc(m.StartDate.DateTime.AddDays(f.Random.Int(30, 365))))
                         .RuleFor(m => m.IsAutoRenew, f => f.Random.Bool())
                         .RuleFor(m => m.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(m => m.SubscriptionId, f => f.PickRandom(subscriptions).Id)
@@ -205,8 +196,8 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         .RuleFor(b => b.Note, f => f.Lorem.Sentence())
                         .RuleFor(b => b.Amount, f => f.Random.Decimal(100000, 5000000))
                         .RuleFor(b => b.AmountUsed, f => f.Random.Decimal(0, 3000000))
-                        .RuleFor(b => b.StartDate, f => ToUtcDateTime(f.Date.Recent(30)))
-                        .RuleFor(b => b.EndDate, (f, b) => ToUtcDateTime(b.StartDate.AddDays(f.Random.Int(30, 90))))
+                        .RuleFor(b => b.StartDate, f => ToUtc(f.Date.Recent(30)))
+                        .RuleFor(b => b.EndDate, (f, b) => ToUtc(b.StartDate.DateTime.AddDays(f.Random.Int(30, 90))))
                         .RuleFor(b => b.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(b => b.CategoryId, f => 
                         {
@@ -254,8 +245,8 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         })
                         .RuleFor(t => t.Note, f => f.Lorem.Sentence())
                         .RuleFor(t => t.Amount, f => f.Random.Decimal(10000, 2000000))
-                        .RuleFor(t => t.TransactionDate, f => ToUtcDateTime(f.Date.Past(30)))
-                        .RuleFor(t => t.Invoice, f => f.Random.Bool(0.3f) ? f.System.FileName() : null)
+                        .RuleFor(t => t.TransactionDate, f => ToUtc(f.Date.Past(30)))
+                        .RuleFor(t => t.Invoice, f => f.Random.Bool(0.3f) ? System.Text.Encoding.UTF8.GetBytes(f.System.FileName()) : null)
                         .RuleFor(t => t.IsEvent, f => f.Random.Bool(0.1f))
                         .RuleFor(t => t.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(t => t.CreatedBy, "System")
@@ -284,9 +275,9 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         .RuleFor(sg => sg.TargetAmount, f => f.Random.Decimal(1000000, 50000000))
                         .RuleFor(sg => sg.AmountAvailable, f => f.Random.Decimal(0, 25000000))
                         .RuleFor(sg => sg.Note, f => f.Lorem.Sentence())
-                        .RuleFor(sg => sg.StartDate, f => ToUtcDateTime(f.Date.Past(1)))
-                        .RuleFor(sg => sg.EndDate, (f, sg) => ToUtcDateTime(sg.StartDate.AddDays(f.Random.Int(180, 1095))))
-                        .RuleFor(sg => sg.CompleteDate, f => f.Random.Bool(0.2f) ? ToUtcDateTime(f.Date.Recent(30)) : null)
+                        .RuleFor(sg => sg.StartDate, f => ToUtc(f.Date.Past(1)))
+                        .RuleFor(sg => sg.EndDate, (f, sg) => ToUtc(sg.StartDate.DateTime.AddDays(f.Random.Int(180, 1095))))
+                        .RuleFor(sg => sg.CompleteDate, f => f.Random.Bool(0.2f) ? ToUtc(f.Date.Recent(30)) : null)
                         .RuleFor(sg => sg.Status, f => f.PickRandom(new[] { "Active", "Completed", "Paused" }))
                         .RuleFor(sg => sg.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(sg => sg.SavingTypeId, f => f.PickRandom(savingTypes).Id)
@@ -318,8 +309,8 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         }))
                         .RuleFor(e => e.Amount, f => f.Random.Decimal(500000, 10000000))
                         .RuleFor(e => e.Note, f => f.Lorem.Sentence())
-                        .RuleFor(e => e.StartDate, f => ToUtcDateTime(f.Date.Future(1)))
-                        .RuleFor(e => e.EndDate, (f, e) => ToUtcDateTime(e.StartDate.AddDays(f.Random.Int(1, 7))))
+                        .RuleFor(e => e.StartDate, f => ToUtc(f.Date.Future(1)))
+                        .RuleFor(e => e.EndDate, (f, e) => ToUtc(e.StartDate.DateTime.AddDays(f.Random.Int(1, 7))))
                         .RuleFor(e => e.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(e => e.CreatedBy, "System")
                         .RuleFor(e => e.CreatedTime, f => ToUtc(f.Date.Past(1)))
@@ -346,9 +337,9 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         .RuleFor(r => r.Id, f => Guid.NewGuid())
                         .RuleFor(r => r.Title, f => f.Lorem.Sentence(3))
                         .RuleFor(r => r.Content, f => f.Lorem.Paragraphs(2))
-                        .RuleFor(r => r.Attachment, f => f.Random.Bool(0.3f) ? f.System.FileName() : null)
+                        .RuleFor(r => r.Attachment, f => f.Random.Bool(0.3f) ? System.Text.Encoding.UTF8.GetBytes(f.System.FileName()) : null)
                         .RuleFor(r => r.Reply, f => f.Random.Bool(0.6f) ? f.Lorem.Paragraph() : null)
-                        .RuleFor(r => r.ReplyDate, (f, r) => r.Reply != null ? ToUtcDateTime(f.Date.Recent(10)) : null)
+                        .RuleFor(r => r.ReplyDate, (f, r) => r.Reply != null ? ToUtc(f.Date.Recent(10)) : null)
                         .RuleFor(r => r.Status, f => f.PickRandom(new[] { "Pending", "In Progress", "Resolved", "Closed" }))
                         .RuleFor(r => r.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(r => r.ReportTypeId, f => f.PickRandom(reportTypes).Id)

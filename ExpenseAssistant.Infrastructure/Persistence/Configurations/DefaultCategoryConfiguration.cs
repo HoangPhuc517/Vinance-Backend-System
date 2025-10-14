@@ -17,7 +17,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .HasMaxLength(50);
 
             builder.Property(dc => dc.Icon)
-                .HasMaxLength(100);
+                .HasMaxLength(500);
 
             builder.HasOne(dc => dc.Parent)
                 .WithMany(dc => dc.Children)

@@ -20,8 +20,8 @@
     "PhoneNumber": "0123456789",
     "PhoneNumberConfirmed": false,
     "TwoFactorEnabled": false,
-    "LockoutEnd": true,
-    "LockoutEnabled": false,
+    "LockoutEnd": null,
+    "LockoutEnabled": true,
     "AccessFailedCount": 0,
     "IsActive": true
   },
@@ -46,7 +46,7 @@
     "PhoneNumber": "0987654321",
     "PhoneNumberConfirmed": false,
     "TwoFactorEnabled": true,
-    "LockoutEnd": true,
+    "LockoutEnd": null,
     "LockoutEnabled": true,
     "AccessFailedCount": 0,
     "IsActive": true
@@ -72,8 +72,8 @@
     "PhoneNumber": "0111222333",
     "PhoneNumberConfirmed": true,
     "TwoFactorEnabled": false,
-    "LockoutEnd": true,
-    "LockoutEnabled": false,
+    "LockoutEnd": null,
+    "LockoutEnabled": true,
     "AccessFailedCount": 0,
     "IsActive": true
   }

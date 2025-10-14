@@ -16,10 +16,10 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .IsRequired();
 
             builder.Property(t => t.Note)
-                .HasMaxLength(500);
+                .HasMaxLength(255);
 
             builder.Property(t => t.Invoice)
-                .HasMaxLength(255);
+                .HasColumnType("bytea"); 
 
             builder.Property(t => t.IsEvent)
                 .IsRequired()
