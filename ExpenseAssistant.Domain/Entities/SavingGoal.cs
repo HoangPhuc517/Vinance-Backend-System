@@ -8,9 +8,9 @@ namespace ExpenseAssistant.Domain.Entities
         public decimal TargetAmount { get; set; }
         public decimal AmountAvailable { get; set; } = 0;
         public string? Note { get; set; }
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
-        public DateTime? CompleteDate { get; set; }
+        public DateTimeOffset StartDate { get; set; }
+        public DateTimeOffset EndDate { get; set; }
+        public DateTimeOffset? CompleteDate { get; set; }
         public string Status { get; set; } = SavingGoalStatus.Active.ToString();
 
         // Foreign Keys

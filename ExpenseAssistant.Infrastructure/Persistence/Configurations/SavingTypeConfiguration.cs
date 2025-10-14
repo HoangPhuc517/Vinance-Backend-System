@@ -13,7 +13,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .HasMaxLength(255);
 
             builder.Property(st => st.Icon)
-                .HasMaxLength(100);
+                .HasMaxLength(500); 
 
             builder.Property(st => st.Status)
                 .IsRequired()
