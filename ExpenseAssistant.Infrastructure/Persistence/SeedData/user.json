@@ -76,5 +76,31 @@
     "LockoutEnabled": true,
     "AccessFailedCount": 0,
     "IsActive": true
+  },
+  {
+    "Id": "b274c9a7-a01b-4acb-924f-a3f872b02c1b",
+    "FullName": "HoangPhuc",
+    "Email": "hg@gmail.com",
+    "AvatarUrl": null,
+    "FacebookId": null,
+    "GoogleId": null,
+    "AvailablePlan": 15,
+    "CreatedTime": "2024-06-02T03:00:00Z",
+    "LastUpdatedTime": "2024-06-02T03:00:00Z",
+    "DeletedTime": null,
+    "UserName": "hg@gmail.com",
+    "NormalizedUserName": "HG@GMAIL.COM",
+    "NormalizedEmail": "HG@GMAIL.COM",
+    "EmailConfirmed": true,
+    "PasswordHash": "AQAAAAIAAYagAAAAEB9eEk9glzvoiGh8LzmI/eWKgqa1OQz5RVKlkVz8pTiWXI1XTZiLPW4oUMsUZxPMKg==",
+    "SecurityStamp": "424RMQYW2KGLTVD4NPWO6SYPQ3GOSGYG",
+    "ConcurrencyStamp": "c8dbad67-4b93-4b01-ac23-199379a39b61",
+    "PhoneNumber": "0337523349",
+    "PhoneNumberConfirmed": false,
+    "TwoFactorEnabled": false,
+    "LockoutEnd": null,
+    "LockoutEnabled": true,
+    "AccessFailedCount": 0,
+    "IsActive": true
   }
 ]

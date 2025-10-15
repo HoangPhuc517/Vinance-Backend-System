@@ -23,6 +23,7 @@ global using ExpenseAssistant.Presentation.MiddleWares;
 global using ExpenseAssistant.Application.DTOs.Requests;
 global using ExpenseAssistant.Application.DTOs.Responses;
 global using ExpenseAssistant.Application.Commands.Account;
+global using ExpenseAssistant.Application.Commands.Expense;
 global using ExpenseAssistant.Infrastructure.Persistence.SeedData;
 global using ExpenseAssistant.Domain.Stores;
 global using Microsoft.AspNetCore.Authentication.Cookies;

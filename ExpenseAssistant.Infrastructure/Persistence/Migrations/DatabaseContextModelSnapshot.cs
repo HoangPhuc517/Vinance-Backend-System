@@ -608,6 +608,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<byte[]>("Invoice")
                         .HasColumnType("bytea");
 
+                    b.Property<string>("InvoiceContentType")
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsEvent")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
