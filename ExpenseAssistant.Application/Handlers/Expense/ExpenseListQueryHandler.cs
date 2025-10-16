@@ -7,11 +7,13 @@ namespace ExpenseAssistant.Application.Handlers.Expense
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly ICategoryLookupService _categoryLookupService;
 
-        public ExpenseListQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        public ExpenseListQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryLookupService categoryLookupService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _categoryLookupService = categoryLookupService;
         }
 
         public async Task<BasePaginatedList<ExpenseResponse>> Handle(ExpenseListQuery expenseListQuery, CancellationToken cancellationToken)
@@ -45,12 +47,12 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 if (expensePaginatedList.Items.Any())
                 {
-                    var categoryIds = expensePaginatedList.Items.Select(e => e.CategoryId).Distinct().ToList();
+                    var categoryIds = expensePaginatedList.Items
+                                                          .Select(e => e.CategoryId)
+                                                          .Distinct()
+                                                          .ToList();
 
-                    var categories = await _unitOfWork.GetRepository<DefaultCategory>()
-                                                      .Entities
-                                                      .Where(c => categoryIds.Contains(c.Id))
-                                                      .ToDictionaryAsync(c => c.Id, c => c.Name);
+                    var categories = await _categoryLookupService.GetCategoryNamesAsync(categoryIds);
 
                     foreach (var expense in expensePaginatedList.Items)
                     {

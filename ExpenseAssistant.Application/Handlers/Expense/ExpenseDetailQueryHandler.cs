@@ -7,42 +7,38 @@ namespace ExpenseAssistant.Application.Handlers.Expense
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        private readonly ICategoryLookupService _categoryLookupService;
+        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryLookupService categoryLookupService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _categoryLookupService = categoryLookupService;
         }
         public async Task<ExpenseDetailResponse> Handle(ExpenseDetailQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var transaction = _unitOfWork.GetRepository<Transaction>()
-                                             .Entities
-                                             .FirstOrDefault(x => x.Id == request.expenseId
-                                                               && !x.DeletedTime.HasValue);
-                
+                var transaction = await _unitOfWork.GetRepository<Transaction>()
+                                                   .Entities
+                                                   .FirstOrDefaultAsync(x => x.Id == request.expenseId
+                                                                          && !x.DeletedTime.HasValue);
+
                 if (transaction == null)
                 {
                     throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
                 }
-                else
+
+                var expenseDetailResponse = _mapper.Map<ExpenseDetailResponse>(transaction);
+
+                expenseDetailResponse.CategoryName = await _categoryLookupService.GetCategoryNameAsync(transaction.CategoryId);
+
+                if (transaction.Invoice != null && !string.IsNullOrEmpty(transaction.InvoiceContentType))
                 {
-                    var expenseDetailResponse = _mapper.Map<ExpenseDetailResponse>(transaction);
-
-                    var categoryName = (await _unitOfWork.GetRepository<DefaultCategory>()
-                                                 .Entities
-                                                 .FirstOrDefaultAsync(c => c.Id == transaction.CategoryId))
-                                                 ?.Name;
-                    expenseDetailResponse.CategoryName = categoryName;
-
-                    if (transaction.Invoice != null && !string.IsNullOrEmpty(transaction.InvoiceContentType))
-                    {
-                        expenseDetailResponse.InvoiceBase64 =
-                            $"data:{transaction.InvoiceContentType};base64,{Convert.ToBase64String(transaction.Invoice)}";
-                    }
-
-                    return expenseDetailResponse;
+                    expenseDetailResponse.InvoiceBase64 =
+                        $"data:{transaction.InvoiceContentType};base64,{Convert.ToBase64String(transaction.Invoice)}";
                 }
+
+                return expenseDetailResponse;
             }
             catch
             {
