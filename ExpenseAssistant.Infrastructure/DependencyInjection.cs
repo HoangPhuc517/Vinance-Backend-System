@@ -23,6 +23,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IWhisperService, WhisperService>();
 			services.AddScoped<IGeminiService, GeminiService>();
 			services.AddScoped<IUserContextService, UserContextService>();
+			services.AddScoped<IRsaService, RsaService>();
 
 			return services;
 		}

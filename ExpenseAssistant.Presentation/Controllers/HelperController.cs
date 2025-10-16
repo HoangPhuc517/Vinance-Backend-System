@@ -1,3 +1,6 @@
+using ExpenseAssistant.Application.Services;
+using ExpenseAssistant.Infrastructure.Services;
+
 namespace ExpenseAssistant.Presentation.Controllers
 {
 	[ApiController]
@@ -7,15 +10,18 @@ namespace ExpenseAssistant.Presentation.Controllers
 		private readonly IWebHostEnvironment _env;
 		private readonly IHttpClientFactory _httpClientFactory;
 		private readonly GeminiOptions _geminiOptions;
+		private readonly IRsaService _rsaService;
 
 		public HelperController(
 			IWebHostEnvironment env,
 			IHttpClientFactory httpClientFactory,
-			IOptions<GeminiOptions> geminiOptions)
+			IOptions<GeminiOptions> geminiOptions,
+			IRsaService rsaService)
 		{
 			_env = env;
 			_httpClientFactory = httpClientFactory;
 			_geminiOptions = geminiOptions.Value;
+            _rsaService = rsaService;
 		}
 
 		[HttpGet("flows")]
@@ -189,5 +195,38 @@ Nhiệm vụ: Sinh ra JSON request body **CHÍNH XÁC** theo schema cho trước
 			public string? Url { get; set; }
 			public string? Note { get; set; }
 		}
+
+
+		[HttpPost("rsa/test")]
+		public async Task<IActionResult> TestRsa([FromBody] string request)
+		{
+            if (string.IsNullOrWhiteSpace(request))
+                return BadRequest("Request is empty.");
+
+            try
+            {
+                // Mã hóa
+                var encrypted = _rsaService.Encrypt(request);
+
+                // Giải mã
+                var decrypted = _rsaService.Decrypt(encrypted);
+
+                // Trả về kết quả
+                return Ok(new
+                {
+                    Original = request,
+                    Encrypted = encrypted,
+                    Decrypted = decrypted
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    Message = "RSA test failed.",
+                    Error = ex.Message
+                });
+            }
+        }
 	}
 }
