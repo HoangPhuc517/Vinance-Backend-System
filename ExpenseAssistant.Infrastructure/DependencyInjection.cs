@@ -24,6 +24,8 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IGeminiService, GeminiService>();
 			services.AddScoped<IUserContextService, UserContextService>();
 			services.AddScoped<IRsaService, RsaService>();
+			services.AddScoped<ICategoryLookupService, CategoryLookupService>();
+
 
 			return services;
 		}

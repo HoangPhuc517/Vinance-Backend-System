@@ -8,11 +8,13 @@ namespace ExpenseAssistant.Application.Handlers.Expense
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly ICategoryLookupService _categoryLookupService;
 
-        public UpdateExpenseCommandHandler(IUnitOfWork unitOfWork, IMapper mapper)
+        public UpdateExpenseCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryLookupService categoryLookupService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _categoryLookupService = categoryLookupService;
         }
 
         public async Task<ExpenseDetailResponse> Handle(UpdateExpenseCommand request, CancellationToken cancellationToken)
@@ -38,11 +40,11 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var expenseDetail = _mapper.Map<ExpenseDetailResponse>(expense);
 
-                var categoryName = (await _unitOfWork.GetRepository<DefaultCategory>()
-                                                 .Entities
-                                                 .FirstOrDefaultAsync(c => c.Id == expense.CategoryId))
-                                                 ?.Name;
-                expenseDetail.CategoryName = categoryName;
+                var category = await _categoryLookupService.GetCategoryAsync(expense.CategoryId);
+
+                expenseDetail.CategoryName = category?.Name ?? "Không xác định";
+                expenseDetail.CategoryIcon = category?.Icon;
+
 
                 if (expense.Invoice != null && !string.IsNullOrEmpty(expense.InvoiceContentType))
                 {

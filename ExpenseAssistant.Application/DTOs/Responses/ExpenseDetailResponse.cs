@@ -10,6 +10,7 @@
         public Guid UserId { get; set; }
         public Guid CategoryId { get; set; }
         public string CategoryName { get; set; }
+        public string? CategoryIcon { get; set; }
         public DateTimeOffset LastUpdatedTime { get; set; }
         public string? InvoiceBase64 { get; set; } = null;
     }

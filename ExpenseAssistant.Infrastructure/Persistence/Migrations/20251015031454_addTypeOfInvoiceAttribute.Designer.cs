@@ -84,7 +84,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.ToTable("Budgets", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategorys", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -956,9 +956,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategorys", b =>
                 {
-                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategory", "Parent")
+                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategorys", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -998,7 +998,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.PersonalCategory", b =>
                 {
-                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategory", "DefaultParent")
+                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategorys", "DefaultParent")
                         .WithMany("PersonalCategories")
                         .HasForeignKey("DefaultParentId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -1132,7 +1132,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategorys", b =>
                 {
                     b.Navigation("Children");
 
