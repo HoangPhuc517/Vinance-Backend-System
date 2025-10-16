@@ -52,15 +52,23 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                                                           .Distinct()
                                                           .ToList();
 
-                    var categories = await _categoryLookupService.GetCategoryNamesAsync(categoryIds);
+                    var categories = await _categoryLookupService.GetCategoriesAsync(categoryIds);
 
                     foreach (var expense in expensePaginatedList.Items)
                     {
-                        expense.CategoryName = categories.TryGetValue(expense.CategoryId, out var name)
-                            ? name
-                            : "Không xác định";
+                        if (categories.TryGetValue(expense.CategoryId, out var category))
+                        {
+                            expense.CategoryName = category.Name;
+                            expense.CategoryIcon = category.Icon;
+                        }
+                        else
+                        {
+                            expense.CategoryName = "Không xác định";
+                            expense.CategoryIcon = null;
+                        }
                     }
                 }
+
 
                 return expensePaginatedList;
             }

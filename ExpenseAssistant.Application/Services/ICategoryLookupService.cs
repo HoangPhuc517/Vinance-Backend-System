@@ -2,7 +2,7 @@
 {
     public interface ICategoryLookupService
     {
-        Task<string> GetCategoryNameAsync(Guid categoryId);
-        Task<Dictionary<Guid, string>> GetCategoryNamesAsync(IEnumerable<Guid> categoryIds);
+        Task<CategoryLookupResponse> GetCategoryAsync(Guid categoryId);
+        Task<Dictionary<Guid, CategoryLookupResponse>> GetCategoriesAsync(IEnumerable<Guid> categoryIds);
     }
 }

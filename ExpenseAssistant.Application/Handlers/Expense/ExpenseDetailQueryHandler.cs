@@ -30,7 +30,10 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var expenseDetailResponse = _mapper.Map<ExpenseDetailResponse>(transaction);
 
-                expenseDetailResponse.CategoryName = await _categoryLookupService.GetCategoryNameAsync(transaction.CategoryId);
+                var category = await _categoryLookupService.GetCategoryAsync(transaction.CategoryId);
+
+                expenseDetailResponse.CategoryName = category?.Name ?? "Không xác định";
+                expenseDetailResponse.CategoryIcon = category?.Icon;
 
                 if (transaction.Invoice != null && !string.IsNullOrEmpty(transaction.InvoiceContentType))
                 {

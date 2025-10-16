@@ -9,6 +9,7 @@
         public bool IsEvent { get; set; }
         public Guid CategoryId { get; set; }
         public string CategoryName { get; set; } = null!;
+        public string? CategoryIcon { get; set; }
         public DateTimeOffset LastUpdatedTime { get; set; }
     }
 }

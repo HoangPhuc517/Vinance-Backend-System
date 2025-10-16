@@ -9,51 +9,98 @@
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<string> GetCategoryNameAsync(Guid categoryId)
+        public async Task<CategoryLookupResponse?> GetCategoryAsync(Guid categoryId)
         {
             if (categoryId == Guid.Empty)
-                return "Không xác định";
+                return new CategoryLookupResponse { Name = "Không xác định" };
 
+            
             var defaultCategory = await _unitOfWork.GetRepository<DefaultCategory>()
                                                    .Entities
                                                    .AsNoTracking()
                                                    .FirstOrDefaultAsync(c => c.Id == categoryId);
 
             if (defaultCategory != null)
-                return defaultCategory.Name;
+            {
+                return new CategoryLookupResponse
+                {
+                    Name = defaultCategory.Name,
+                    Type = defaultCategory.Type.ToString(),
+                    Icon = defaultCategory.Icon,
+                    ParentId = defaultCategory.ParentId
+                };
+            }
 
+            
             var personalCategory = await _unitOfWork.GetRepository<PersonalCategory>()
                                                     .Entities
                                                     .AsNoTracking()
                                                     .FirstOrDefaultAsync(c => c.Id == categoryId);
 
-            return personalCategory?.Name ?? "Không xác định";
+            if (personalCategory != null)
+            {
+                return new CategoryLookupResponse
+                {
+                    Name = personalCategory.Name,
+                    Type = personalCategory.Type.ToString(),
+                    Icon = personalCategory.Icon,
+                    ParentId = personalCategory.ParentId,
+                    DefaultParentId = personalCategory.DefaultParentId,
+                    UserId = personalCategory.UserId
+                };
+            }
+
+            return new CategoryLookupResponse { Name = "Không xác định" };
         }
 
-        public async Task<Dictionary<Guid, string>> GetCategoryNamesAsync(IEnumerable<Guid> categoryIds)
+        public async Task<Dictionary<Guid, CategoryLookupResponse>> GetCategoriesAsync(IEnumerable<Guid> categoryIds)
         {
             var ids = categoryIds.Distinct().ToList();
             if (!ids.Any())
-                return new Dictionary<Guid, string>();
+                return new Dictionary<Guid, CategoryLookupResponse>();
 
             var defaultCategories = await _unitOfWork.GetRepository<DefaultCategory>()
                                                      .Entities
                                                      .AsNoTracking()
                                                      .Where(c => ids.Contains(c.Id))
-                                                     .Select(c => new { c.Id, c.Name })
+                                                     .Select(c => new
+                                                     {
+                                                         c.Id,
+                                                         Response = new CategoryLookupResponse
+                                                         {
+                                                             Name = c.Name,
+                                                             Type = c.Type.ToString(),
+                                                             Icon = c.Icon,
+                                                             ParentId = c.ParentId
+                                                         }
+                                                     })
                                                      .ToListAsync();
 
             var personalCategories = await _unitOfWork.GetRepository<PersonalCategory>()
                                                       .Entities
                                                       .AsNoTracking()
                                                       .Where(c => ids.Contains(c.Id))
-                                                      .Select(c => new { c.Id, c.Name })
+                                                      .Select(c => new
+                                                      {
+                                                          c.Id,
+                                                          Response = new CategoryLookupResponse
+                                                          {
+                                                              Name = c.Name,
+                                                              Type = c.Type.ToString(),
+                                                              Icon = c.Icon,
+                                                              ParentId = c.ParentId,
+                                                              DefaultParentId = c.DefaultParentId,
+                                                              UserId = c.UserId
+                                                          }
+                                                      })
                                                       .ToListAsync();
 
-            return defaultCategories
-                    .Concat(personalCategories)
-                    .GroupBy(c => c.Id)
-                    .ToDictionary(g => g.Key, g => g.Last().Name);
+            var result = defaultCategories
+                .Concat(personalCategories)
+                .ToDictionary(x => x.Id, x => x.Response);
+
+            return result;
         }
+
     }
 }

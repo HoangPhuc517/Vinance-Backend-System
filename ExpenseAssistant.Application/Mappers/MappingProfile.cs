@@ -18,6 +18,11 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<UpdateExpenseRequest, Transaction>();
             CreateMap<BasePaginatedList<Transaction>, BasePaginatedList<ExpenseResponse>>();
             #endregion
+
+            #region Category Mappings
+            CreateMap<CreateDefaultCategoryRequest, DefaultCategory>()
+                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
+            #endregion
         }
     }
 }
