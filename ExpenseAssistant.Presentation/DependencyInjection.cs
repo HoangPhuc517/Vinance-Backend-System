@@ -11,6 +11,7 @@
 			services.Configure<MailOptions>(configuration.GetSection(MailOptions.SectionName));
 			services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
 			services.Configure<WhisperOptions>(configuration.GetSection(WhisperOptions.SectionName));
+			services.Configure<RSAOptions>(configuration.GetSection(RSAOptions.SectionName));
 
 
 			services.AddApplicationDI()
