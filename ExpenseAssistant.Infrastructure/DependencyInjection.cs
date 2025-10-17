@@ -1,5 +1,6 @@
-﻿
+﻿using ExpenseAssistant.Infrastructure.Serialization;
 using ExpenseAssistant.Infrastructure.Services;
+using System.Text.Json;
 
 namespace ExpenseAssistant.Infrastructure
 {
@@ -23,8 +24,24 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IWhisperService, WhisperService>();
 			services.AddScoped<IGeminiService, GeminiService>();
 			services.AddScoped<IUserContextService, UserContextService>();
+            services.AddScoped<IBudgetService, BudgetService>();
+            services.AddJsonSerializerOptions();
 
 			return services;
 		}
-	}
+
+        public static void AddJsonSerializerOptions(this IServiceCollection services)
+        {
+            var jsonOptions = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+                Converters =
+                {
+                    new DateTimeOffsetJsonConverter()
+                }
+            };
+
+            services.AddSingleton(jsonOptions);
+        }
+    }
 }
