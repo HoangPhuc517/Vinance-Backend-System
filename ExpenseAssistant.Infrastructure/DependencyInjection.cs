@@ -24,6 +24,9 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IWhisperService, WhisperService>();
 			services.AddScoped<IGeminiService, GeminiService>();
 			services.AddScoped<IUserContextService, UserContextService>();
+			services.AddScoped<IRsaService, RsaService>();
+			services.AddScoped<ICategoryLookupService, CategoryLookupService>();
+
             services.AddScoped<IBudgetService, BudgetService>();
             services.AddJsonSerializerOptions();
 

@@ -27,6 +27,10 @@ namespace ExpenseAssistant.Application.Mappers
                 .ForMember(dest => dest.CategoryIcon, opt => opt.Ignore());
             CreateMap<BasePaginatedList<Budget>, BasePaginatedList<BudgetListItemDto>>();
             #endregion
+            #region Category Mappings
+            CreateMap<CreateDefaultCategoryRequest, DefaultCategory>()
+                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
+            #endregion
         }
     }
 }
