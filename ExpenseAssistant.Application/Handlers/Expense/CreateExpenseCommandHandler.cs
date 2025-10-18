@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-
-namespace ExpenseAssistant.Application.Handlers.Expense
+﻿namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand, Guid>
     {

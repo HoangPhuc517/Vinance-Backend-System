@@ -1,7 +1,4 @@
-﻿
-using ExpenseAssistant.Application.Queries.Expense;
-
-namespace ExpenseAssistant.Application.Handlers.Expense
+﻿namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class ExpenseListQueryHandler : IRequestHandler<ExpenseListQuery, BasePaginatedList<ExpenseResponse>>
     {
@@ -52,7 +49,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                                                           .Distinct()
                                                           .ToList();
 
-                    var categories = await _categoryLookupService.GetCategoriesAsync(categoryIds);
+                    var categories = await _categoryLookupService.GetCategoriesAsync(categoryIds, null);
 
                     foreach (var expense in expensePaginatedList.Items)
                     {

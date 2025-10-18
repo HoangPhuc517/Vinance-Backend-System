@@ -57,6 +57,12 @@
 
         #region Base Error
         public const string ErrorMessageNotFound = "Không tìm thấy dữ liệu.";
+		public const string ErrorMessageAlreadyExists = "Dữ liệu đã tồn tại.";
+        #endregion
+
+        #region Category Error
+        public const string ErrorMessageDuplicateCategoryName = "Tên danh mục đã tồn tại.";
+		public const string ErrorMessageCannotUpdateCategoryNotCreatedByYou = "Không thể update category không phải bạn tạo.";
         #endregion
 
         #region Server Error

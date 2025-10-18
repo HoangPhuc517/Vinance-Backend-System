@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-
-namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
+﻿namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
 {
     public class CreateDefaultCategoryCommandHandler : IRequestHandler<CreateDefaultCategoryCommand, Guid>
     {
