@@ -1,5 +1,6 @@
-﻿
+﻿using ExpenseAssistant.Infrastructure.Serialization;
 using ExpenseAssistant.Infrastructure.Services;
+using System.Text.Json;
 
 namespace ExpenseAssistant.Infrastructure
 {
@@ -26,8 +27,24 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IRsaService, RsaService>();
 			services.AddScoped<ICategoryLookupService, CategoryLookupService>();
 
+            services.AddScoped<IBudgetService, BudgetService>();
+            services.AddJsonSerializerOptions();
 
 			return services;
 		}
-	}
+
+        public static void AddJsonSerializerOptions(this IServiceCollection services)
+        {
+            var jsonOptions = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+                Converters =
+                {
+                    new DateTimeOffsetJsonConverter()
+                }
+            };
+
+            services.AddSingleton(jsonOptions);
+        }
+    }
 }

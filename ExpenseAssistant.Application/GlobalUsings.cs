@@ -1,8 +1,11 @@
 ﻿global using System.Text.Json.Serialization;
 global using System.ComponentModel.DataAnnotations;
 global using ExpenseAssistant.Application.DTOs.Requests;
+global using ExpenseAssistant.Application.DTOs.Requests.Budget;
+global using ExpenseAssistant.Application.DTOs.Responses.Budget;
 global using ExpenseAssistant.Application.DTOs.Responses;
 global using ExpenseAssistant.Application.Commands.Account;
+global using ExpenseAssistant.Application.Commands.Budget;
 global using ExpenseAssistant.Application.Commands.Expense;
 global using ExpenseAssistant.Application.Commands.DefaultCategory;
 global using ExpenseAssistant.Application.Commands.PersonalCategory;
