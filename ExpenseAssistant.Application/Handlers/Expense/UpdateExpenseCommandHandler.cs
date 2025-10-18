@@ -1,8 +1,4 @@
-﻿
-using ExpenseAssistant.Application.DTOs.Responses;
-using Microsoft.AspNetCore.Http;
-
-namespace ExpenseAssistant.Application.Handlers.Expense
+﻿namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand, ExpenseDetailResponse>
     {

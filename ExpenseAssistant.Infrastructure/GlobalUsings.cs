@@ -20,3 +20,6 @@ global using System.Security.Cryptography;
 global using ExpenseAssistant.Infrastructure.Persistence;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+
+
