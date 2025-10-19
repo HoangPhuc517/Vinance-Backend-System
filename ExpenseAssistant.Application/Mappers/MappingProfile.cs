@@ -1,11 +1,18 @@
-﻿using AutoMapper;
+﻿
+using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
+using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 
 namespace ExpenseAssistant.Application.Mappers
 {
-	public class MappingProfile : Profile
+    public class MappingProfile : Profile
 	{
 		public MappingProfile()
 		{
+
+            #region BasePaginatedList Mappings
+            CreateMap(typeof(BasePaginatedList<>), typeof(BasePaginatedList<>));
+            #endregion
+
             #region User Mappings
             CreateMap<User, RegisterRequest>().ReverseMap();
             #endregion
@@ -30,11 +37,39 @@ namespace ExpenseAssistant.Application.Mappers
             #region Category Mappings
             CreateMap<CreateDefaultCategoryRequest, DefaultCategory>()
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
-            CreateMap<DefaultCategory, DefaultCategoryResponse>();
-            CreateMap<BasePaginatedList<DefaultCategory>, BasePaginatedList<DefaultCategoryResponse>>();
-            CreateMap<CreatePersonalCategoryRequest, PersonalCategory>()
-                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
-            #endregion
-        }
-    }
+			CreateMap<DefaultCategory, DefaultCategoryResponse>();
+			CreateMap<BasePaginatedList<DefaultCategory>, BasePaginatedList<DefaultCategoryResponse>>();
+			CreateMap<CreatePersonalCategoryRequest, PersonalCategory>()
+				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
+			#endregion
+
+			#region SavingGoals Mappings
+			CreateMap<SavingType, SavingTypeDetail>();
+            CreateMap<SavingGoal, GetOwnSavingGoalResponse>()
+                .ForMember(dest => dest.SavingType, opt => opt.MapFrom(src => src.SavingType));
+
+            CreateMap<SavingGoal, SavingSumary>()
+                .ForMember(dest => dest.TotalTrans, opt => opt.MapFrom(src => src.Transactions.Count));
+
+			CreateMap<Transaction, ColumnValue>()
+			.ForMember(dest => dest.Label,
+				opt => opt.MapFrom(src => src.CreatedTime.ToString("dd/MM/yyyy")))
+			.ForMember(dest => dest.TotalSavingAmount,
+				opt => opt.MapFrom(src => src.Amount));
+
+			CreateMap<CreateSavingGoalRequest, SavingGoal>();
+            CreateMap<UpdateSavingGoalRequest, SavingGoal>()
+				.ForMember(dest => dest.SavingTypeId, opt => opt.Condition(src => src.SavingTypeId.HasValue))
+				.ForMember(dest => dest.TargetAmount, opt => opt.Condition(src => src.TargetAmount.HasValue))
+				.ForMember(dest => dest.Note, opt => opt.Condition(src => src.Note != null))
+				.ForMember(dest => dest.StartDate, opt => opt.Condition(src => src.StartDate.HasValue))
+				.ForMember(dest => dest.EndDate, opt => opt.Condition(src => src.EndDate.HasValue))
+				.ForMember(dest => dest.Status, opt => opt.Condition(src => src.Status.HasValue));
+
+            CreateMap<Transaction, GetSavingTransactionsResponse>();
+
+            CreateMap<CreateSavingTransactionRequest, Transaction>();
+			#endregion
+		}
+	}
 }

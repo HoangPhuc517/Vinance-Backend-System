@@ -4,6 +4,6 @@
 	{
 		Active,
 		Completed,
-		Cancelled
+		Paused
 	}
 }

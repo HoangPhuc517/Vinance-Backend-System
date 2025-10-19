@@ -1,6 +1,7 @@
-﻿namespace ExpenseAssistant.Application.Commands.Account
+﻿
+namespace ExpenseAssistant.Application.Commands.Account
 {
-	public class Change2FACommand : IRequest<string>
+    public class Change2FACommand : IRequest<string>
 	{
 		public ChangeTwoFactorRequest Change2FARequest { get; set; }
 		public Change2FACommand(ChangeTwoFactorRequest change2FARequest)

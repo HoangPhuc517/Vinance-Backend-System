@@ -81,7 +81,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.ToTable("Budgets", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategorys", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -590,7 +590,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("CategoryId")
+                    b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("CreatedBy")
@@ -626,7 +626,10 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.Property<DateTimeOffset>("TransactionDate")
+                    b.Property<Guid?>("SavingGoalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("TransactionDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -637,6 +640,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("IsEvent");
+
+                    b.HasIndex("SavingGoalId");
 
                     b.HasIndex("TransactionDate");
 
@@ -953,9 +958,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategorys", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
                 {
-                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategorys", "Parent")
+                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategory", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -995,7 +1000,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.PersonalCategory", b =>
                 {
-                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategorys", "DefaultParent")
+                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategory", "DefaultParent")
                         .WithMany("PersonalCategories")
                         .HasForeignKey("DefaultParentId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -1058,11 +1063,18 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Transaction", b =>
                 {
+                    b.HasOne("ExpenseAssistant.Domain.Entities.SavingGoal", "SavingGoal")
+                        .WithMany("Transactions")
+                        .HasForeignKey("SavingGoalId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Transactions")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
+
+                    b.Navigation("SavingGoal");
 
                     b.Navigation("User");
                 });
@@ -1129,7 +1141,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategorys", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
                 {
                     b.Navigation("Children");
 
@@ -1144,6 +1156,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportType", b =>
                 {
                     b.Navigation("Reports");
+                });
+
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SavingGoal", b =>
+                {
+                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SavingType", b =>

@@ -1,6 +1,7 @@
-﻿namespace ExpenseAssistant.Presentation.Controllers
+﻿
+namespace ExpenseAssistant.Presentation.Controllers
 {
-	[ApiController]
+    [ApiController]
 	[Route("api/ai")]
 	public class AIController : ControllerBase
 	{

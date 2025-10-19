@@ -26,7 +26,8 @@ namespace ExpenseAssistant.Domain.Interfaces.Repositories
 			int pageIndex = 1,
 			int pageSize = 10,
 			Expression<Func<T, object>>? orderBy = null,
-			bool isDescending = false
+			bool isDescending = false,
+			CancellationToken cancellationToken = default
 		);
 	}
 }

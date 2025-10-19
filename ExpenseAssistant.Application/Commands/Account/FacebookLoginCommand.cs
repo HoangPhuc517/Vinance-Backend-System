@@ -2,7 +2,7 @@
 
 namespace ExpenseAssistant.Application.Commands.Account
 {
-	public class FacebookLoginCommand : IRequest<AuthenResponse>
+    public class FacebookLoginCommand : IRequest<AuthenResponse>
 	{
 		public AuthenticateResult authenticateResult { get; set; }
 

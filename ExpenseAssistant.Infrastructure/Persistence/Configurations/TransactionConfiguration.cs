@@ -12,8 +12,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .HasColumnType("decimal(18,2)")
                 .IsRequired();
 
-            builder.Property(t => t.TransactionDate)
-                .IsRequired();
+            builder.Property(t => t.TransactionDate);
 
             builder.Property(t => t.Note)
                 .HasMaxLength(255);
@@ -30,11 +29,16 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .HasForeignKey(t => t.UserId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            builder.Property(t => t.CategoryId)
-                .IsRequired();
+            builder.Property(t => t.CategoryId);
+
+            builder.HasOne(t => t.SavingGoal)
+                .WithMany(sg => sg.Transactions)
+                .HasForeignKey(t => t.SavingGoalId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.HasIndex(t => t.UserId);
             builder.HasIndex(t => t.CategoryId);
+            builder.HasIndex(t => t.SavingGoalId);
             builder.HasIndex(t => t.TransactionDate);
             builder.HasIndex(t => t.IsEvent);
         }

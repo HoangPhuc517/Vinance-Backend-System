@@ -4,6 +4,7 @@
     {
         Income,
         Expense,
-        Debt
+        Debt,
+        Saving
     }
 }

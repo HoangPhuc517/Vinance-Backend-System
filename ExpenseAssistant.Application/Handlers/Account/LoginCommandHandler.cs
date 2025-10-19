@@ -1,6 +1,7 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Account
+﻿
+namespace ExpenseAssistant.Application.Handlers.Account
 {
-	public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthenResponse>
+    public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthenResponse>
 	{
 		private readonly UserManager<User> _userManager;
 		private readonly SignInManager<User> _signInManager;

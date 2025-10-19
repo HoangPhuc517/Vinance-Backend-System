@@ -1,9 +1,8 @@
 using ExpenseAssistant.Application.Services;
-using ExpenseAssistant.Infrastructure.Services;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
-	[ApiController]
+    [ApiController]
 	[Route("api/helper")]
 	public class HelperController : ControllerBase
 	{
