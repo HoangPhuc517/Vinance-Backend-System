@@ -39,6 +39,12 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .HasForeignKey(sg => sg.SavingTypeId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            // Relationship with Transactions (one-to-many)
+            builder.HasMany(sg => sg.Transactions)
+                .WithOne(t => t.SavingGoal)
+                .HasForeignKey(t => t.SavingGoalId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             builder.HasIndex(sg => sg.UserId);
             builder.HasIndex(sg => sg.SavingTypeId);
             builder.HasIndex(sg => sg.Status);

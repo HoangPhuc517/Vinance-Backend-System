@@ -16,6 +16,7 @@ global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.AspNetCore.Identity;
+global using ExpenseAssistant.Application.DTOs.Commons;
 global using MediatR;
 global using MediatR.NotificationPublishers;
 global using AutoMapper;

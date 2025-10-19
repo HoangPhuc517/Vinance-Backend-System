@@ -39,9 +39,9 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
             SeedReportTypes(context);
             SeedMemberships(context);
             SeedPersonalCategories(context);
+            SeedSavingGoals(context); // Move this before SeedTransactions
             SeedBudgets(context);
             SeedTransactions(context);
-            SeedSavingGoals(context);
             SeedEvents(context);
             SeedReports(context);
         }
@@ -228,6 +228,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                 var users = context.Users.ToList();
                 var defaultCategories = context.DefaultCategories.ToList();
                 var personalCategories = context.PersonalCategories.ToList();
+                var savingGoals = context.SavingGoals.ToList();
 
                 if (users.Any() && (defaultCategories.Any() || personalCategories.Any()))
                 {
@@ -242,6 +243,11 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                                 PersonalCategory pc => pc.Id,
                                 _ => defaultCategories.First().Id
                             };
+                        })
+                        .RuleFor(t => t.SavingGoalId, f => 
+                        {
+                            // 30% chance to associate with a saving goal
+                            return f.Random.Bool(0.3f) && savingGoals.Any() ? f.PickRandom(savingGoals).Id : null;
                         })
                         .RuleFor(t => t.Note, f => f.Lorem.Sentence())
                         .RuleFor(t => t.Amount, f => f.Random.Decimal(10000, 2000000))

@@ -136,10 +136,9 @@
 						context.Response.StatusCode = StatusCodes.Status401Unauthorized;
 						context.Response.ContentType = "application/json";
 
-						var response = BaseResponse<string>.Fail(ErrorMessages.ErrorMessageUnauthorized, StatusCodes.Status401Unauthorized);
-						var json = JsonSerializer.Serialize(response);
-
-						await context.Response.WriteAsync(json);
+						// Let ResponseWrapperMiddleware handle the wrapping
+						var errorMessage = ErrorMessages.ErrorMessageUnauthorized;
+						await context.Response.WriteAsync(JsonSerializer.Serialize(new { message = errorMessage }));
 					},
 
 					OnForbidden = async context =>
@@ -147,10 +146,9 @@
 						context.Response.StatusCode = StatusCodes.Status403Forbidden;
 						context.Response.ContentType = "application/json";
 
-						var response = BaseResponse<string>.Fail(ErrorMessages.ErrorMessageNoPermission, StatusCodes.Status403Forbidden);
-						var json = JsonSerializer.Serialize(response);
-
-						await context.Response.WriteAsync(json);
+						// Let ResponseWrapperMiddleware handle the wrapping
+						var errorMessage = ErrorMessages.ErrorMessageNoPermission;
+						await context.Response.WriteAsync(JsonSerializer.Serialize(new { message = errorMessage }));
 					}
 				};
 			})

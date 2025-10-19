@@ -13,12 +13,6 @@ namespace ExpenseAssistant.Presentation.MiddleWares
 
 		public async Task InvokeAsync(HttpContext context)
 		{
-			// Skip wrapping for non-API requests
-			if (ShouldSkipWrapping(context))
-			{
-				await _next(context);
-				return;
-			}
 
 			var originalBodyStream = context.Response.Body;
 			using var newBody = new MemoryStream();
@@ -47,6 +41,15 @@ namespace ExpenseAssistant.Presentation.MiddleWares
 						{
 							PropertyNameCaseInsensitive = true
 						});
+						
+						// Check if response is already wrapped (double wrapping detection)
+						if (originalResult is JsonElement jsonElement && IsAlreadyWrapped(jsonElement))
+						{
+							// Response is already wrapped, don't wrap again
+							context.Response.Body = originalBodyStream;
+							await context.Response.WriteAsync(bodyText);
+							return;
+						}
 					}
 					catch
 					{
@@ -155,6 +158,13 @@ namespace ExpenseAssistant.Presentation.MiddleWares
 			// Nếu là validation error, trích xuất thông báo lỗi
 			if (originalResult is JsonElement jsonElement)
 			{
+				// Check for message from JWT events
+				if (jsonElement.TryGetProperty("message", out var messageElement))
+				{
+					return messageElement.GetString() ?? "An error occurred";
+				}
+				
+				// Check for title (ProblemDetails format)
 				if (jsonElement.TryGetProperty("title", out var titleElement))
 				{
 					return titleElement.GetString() ?? "Validation Error";
@@ -209,36 +219,22 @@ namespace ExpenseAssistant.Presentation.MiddleWares
 			}
 		}
 
-		private static bool ShouldSkipWrapping(HttpContext context)
+		private static bool IsAlreadyWrapped(JsonElement jsonElement)
 		{
-			var path = context.Request.Path.Value?.ToLowerInvariant() ?? "";
-
-			// Skip wrapping for:
-			// - Swagger UI and related files
-			// - Static files (CSS, JS, images, etc.)
-			// - Health checks
-			// - SignalR hubs
-			return path.StartsWith("/swagger") ||
-				   path.StartsWith("/docs") ||
-				   path.StartsWith("/_framework") ||
-				   path.StartsWith("/css") ||
-				   path.StartsWith("/js") ||
-				   path.StartsWith("/images") ||
-				   path.StartsWith("/favicon") ||
-				   path.StartsWith("/health") ||
-				   path.StartsWith("/hubs") ||
-				   path.EndsWith(".css") ||
-				   path.EndsWith(".js") ||
-				   path.EndsWith(".png") ||
-				   path.EndsWith(".jpg") ||
-				   path.EndsWith(".jpeg") ||
-				   path.EndsWith(".gif") ||
-				   path.EndsWith(".ico") ||
-				   path.EndsWith(".svg") ||
-				   path.EndsWith(".woff") ||
-				   path.EndsWith(".woff2") ||
-				   path.EndsWith(".ttf") ||
-				   path.EndsWith(".eot");
+			try
+			{
+				// Check if response has BaseResponse structure
+				return jsonElement.ValueKind == JsonValueKind.Object &&
+					   (jsonElement.TryGetProperty("result", out _) || jsonElement.TryGetProperty("Result", out _)) &&
+					   (jsonElement.TryGetProperty("success", out _) || jsonElement.TryGetProperty("Success", out _)) &&
+					   (jsonElement.TryGetProperty("error", out _) || jsonElement.TryGetProperty("Error", out _));
+			}
+			catch
+			{
+				return false;
+			}
 		}
+
+	
 	}
 }

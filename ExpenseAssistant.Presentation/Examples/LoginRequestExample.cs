@@ -1,6 +1,7 @@
-﻿namespace ExpenseAssistant.Presentation.Examples
+﻿
+namespace ExpenseAssistant.Presentation.Examples
 {
-	public class LoginRequestExample : IExamplesProvider<LoginRequest>
+    public class LoginRequestExample : IExamplesProvider<LoginRequest>
 	{
 		public LoginRequest GetExamples()
 		{
