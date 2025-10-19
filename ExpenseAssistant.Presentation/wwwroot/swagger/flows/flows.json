@@ -24,6 +24,36 @@
           "Note": ""
         }
       ]
+    },
+    {
+      "Name": "Xem danh sách budget",
+      "Steps": [
+        {
+          "Label": "Lấy danh sách date range các ngân sách đang hoạt động",
+          "Url": "https://localhost:7263/api/budget/date_range",
+          "Note": "Lấy item trong response để gán vào api tiếp theo.\nLưu ý: API này chỉ dùng khi vào xem mặc định. Nếu dùng filter để chọn date range tùy chỉnh thì không dùng API này (Phải chỉnh UI phù hợp)"
+        },
+        {
+          "Label": "Gán date rage vào API get list budget",
+          "Url": "https://localhost:7263/api/budget?CategoryId=d26cd1ce-13e8-43a2-a4b5-db764b1a311b\u0026StartDate=01%2F01%2F2025\u0026EndDate=30%2F10%2F2025\u0026PageNumber=1\u0026PageSize=10",
+          "Note": ""
+        }
+      ]
+    },
+    {
+      "Name": "Tạo budget",
+      "Steps": [
+        {
+          "Label": "Gọi API tạo budget",
+          "Url": "https://localhost:7263/api/budget",
+          "Note": "Nếu trong trường hợp trùng date range và category thì confirm lại người dùng có muốn ghì đè budget không"
+        },
+        {
+          "Label": "Ghì đè thông tin (IF)",
+          "Url": "https://localhost:7263/api/budget/confirm",
+          "Note": "Nếu người dùng chọn ghì đè dữ liệu thì call API này"
+        }
+      ]
     }
   ]
 }

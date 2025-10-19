@@ -26,13 +26,25 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<BasePaginatedList<Transaction>, BasePaginatedList<ExpenseResponse>>();
             #endregion
 
+            #region Budget Mappings
+            CreateMap<CreateBudgetRequest, Budget>();
+            CreateMap<UpdateBudgetRequest, Budget>();
+            CreateMap<Budget, BudgetListItemDto>()
+                .ForMember(dest => dest.CategoryName, opt => opt.Ignore())
+                .ForMember(dest => dest.CategoryIcon, opt => opt.Ignore());
+            CreateMap<BasePaginatedList<Budget>, BasePaginatedList<BudgetListItemDto>>();
+            #endregion
             #region Category Mappings
             CreateMap<CreateDefaultCategoryRequest, DefaultCategory>()
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
+			CreateMap<DefaultCategory, DefaultCategoryResponse>();
+			CreateMap<BasePaginatedList<DefaultCategory>, BasePaginatedList<DefaultCategoryResponse>>();
+			CreateMap<CreatePersonalCategoryRequest, PersonalCategory>()
+				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
 			#endregion
 
 			#region SavingGoals Mappings
-            CreateMap<SavingType, SavingTypeDetail>();
+			CreateMap<SavingType, SavingTypeDetail>();
             CreateMap<SavingGoal, GetOwnSavingGoalResponse>()
                 .ForMember(dest => dest.SavingType, opt => opt.MapFrom(src => src.SavingType));
 

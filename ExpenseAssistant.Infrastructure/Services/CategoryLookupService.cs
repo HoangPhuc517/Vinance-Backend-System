@@ -14,7 +14,7 @@
             if (categoryId == Guid.Empty)
                 return new CategoryLookupResponse { Name = "Không xác định" };
 
-            
+
             var defaultCategory = await _unitOfWork.GetRepository<DefaultCategory>()
                                                    .Entities
                                                    .AsNoTracking()
@@ -24,6 +24,7 @@
             {
                 return new CategoryLookupResponse
                 {
+                    Id = categoryId,
                     Name = defaultCategory.Name,
                     Type = defaultCategory.Type.ToString(),
                     Icon = defaultCategory.Icon,
@@ -31,7 +32,7 @@
                 };
             }
 
-            
+
             var personalCategory = await _unitOfWork.GetRepository<PersonalCategory>()
                                                     .Entities
                                                     .AsNoTracking()
@@ -41,6 +42,7 @@
             {
                 return new CategoryLookupResponse
                 {
+                    Id = categoryId,
                     Name = personalCategory.Name,
                     Type = personalCategory.Type.ToString(),
                     Icon = personalCategory.Icon,
@@ -53,7 +55,7 @@
             return new CategoryLookupResponse { Name = "Không xác định" };
         }
 
-        public async Task<Dictionary<Guid, CategoryLookupResponse>> GetCategoriesAsync(IEnumerable<Guid> categoryIds)
+        public async Task<Dictionary<Guid, CategoryLookupResponse>> GetCategoriesAsync(IEnumerable<Guid> categoryIds, Guid? userId)
         {
             var ids = categoryIds.Distinct().ToList();
             if (!ids.Any())
@@ -68,6 +70,7 @@
                                                          c.Id,
                                                          Response = new CategoryLookupResponse
                                                          {
+                                                             Id = c.Id,
                                                              Name = c.Name,
                                                              Type = c.Type.ToString(),
                                                              Icon = c.Icon,
@@ -79,12 +82,14 @@
             var personalCategories = await _unitOfWork.GetRepository<PersonalCategory>()
                                                       .Entities
                                                       .AsNoTracking()
-                                                      .Where(c => ids.Contains(c.Id))
+                                                      .Where(c => ids.Contains(c.Id)
+                                                               && (userId == null || c.UserId == userId))
                                                       .Select(c => new
                                                       {
                                                           c.Id,
                                                           Response = new CategoryLookupResponse
                                                           {
+                                                              Id = c.Id,
                                                               Name = c.Name,
                                                               Type = c.Type.ToString(),
                                                               Icon = c.Icon,
@@ -98,6 +103,43 @@
             var result = defaultCategories
                 .Concat(personalCategories)
                 .ToDictionary(x => x.Id, x => x.Response);
+
+            return result;
+        }
+
+        public async Task<List<CategoryLookupResponse>> GetCategoriesByUserIdAsync(Guid? userId)
+        {
+            var defaultCategories = await _unitOfWork.GetRepository<DefaultCategory>()
+                                                     .Entities
+                                                     .AsNoTracking()
+                                                     .Select(c => new CategoryLookupResponse
+                                                        {
+                                                            Id = c.Id,
+                                                            Name = c.Name,
+                                                            Type = c.Type.ToString(),
+                                                            Icon = c.Icon,
+                                                            ParentId = c.ParentId
+                                                        })
+                                                     .ToListAsync();
+
+            var personalCategories = await _unitOfWork.GetRepository<PersonalCategory>()
+                                                      .Entities
+                                                      .AsNoTracking()
+                                                      .Where(c => c.UserId == userId)
+                                                      .Select(c => new CategoryLookupResponse
+                                                          {
+                                                              Id = c.Id,
+                                                              Name = c.Name,
+                                                              Type = c.Type.ToString(),
+                                                              Icon = c.Icon,
+                                                              ParentId = c.ParentId,
+                                                              DefaultParentId = c.DefaultParentId,
+                                                              UserId = c.UserId
+                                                          })
+                                                      .ToListAsync();
+
+            var result = defaultCategories.Concat(personalCategories)
+                                          .ToList();
 
             return result;
         }

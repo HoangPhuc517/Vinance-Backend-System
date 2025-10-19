@@ -19,8 +19,11 @@
 		public const string ErrorMessageInvalidFileType = "Loại tệp không hợp lệ.";
 		public const string ErrorMessagePhoneTaken = "Số điện thoại này đã được sử dụng.";
 		public const string ErrorMessageFileTooLarge = "Kích thước tệp vượt quá giới hạn cho phép.";
+		public const string ErrorMessageInvalidEndDate = "Thời gian kết thúc không hợp lệ.";
+        public const string ErrorMessageConflictBudgetInfor = "Loại ngân sách cho khoảng thời gian này đã được tạo trước đó.";
+        public const string ErrorMessageBudgetNotFound = "Bạn chưa có ngân sách nào.";
 
-		public const string ErrorMessageEmailConfirmationError = "Lỗi xảy ra khi xác thực email của bạn.";
+        public const string ErrorMessageEmailConfirmationError = "Lỗi xảy ra khi xác thực email của bạn.";
 
 		public const string USER_NOT_FOUND = "Không tìm thấy người dùng.";
 		public const string EMAIL_ALREADY_EXISTS = "Email này đã được sử dụng.";
@@ -54,6 +57,12 @@
 
         #region Base Error
         public const string ErrorMessageNotFound = "Không tìm thấy dữ liệu.";
+		public const string ErrorMessageAlreadyExists = "Dữ liệu đã tồn tại.";
+        #endregion
+
+        #region Category Error
+        public const string ErrorMessageDuplicateCategoryName = "Tên danh mục đã tồn tại.";
+		public const string ErrorMessageCannotUpdateCategoryNotCreatedByYou = "Không thể update category không phải bạn tạo.";
         #endregion
 
         #region Server Error

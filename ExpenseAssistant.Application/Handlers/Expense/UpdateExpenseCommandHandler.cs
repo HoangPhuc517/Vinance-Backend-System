@@ -1,6 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
-
 namespace ExpenseAssistant.Application.Handlers.Expense
+
 {
 	public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand, ExpenseDetailResponse>
     {
