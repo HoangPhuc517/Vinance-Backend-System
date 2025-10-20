@@ -22,5 +22,6 @@ namespace ExpenseAssistant.Domain.Entities
 		public ICollection<PersonalCategory> PersonalCategories { get; set; } = new List<PersonalCategory>();
 		public ICollection<Budget> Budgets { get; set; } = new List<Budget>();
 		public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+		public ICollection<UserDevice> UserDevices { get; set; } = new List<UserDevice>();
 	}
 }
