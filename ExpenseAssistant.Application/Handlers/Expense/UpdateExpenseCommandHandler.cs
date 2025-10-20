@@ -1,8 +1,9 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Expense;
+using ExpenseAssistant.Application.DTOs.Responses.Expense;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
+
 {
-    public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand, ExpenseDetailResponse>
+	public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand, ExpenseDetailResponse>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
@@ -31,14 +32,14 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 
                 _mapper.Map(request.updateExpenseRequest, expense);
                 expense.UpdateModifiedProperties(null, expense.UserId.ToString());
-                expense.TransactionDate = expense.TransactionDate.ToUniversalTime();
+                expense.TransactionDate = expense.TransactionDate?.ToUniversalTime();
 
                 await _unitOfWork.GetRepository<Transaction>().UpdateAsync(expense);
                 await _unitOfWork.SaveAsync();
 
                 var expenseDetail = _mapper.Map<ExpenseDetailResponse>(expense);
 
-                var category = await _categoryLookupService.GetCategoryAsync(expense.CategoryId);
+                var category = await _categoryLookupService.GetCategoryAsync((Guid)expense.CategoryId);
 
                 expenseDetail.Category.Name = category?.Name ?? "Không xác định";
                 expenseDetail.Category.Icon = category?.Icon;

@@ -94,7 +94,8 @@
             int pageIndex = 1,
             int pageSize = 10,
             Expression<Func<T, object>>? orderBy = null,
-            bool isDescending = false
+            bool isDescending = false,
+            CancellationToken cancellationToken = default
         )
         {
             IQueryable<T> query = _dbSet;
@@ -144,7 +145,7 @@
             var items = await query
                 .Skip(skip)
                 .Take(pageSize)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return new BasePaginatedList<T>(items, totalCount, pageIndex, pageSize);
         }

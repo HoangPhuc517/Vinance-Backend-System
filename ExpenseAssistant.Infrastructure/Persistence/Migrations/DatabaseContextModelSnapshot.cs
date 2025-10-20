@@ -81,7 +81,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.ToTable("Budgets", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategorys", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -590,7 +590,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("Id")
+                    b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("CreatedBy")
@@ -626,7 +626,10 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.Property<DateTimeOffset>("TransactionDate")
+                    b.Property<Guid?>("SavingGoalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("TransactionDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -637,6 +640,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasIndex("Id");
 
                     b.HasIndex("IsEvent");
+
+                    b.HasIndex("SavingGoalId");
 
                     b.HasIndex("TransactionDate");
 
@@ -754,6 +759,59 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("Users", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.UserDevice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("DeletedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeviceToken")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("DeviceType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("LastUpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("LastUpdatedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceToken");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserDevices", (string)null);
                 });
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.UserProfile", b =>
@@ -953,9 +1011,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategorys", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
                 {
-                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategorys", "Parent")
+                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategory", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -995,7 +1053,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.PersonalCategory", b =>
                 {
-                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategorys", "DefaultParent")
+                    b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategory", "DefaultParent")
                         .WithMany("PersonalCategories")
                         .HasForeignKey("DefaultParentId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -1058,8 +1116,26 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Transaction", b =>
                 {
+                    b.HasOne("ExpenseAssistant.Domain.Entities.SavingGoal", "SavingGoal")
+                        .WithMany("Transactions")
+                        .HasForeignKey("SavingGoalId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Transactions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
+                    b.Navigation("SavingGoal");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.UserDevice", b =>
+                {
+                    b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
+                        .WithMany("UserDevices")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .IsRequired();
@@ -1129,7 +1205,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategorys", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
                 {
                     b.Navigation("Children");
 
@@ -1144,6 +1220,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportType", b =>
                 {
                     b.Navigation("Reports");
+                });
+
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SavingGoal", b =>
+                {
+                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SavingType", b =>
@@ -1174,6 +1255,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("SavingGoals");
 
                     b.Navigation("Transactions");
+
+                    b.Navigation("UserDevices");
                 });
 #pragma warning restore 612, 618
         }

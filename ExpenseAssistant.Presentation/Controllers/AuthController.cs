@@ -1,7 +1,7 @@
 ﻿
 namespace ExpenseAssistant.Presentation.Controllers
 {
-	[Route("api/auth")]
+    [Route("api/auth")]
 	[ApiController]
 	public class AuthController(ISender sender) : ControllerBase
 	{

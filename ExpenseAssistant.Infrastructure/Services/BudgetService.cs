@@ -36,7 +36,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                     s.TransactionDate <= budget.EndDate)
                 .Select(s => new DailyExpenseDto
                 {
-                    TransactionDate = s.TransactionDate,
+                    TransactionDate = s.TransactionDate.Value,
                     Amount = s.Amount,
                 })
                 .ToListAsync(cancellationToken);

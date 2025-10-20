@@ -1,7 +1,8 @@
 ﻿
+
 namespace ExpenseAssistant.Application.Services
 {
-	public interface IFacebookService
+    public interface IFacebookService
 	{
 		Task<FacebookUserInfo> GetUserInfoAsync(string accessToken);
 		Task<AuthenResponse?> LoginWithFacebookAsync(string accessToken);

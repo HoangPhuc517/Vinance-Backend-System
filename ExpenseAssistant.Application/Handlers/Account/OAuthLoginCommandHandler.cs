@@ -1,11 +1,10 @@
-﻿using ExpenseAssistant.Domain.Bases;
-using ExpenseAssistant.Domain.Enums;
+﻿using ExpenseAssistant.Domain.Enums;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 
 namespace ExpenseAssistant.Application.Handlers.Account
 {
-	public class OAuthLoginCommandHandler : IRequestHandler<OAuthLoginCommand, AuthenResponse>
+    public class OAuthLoginCommandHandler : IRequestHandler<OAuthLoginCommand, AuthenResponse>
 	{
 		private readonly UserManager<User> _userManager;
 		private readonly IJwtTokenService _jwtTokenService;

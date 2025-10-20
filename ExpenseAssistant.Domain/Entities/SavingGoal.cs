@@ -20,5 +20,7 @@ namespace ExpenseAssistant.Domain.Entities
         // Navigation properties
         public User User { get; set; } = null!;
         public SavingType SavingType { get; set; } = null!;
+
+        public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
     }
 }

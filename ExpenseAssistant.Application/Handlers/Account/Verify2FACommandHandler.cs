@@ -1,10 +1,8 @@
-﻿
-using ExpenseAssistant.Domain.Bases;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.Account
 {
-	public class Verify2FACommandHandler : IRequestHandler<Verify2FACommand, AuthenResponse>
+    public class Verify2FACommandHandler : IRequestHandler<Verify2FACommand, AuthenResponse>
 	{
 		private readonly UserManager<User> _userManager;
 		private readonly IJwtTokenService _jwtTokenService;

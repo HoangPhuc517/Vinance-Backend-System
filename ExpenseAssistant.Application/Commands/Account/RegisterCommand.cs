@@ -1,8 +1,7 @@
-using Microsoft.Extensions.Logging;
 
 namespace ExpenseAssistant.Application.Commands.Account
 {
-	public class RegisterCommand : IRequest<string>
+    public class RegisterCommand : IRequest<string>
 	{
 		public RegisterRequest RegisterRequest { get; set; }
 
