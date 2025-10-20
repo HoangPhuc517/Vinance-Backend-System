@@ -8,6 +8,7 @@ namespace ExpenseAssistant.Infrastructure
 
         #region Entities
         public virtual DbSet<User> Users { get; set; }
+        public virtual DbSet<UserDevice> UserDevices { get; set; }
         public virtual DbSet<UserProfile> UserProfiles { get; set; }
         public virtual DbSet<Subscription> Subscriptions { get; set; }
         public virtual DbSet<Membership> Memberships { get; set; }
@@ -39,7 +40,8 @@ namespace ExpenseAssistant.Infrastructure
 
 			#region Apply Entity Configurations
 			modelBuilder.ApplyConfiguration(new UserConfiguration());
-			modelBuilder.ApplyConfiguration(new BudgetConfiguration());
+            modelBuilder.ApplyConfiguration(new UserDeviceConfiguration());
+            modelBuilder.ApplyConfiguration(new BudgetConfiguration());
 			modelBuilder.ApplyConfiguration(new TransactionConfiguration());
 			modelBuilder.ApplyConfiguration(new EventConfiguration());
 			modelBuilder.ApplyConfiguration(new MembershipConfiguration());
