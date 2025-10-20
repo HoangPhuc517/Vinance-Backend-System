@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using ExpenseAssistant.Application.DTOs.Commons.Validate;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 {
@@ -13,11 +14,11 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 
         [Required(ErrorMessage = "Ngày giao dịch là bắt buộc.")]
         [DataType(DataType.DateTime, ErrorMessage = "Ngày giao dịch không hợp lệ.")]
+        [NotFutureDate]
         public DateTimeOffset TransactionDate { get; set; }
 
         public bool IsEvent { get; set; } = false;
 
-        [Required(ErrorMessage = "Danh mục là bắt buộc.")]
-        public Guid CategoryId { get; set; }
+        public Guid? CategoryId { get; set; }
     }
 }

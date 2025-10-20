@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.DTOs.Requests.Expense
+﻿using ExpenseAssistant.Application.DTOs.Commons.Validate;
+
+namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 {
     public class ExpenseRequest
     {

@@ -31,10 +31,14 @@
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
-                var isCategoryValid = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
-                if (!isCategoryValid.Any(c => c.Id == request.createExpenseRequest.CategoryId))
+                
+                if (request.createExpenseRequest.CategoryId != null)
                 {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
+                    var CatePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
+                    if (!CatePerList.Any(c => c.Id == request.createExpenseRequest.CategoryId))
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
+                    }
                 }
 
                 var expense = _mapper.Map<Transaction>(request.createExpenseRequest);
