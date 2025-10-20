@@ -1,9 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ExpenseAssistant.Application.DTOs.Requests
+namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 {
-    public class UpdateExpenseRequest
+    public class CreateExpenseRequest
     {
         [StringLength(255, ErrorMessage = "Ghi chú không được vượt quá 500 ký tự.")]
         public string? Note { get; set; }
@@ -15,6 +14,8 @@ namespace ExpenseAssistant.Application.DTOs.Requests
         [Required(ErrorMessage = "Ngày giao dịch là bắt buộc.")]
         [DataType(DataType.DateTime, ErrorMessage = "Ngày giao dịch không hợp lệ.")]
         public DateTimeOffset TransactionDate { get; set; }
+
+        public IFormFile? Invoice { get; set; }
 
         public bool IsEvent { get; set; } = false;
 

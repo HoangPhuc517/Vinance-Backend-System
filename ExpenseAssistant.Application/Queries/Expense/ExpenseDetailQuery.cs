@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Queries.Expense
+﻿using ExpenseAssistant.Application.DTOs.Responses.Expense;
+
+namespace ExpenseAssistant.Application.Queries.Expense
 {
     public class ExpenseDetailQuery : IRequest<ExpenseDetailResponse>
     {

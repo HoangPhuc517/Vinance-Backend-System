@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ExpenseAssistant.Application.DTOs.Requests.Expense;
+using ExpenseAssistant.Application.DTOs.Responses.Expense;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;

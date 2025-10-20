@@ -1,4 +1,6 @@
-﻿using ExpenseAssistant.Application.Queries.Expense;
+﻿using ExpenseAssistant.Application.DTOs.Requests.Expense;
+using ExpenseAssistant.Application.DTOs.Responses.Expense;
+using ExpenseAssistant.Application.Queries.Expense;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {

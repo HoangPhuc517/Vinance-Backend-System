@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Commands.PersonalCategory
+﻿using ExpenseAssistant.Application.DTOs.Requests.Category;
+
+namespace ExpenseAssistant.Application.Commands.PersonalCategory
 {
     public class CreatePersonalCategoryCommand : IRequest<Guid>
     {

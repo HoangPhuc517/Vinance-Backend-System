@@ -1,4 +1,4 @@
-﻿namespace ExpenseAssistant.Application.DTOs.Requests
+﻿namespace ExpenseAssistant.Application.DTOs.Requests.Category
 {
     public class GetDefaultCategoryListRequest
     {

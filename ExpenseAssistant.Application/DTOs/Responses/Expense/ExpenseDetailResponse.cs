@@ -1,4 +1,4 @@
-﻿namespace ExpenseAssistant.Application.DTOs.Responses
+﻿namespace ExpenseAssistant.Application.DTOs.Responses.Expense
 {
     public class ExpenseDetailResponse
     {
@@ -8,10 +8,8 @@
         public DateTimeOffset TransactionDate { get; set; }
         public bool IsEvent { get; set; }
         public Guid UserId { get; set; }
-        public Guid CategoryId { get; set; }
-        public string CategoryName { get; set; }
-        public string? CategoryIcon { get; set; }
         public DateTimeOffset LastUpdatedTime { get; set; }
         public string? InvoiceBase64 { get; set; } = null;
+        public CategoryInfo Category { get; set; } = null!;
     }
 }

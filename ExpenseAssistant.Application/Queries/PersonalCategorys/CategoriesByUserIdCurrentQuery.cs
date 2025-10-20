@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Queries.PersonalCategorys
+﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
+
+namespace ExpenseAssistant.Application.Queries.PersonalCategorys
 {
     public class CategoriesByUserIdCurrentQuery : IRequest<List<CategoryLookupResponse>>
     {

@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Expense
+﻿using ExpenseAssistant.Application.DTOs.Responses.Expense;
+
+namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class ExpenseDetailQueryHandler : IRequestHandler<ExpenseDetailQuery, ExpenseDetailResponse>
     {
@@ -29,8 +31,8 @@
 
                 var category = await _categoryLookupService.GetCategoryAsync(transaction.CategoryId);
 
-                expenseDetailResponse.CategoryName = category?.Name ?? "Không xác định";
-                expenseDetailResponse.CategoryIcon = category?.Icon;
+                expenseDetailResponse.Category.Name = category?.Name ?? "Không xác định";
+                expenseDetailResponse.Category.Icon = category?.Icon;
 
                 if (transaction.Invoice != null && !string.IsNullOrEmpty(transaction.InvoiceContentType))
                 {

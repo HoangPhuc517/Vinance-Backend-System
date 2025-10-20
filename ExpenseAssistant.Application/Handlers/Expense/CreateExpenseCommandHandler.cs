@@ -6,16 +6,19 @@
         private readonly IUserContextService _userContextService;
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICategoryLookupService _categoryLookupService;
 
         public CreateExpenseCommandHandler(ILogger<CreateExpenseCommandHandler> logger,
             IUserContextService userContextService,
             IMapper mapper,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            ICategoryLookupService categoryLookupService)
         {
             _logger = logger;
             _userContextService = userContextService;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
+            _categoryLookupService = categoryLookupService;
         }
 
         public async Task<Guid> Handle(CreateExpenseCommand request, CancellationToken cancellationToken)
@@ -26,6 +29,12 @@
                 if (userId == null || userId == Guid.Empty)
                 {
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+                }
+
+                var isCategoryValid = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
+                if (!isCategoryValid.Any(c => c.Id == request.createExpenseRequest.CategoryId))
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
                 }
 
                 var expense = _mapper.Map<Transaction>(request.createExpenseRequest);

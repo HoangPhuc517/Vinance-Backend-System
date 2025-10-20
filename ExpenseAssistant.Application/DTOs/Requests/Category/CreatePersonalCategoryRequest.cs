@@ -1,6 +1,6 @@
-﻿namespace ExpenseAssistant.Application.DTOs.Requests
+﻿namespace ExpenseAssistant.Application.DTOs.Requests.Category
 {
-    public class CreateDefaultCategoryRequest
+    public class CreatePersonalCategoryRequest
     {
         [Required(ErrorMessage = "Category name is required.")]
         [MaxLength(255, ErrorMessage = "Category name cannot exceed 255 characters.")]

@@ -63,6 +63,7 @@
         #region Category Error
         public const string ErrorMessageDuplicateCategoryName = "Tên danh mục đã tồn tại.";
 		public const string ErrorMessageCannotUpdateCategoryNotCreatedByYou = "Không thể update category không phải bạn tạo.";
+        public const string ErrorMessageInvalidCategory = "Danh mục không hợp lệ.";
         #endregion
 
         #region Server Error
