@@ -1,4 +1,7 @@
-﻿namespace ExpenseAssistant.Application.Queries.DefaultCategorys
+﻿using ExpenseAssistant.Application.DTOs.Requests.Category;
+using ExpenseAssistant.Application.DTOs.Responses.Category;
+
+namespace ExpenseAssistant.Application.Queries.DefaultCategorys
 {
     public class DefaultCategoryQuery : IRequest<BasePaginatedList<DefaultCategoryResponse>>
     {

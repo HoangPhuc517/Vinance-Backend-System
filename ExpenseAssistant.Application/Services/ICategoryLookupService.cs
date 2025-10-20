@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Services
+﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
+
+namespace ExpenseAssistant.Application.Services
 {
     public interface ICategoryLookupService
     {

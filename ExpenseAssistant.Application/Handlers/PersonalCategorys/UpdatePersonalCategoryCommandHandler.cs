@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
+﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
+
+namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
     public class UpdatePersonalCategoryCommandHandler : IRequestHandler<UpdatePersonalCategoryCommand, CategoryLookupResponse>
     {
