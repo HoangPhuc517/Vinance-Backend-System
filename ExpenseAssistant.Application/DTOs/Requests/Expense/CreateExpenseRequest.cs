@@ -17,10 +17,13 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
         [NotFutureDate]
         public DateTimeOffset TransactionDate { get; set; }
 
+        [AllowedImage]
         public IFormFile? Invoice { get; set; }
 
+        [Required(ErrorMessage = "Loại chi tiêu là bắt buộc.")]
         public bool IsEvent { get; set; } = false;
 
-        public Guid? CategoryId { get; set; }
+        [Required(ErrorMessage = "Danh mục chi tiêu là bắt buộc.")]
+        public Guid CategoryId { get; set; }
     }
 }
