@@ -34,7 +34,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<decimal>("AmountUsed")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("CategoryId")
+                    b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
                     b.Property<string>("CreatedBy")
@@ -75,7 +75,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("Id");
 
                     b.HasIndex("EndDate");
 
@@ -647,7 +647,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("Id");
 
                     b.HasIndex("IsEvent");
 

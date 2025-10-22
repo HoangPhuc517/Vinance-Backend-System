@@ -4,6 +4,12 @@ global using ExpenseAssistant.Application.DTOs.Requests;
 global using ExpenseAssistant.Application.DTOs.Requests.Budget;
 global using ExpenseAssistant.Application.DTOs.Responses.Budget;
 global using ExpenseAssistant.Application.DTOs.Responses;
+global using ExpenseAssistant.Application.DTOs.Requests.Category;
+global using ExpenseAssistant.Application.DTOs.Requests.Expense;
+global using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
+global using ExpenseAssistant.Application.DTOs.Responses.Category;
+global using ExpenseAssistant.Application.DTOs.Responses.Expense;
+global using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 global using ExpenseAssistant.Application.Commands.Account;
 global using ExpenseAssistant.Application.Commands.Budget;
 global using ExpenseAssistant.Application.Commands.Expense;
@@ -28,5 +34,4 @@ global using Microsoft.AspNetCore.Http;
 global using MediatR;
 global using MediatR.NotificationPublishers;
 global using AutoMapper;
-
 

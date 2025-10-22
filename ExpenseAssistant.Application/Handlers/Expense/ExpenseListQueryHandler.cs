@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Expense
+﻿using ExpenseAssistant.Application.DTOs.Responses.Expense;
+
+namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class ExpenseListQueryHandler : IRequestHandler<ExpenseListQuery, BasePaginatedList<ExpenseResponse>>
     {
@@ -45,7 +47,7 @@
                 if (expensePaginatedList.Items.Any())
                 {
                     var categoryIds = expensePaginatedList.Items
-                                                          .Select(e => e.CategoryId)
+                                                          .Select(e => e.Category.Id)
                                                           .Distinct()
                                                           .ToList();
 
@@ -53,15 +55,15 @@
 
                     foreach (var expense in expensePaginatedList.Items)
                     {
-                        if (categories.TryGetValue(expense.CategoryId, out var category))
+                        if (categories.TryGetValue(expense.Category.Id, out var category))
                         {
-                            expense.CategoryName = category.Name;
-                            expense.CategoryIcon = category.Icon;
+                            expense.Category.Name = category.Name;
+                            expense.Category.Icon = category.Icon;
                         }
                         else
                         {
-                            expense.CategoryName = "Không xác định";
-                            expense.CategoryIcon = null;
+                            expense.Category.Name = "Không xác định";
+                            expense.Category.Icon = null;
                         }
                     }
                 }

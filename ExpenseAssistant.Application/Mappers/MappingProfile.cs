@@ -22,19 +22,36 @@ namespace ExpenseAssistant.Application.Mappers
             #region Transaction Mappings
             CreateMap<CreateExpenseRequest, Transaction>()
                 .ForMember(dest => dest.Invoice, opt => opt.Ignore());
-            CreateMap<Transaction, ExpenseResponse>().ReverseMap();
-            CreateMap<Transaction, ExpenseDetailResponse>();
+
+            CreateMap<Transaction, ExpenseResponse>()
+                .ForMember(dest => dest.Category,
+                    opt => opt.MapFrom(src => src.CategoryId != null
+                        ? new CategoryInfo { Id = src.CategoryId.Value }
+                        : new CategoryInfo { Id = Guid.Empty }));
+
+            CreateMap<Transaction, ExpenseDetailResponse>()
+                .ForMember(dest => dest.Category,
+                    opt => opt.MapFrom(src => src.CategoryId != null
+                        ? new CategoryInfo { Id = src.CategoryId.Value }
+                        : new CategoryInfo { Id = Guid.Empty })); ;
+
             CreateMap<UpdateExpenseRequest, Transaction>();
+
             CreateMap<BasePaginatedList<Transaction>, BasePaginatedList<ExpenseResponse>>();
+
             #endregion
 
             #region Budget Mappings
             CreateMap<CreateBudgetRequest, Budget>();
+
             CreateMap<UpdateBudgetRequest, Budget>();
+
             CreateMap<Budget, BudgetListItemDto>()
                 .ForMember(dest => dest.CategoryName, opt => opt.Ignore())
                 .ForMember(dest => dest.CategoryIcon, opt => opt.Ignore());
+
             CreateMap<BasePaginatedList<Budget>, BasePaginatedList<BudgetListItemDto>>();
+
             #endregion
             #region Category Mappings
             CreateMap<CreateDefaultCategoryRequest, DefaultCategory>()
