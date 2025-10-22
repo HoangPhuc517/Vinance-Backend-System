@@ -525,7 +525,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Budgets_CategoryId",
                 table: "Budgets",
-                column: "CategoryId");
+                column: "Id");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Budgets_EndDate",
@@ -701,7 +701,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Transactions_CategoryId",
                 table: "Transactions",
-                column: "CategoryId");
+                column: "Id");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Transactions_IsEvent",

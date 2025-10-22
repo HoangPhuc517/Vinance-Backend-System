@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
+﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
+
+namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
 {
     public class UpdateDefaultCategoryCommandHandler : IRequestHandler<UpdateDefaultCategoryCommand, CategoryLookupResponse>
     {

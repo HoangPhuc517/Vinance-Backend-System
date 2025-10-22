@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using ExpenseAssistant.Application.DTOs.Commons.Validate;
 
-namespace ExpenseAssistant.Application.DTOs.Requests
+namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 {
     public class ExpenseRequest
     {

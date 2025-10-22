@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using ExpenseAssistant.Application.DTOs.Commons.Validate;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ExpenseAssistant.Application.DTOs.Requests
+namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 {
     public class CreateExpenseRequest
     {
@@ -14,13 +14,13 @@ namespace ExpenseAssistant.Application.DTOs.Requests
 
         [Required(ErrorMessage = "Ngày giao dịch là bắt buộc.")]
         [DataType(DataType.DateTime, ErrorMessage = "Ngày giao dịch không hợp lệ.")]
+        [NotFutureDate]
         public DateTimeOffset TransactionDate { get; set; }
 
         public IFormFile? Invoice { get; set; }
 
         public bool IsEvent { get; set; } = false;
 
-        [Required(ErrorMessage = "Danh mục là bắt buộc.")]
-        public Guid CategoryId { get; set; }
+        public Guid? CategoryId { get; set; }
     }
 }

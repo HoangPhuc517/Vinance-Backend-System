@@ -1,4 +1,6 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Responses.Category;
+
 namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
     public class CategoriesByUserIdCurrQueryHandler : IRequestHandler<CategoriesByUserIdCurrentQuery, List<CategoryLookupResponse>>

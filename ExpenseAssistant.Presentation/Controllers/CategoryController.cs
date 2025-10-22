@@ -1,4 +1,6 @@
-﻿using ExpenseAssistant.Application.Queries.PersonalCategorys;
+﻿using ExpenseAssistant.Application.DTOs.Requests.Category;
+using ExpenseAssistant.Application.DTOs.Responses.Category;
+using ExpenseAssistant.Application.Queries.PersonalCategorys;
 using ExpenseAssistant.Domain.Enums.Category;
 
 namespace ExpenseAssistant.Presentation.Controllers

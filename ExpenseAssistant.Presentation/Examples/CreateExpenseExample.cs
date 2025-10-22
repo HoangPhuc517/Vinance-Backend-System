@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Presentation.Examples
+﻿using ExpenseAssistant.Application.DTOs.Requests.Expense;
+
+namespace ExpenseAssistant.Presentation.Examples
 {
     public class CreateExpenseExample : IExamplesProvider<CreateExpenseRequest>
     {

@@ -1,4 +1,7 @@
-﻿namespace ExpenseAssistant.Application.Commands.DefaultCategory
+﻿using ExpenseAssistant.Application.DTOs.Requests.Category;
+using ExpenseAssistant.Application.DTOs.Responses.Category;
+
+namespace ExpenseAssistant.Application.Commands.DefaultCategory
 {
     public class UpdateDefaultCategoryCommand : IRequest<CategoryLookupResponse>
     {

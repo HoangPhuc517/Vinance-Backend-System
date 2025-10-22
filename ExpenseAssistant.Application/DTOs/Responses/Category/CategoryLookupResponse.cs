@@ -1,4 +1,4 @@
-﻿namespace ExpenseAssistant.Application.DTOs.Responses
+﻿namespace ExpenseAssistant.Application.DTOs.Responses.Category
 {
     public class CategoryLookupResponse
     {
