@@ -1,4 +1,5 @@
 using ExpenseAssistant.Domain.Bases;
+using ExpenseAssistant.Domain.Enums.Event;
 
 namespace ExpenseAssistant.Domain.Entities
 {
@@ -9,6 +10,7 @@ namespace ExpenseAssistant.Domain.Entities
         public string? Note { get; set; }
         public DateTimeOffset StartDate { get; set; }
         public DateTimeOffset EndDate { get; set; }
+        public string Status { get; set; } = EventStatus.NotStarted.ToString();
 
         public Guid UserId { get; set; }
 

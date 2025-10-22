@@ -1,5 +1,7 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Requests.Event;
 using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
+using ExpenseAssistant.Application.DTOs.Responses.Event;
 using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 
 namespace ExpenseAssistant.Application.Mappers
@@ -69,7 +71,17 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Transaction, GetSavingTransactionsResponse>();
 
             CreateMap<CreateSavingTransactionRequest, Transaction>();
-			#endregion
-		}
-	}
+            #endregion
+
+            #region Event Mappings
+            CreateMap<CreateEventRequest, Event>();
+            CreateMap<UpdateEventRequest, Event>();
+            CreateMap<Event, GetEventDetailResponse>()
+                .ForMember(dest => dest.AmountUsed, opt => opt.Ignore());
+            CreateMap<Event, GetEventResponse>()
+                .ForMember(dest => dest.AmountUsed, opt => opt.Ignore());
+            CreateMap<BasePaginatedList<Event>, BasePaginatedList<GetEventResponse>>();
+            #endregion
+        }
+    }
 }

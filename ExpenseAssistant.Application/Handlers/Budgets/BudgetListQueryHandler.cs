@@ -50,7 +50,7 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                 keyword: null,
                 predicate: predicate,
                 includes: null,
-                pageIndex: filter.PageNumber,
+                pageIndex: filter.PageIndex,
                 pageSize: filter.PageSize
             );
 

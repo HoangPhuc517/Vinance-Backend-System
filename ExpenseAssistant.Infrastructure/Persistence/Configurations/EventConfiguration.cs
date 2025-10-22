@@ -19,6 +19,10 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.Property(e => e.Note)
                 .HasMaxLength(500);
 
+            builder.Property(e => e.Status)
+                .HasMaxLength(20)
+                .IsRequired();
+
             builder.Property(e => e.StartDate)
                 .IsRequired();
 
