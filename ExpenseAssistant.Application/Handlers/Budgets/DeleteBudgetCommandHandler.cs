@@ -18,9 +18,10 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
 
         public async Task<bool> Handle(DeleteBudgetCommand request, CancellationToken cancellationToken)
         {
-            var userId = _userContextService.GetUserId();
-            if (userId == null)
+            Guid? userId = _userContextService.GetUserId();
+            if (userId == null || userId == Guid.Empty)
                 throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+
             var budget = await _unitOfWork.GetRepository<Budget>()
                                      .Entities
                                      .FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue && s.UserId == userId, cancellationToken: cancellationToken);

@@ -33,7 +33,7 @@ namespace ExpenseAssistant.Infrastructure.Serialization
             DateTimeOffset value,
             JsonSerializerOptions options)
         {
-            writer.WriteStringValue(value.ToString(Format));
+            writer.WriteStringValue(value.ToOffset(TimeSpan.FromHours(7)).ToString(Format));
         }
     }
 }
