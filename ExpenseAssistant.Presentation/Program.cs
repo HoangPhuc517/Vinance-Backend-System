@@ -28,15 +28,12 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
+
 	app.UseSwagger();
 	app.UseSwaggerUI(c =>
 	{
         c.DisplayRequestDuration();
 	});
-}
 
 using (var scope = app.Services.CreateScope())
 {
@@ -58,7 +55,11 @@ using (var scope = app.Services.CreateScope())
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.UseHttpsRedirection();
+//Sẽ mở lại khi deploy
+//if (app.Environment.IsProduction())
+//{
+//	app.UseHttpsRedirection();
+//}
 
 app.UseMiddleware<ResponseWrapperMiddleware>();
 
