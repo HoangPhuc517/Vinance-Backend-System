@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Presentation
+﻿using Microsoft.Extensions.Options;
+
+namespace ExpenseAssistant.Presentation
 {
 	public static class DependencyInjection
 	{
@@ -8,13 +10,21 @@
 			services.Configure<ConnectionStringOptions>(configuration.GetSection(ConnectionStringOptions.SectionName));
 			services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
 			services.Configure<SpeedSMSOptions>(configuration.GetSection(SpeedSMSOptions.SectionName));
-			services.Configure<MailOptions>(configuration.GetSection(MailOptions.SectionName));
 			services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
 			services.Configure<WhisperOptions>(configuration.GetSection(WhisperOptions.SectionName));
 			services.Configure<RSAOptions>(configuration.GetSection(RSAOptions.SectionName));
 
+            // Bind options from .env
+            services.Configure<SendGridOptions>(options =>
+            {
+                options.ApiKey = Environment.GetEnvironmentVariable("SENDGRID_API_KEY");
+                options.SenderEmail = Environment.GetEnvironmentVariable("SENDGRID_SENDER_EMAIL");
+                options.SenderName = Environment.GetEnvironmentVariable("SENDGRID_SENDER_NAME");
+                options.ConfirmLink = Environment.GetEnvironmentVariable("CONFIRM_MAIL_LINK");
+            });
 
-			services.AddApplicationDI()
+
+            services.AddApplicationDI()
 		   .AddInfrastructureDI();
 
 			//services.AddScoped<INotificationSender, NotificationSender>();

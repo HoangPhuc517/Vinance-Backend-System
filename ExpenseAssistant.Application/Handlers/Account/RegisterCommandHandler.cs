@@ -59,7 +59,7 @@ namespace ExpenseAssistant.Application.Handlers.Account
 				if (result.Succeeded)
 				{
 
-					await _emailService.SendWelcomeEmailAsync(newUser.Email);
+					await _emailService.SendConfirmEmailAsync(newUser.Email);
 					await _userManager.AddToRoleAsync(newUser, RoleEnum.Member.ToString());
 				}
 				else
