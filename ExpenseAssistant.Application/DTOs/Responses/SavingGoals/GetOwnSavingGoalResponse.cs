@@ -1,6 +1,6 @@
 ﻿using ExpenseAssistant.Domain.Enums.SavingGoal;
 
-namespace ExpenseAssistant.Application.DTOs.Responses
+namespace ExpenseAssistant.Application.DTOs.Responses.SavingGoals
 {
 	public class GetOwnSavingGoalResponse 
 	{

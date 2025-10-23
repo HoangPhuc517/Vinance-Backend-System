@@ -1,5 +1,4 @@
-
-namespace ExpenseAssistant.Application.DTOs.Responses
+namespace ExpenseAssistant.Application.DTOs.Responses.Auth
 {
     public class FacebookUserInfo
     {

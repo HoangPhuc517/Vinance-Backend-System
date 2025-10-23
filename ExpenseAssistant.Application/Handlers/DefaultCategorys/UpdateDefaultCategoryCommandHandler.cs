@@ -1,13 +1,14 @@
 ﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
+using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
 {
     public class UpdateDefaultCategoryCommandHandler : IRequestHandler<UpdateDefaultCategoryCommand, CategoryLookupResponse>
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ICategoryLookupService _categoryLookupService;
+        private readonly ICategoryUtil _categoryLookupService;
         private readonly IUserContextService _userContextService;
-        public UpdateDefaultCategoryCommandHandler(IUnitOfWork unitOfWork, ICategoryLookupService categoryLookupService, IUserContextService userContextService)
+        public UpdateDefaultCategoryCommandHandler(IUnitOfWork unitOfWork, ICategoryUtil categoryLookupService, IUserContextService userContextService)
         {
             _unitOfWork = unitOfWork;
             _categoryLookupService = categoryLookupService;

@@ -1,3 +1,4 @@
+using ExpenseAssistant.Application.DTOs.Responses.Auth;
 using ExpenseAssistant.Domain.Enums;
 using Microsoft.AspNetCore.Authentication;
 

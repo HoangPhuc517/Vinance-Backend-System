@@ -1,4 +1,7 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Requests.Auth;
+using ExpenseAssistant.Application.DTOs.Responses.Auth;
+
 namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/auth")]

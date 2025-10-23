@@ -10,7 +10,7 @@ namespace ExpenseAssistant.Presentation.Controllers
     public class EventController(ISender sender) : ControllerBase
     {
         [HttpPost]
-        public async Task<ActionResult<Guid>> CreateEvent(CreateEventRequest request)
+        public async Task<ActionResult<Guid>> CreateEvent(EventRequest request)
         {
             var command = new CreateEventCommand(request);
             var result = await sender.Send(command);
@@ -34,7 +34,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<GetEventDetailResponse>> UpdateEvent(Guid id, UpdateEventRequest request)
+        public async Task<ActionResult<GetEventDetailResponse>> UpdateEvent(Guid id, EventRequest request)
         {
             var command = new UpdateEventCommand(id, request);
             var result = await sender.Send(command);

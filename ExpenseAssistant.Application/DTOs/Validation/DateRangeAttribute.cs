@@ -1,4 +1,4 @@
-﻿namespace ExpenseAssistant.Application.Validation
+﻿namespace ExpenseAssistant.Application.DTOs.Validation
 {
     public class DateRangeAttribute : ValidationAttribute
     {

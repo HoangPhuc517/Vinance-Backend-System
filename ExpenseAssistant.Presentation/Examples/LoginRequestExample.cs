@@ -1,4 +1,6 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Requests.Auth;
+
 namespace ExpenseAssistant.Presentation.Examples
 {
     public class LoginRequestExample : IExamplesProvider<LoginRequest>

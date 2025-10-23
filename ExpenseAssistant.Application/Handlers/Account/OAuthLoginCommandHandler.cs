@@ -1,4 +1,5 @@
-﻿using ExpenseAssistant.Domain.Enums;
+﻿using ExpenseAssistant.Application.DTOs.Responses.Auth;
+using ExpenseAssistant.Domain.Enums;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 

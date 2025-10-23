@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using ExpenseAssistant.Application.DTOs.Responses.Auth;
+using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.Account
 {
