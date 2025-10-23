@@ -2,7 +2,7 @@
 {
     public class CreateExpenseCommand : IRequest<Guid>
     {
-        public CreateExpenseRequest createExpenseRequest;
+        public CreateExpenseRequest createExpenseRequest { get; set; }
         public CreateExpenseCommand(CreateExpenseRequest createExpenseRequest)
         {
             this.createExpenseRequest = createExpenseRequest;
