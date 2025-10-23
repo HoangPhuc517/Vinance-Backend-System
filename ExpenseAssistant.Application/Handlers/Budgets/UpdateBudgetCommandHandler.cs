@@ -1,4 +1,5 @@
 ﻿
+using ExpenseAssistant.Application.Utils.Interface;
 using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.Budgets
@@ -9,9 +10,9 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
         private readonly IUserContextService _userContextService;
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IBudgetService _budgetService;
+        private readonly IBudgetUtil _budgetService;
 
-        public UpdateBudgetCommandHandler(ILogger<UpdateBudgetCommandHandler> logger, IUserContextService userContextService, IMapper mapper, IUnitOfWork unitOfWork, IBudgetService budgetService)
+        public UpdateBudgetCommandHandler(ILogger<UpdateBudgetCommandHandler> logger, IUserContextService userContextService, IMapper mapper, IUnitOfWork unitOfWork, IBudgetUtil budgetService)
         {
             _logger = logger;
             _userContextService = userContextService;

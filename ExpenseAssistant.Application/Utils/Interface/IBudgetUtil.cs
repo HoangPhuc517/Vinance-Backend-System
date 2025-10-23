@@ -1,6 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Services
+﻿namespace ExpenseAssistant.Application.Utils.Interface
 {
-    public interface IBudgetService
+    public interface IBudgetUtil
     {
         Task<GetBudgetDetailResponse> GetBudgetDetail(Budget budget, CancellationToken cancellationToken);
 

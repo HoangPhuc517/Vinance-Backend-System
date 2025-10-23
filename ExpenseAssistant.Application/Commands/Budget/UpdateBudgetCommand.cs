@@ -3,8 +3,8 @@
     public class UpdateBudgetCommand : IRequest<GetBudgetDetailResponse>
     {
         public Guid Id { get; set; }
-        public UpdateBudgetRequest UpdateBudgetRequest { get; set; }
-        public UpdateBudgetCommand(Guid id, UpdateBudgetRequest updateBudgetRequest)
+        public BudgetRequest UpdateBudgetRequest { get; set; }
+        public UpdateBudgetCommand(Guid id, BudgetRequest updateBudgetRequest)
         {
             Id = id;
             UpdateBudgetRequest = updateBudgetRequest;

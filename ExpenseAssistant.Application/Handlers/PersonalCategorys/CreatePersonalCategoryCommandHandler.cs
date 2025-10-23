@@ -1,13 +1,15 @@
 ﻿
+using ExpenseAssistant.Application.Utils.Interface;
+
 namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
     public class CreatePersonalCategoryCommandHandler : IRequestHandler<CreatePersonalCategoryCommand, Guid>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly ICategoryLookupService _categoryLookupService;
+        private readonly ICategoryUtil _categoryLookupService;
         private readonly IUserContextService _userContextService;
-        public CreatePersonalCategoryCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryLookupService categoryLookupService, IUserContextService userContextService)
+        public CreatePersonalCategoryCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;

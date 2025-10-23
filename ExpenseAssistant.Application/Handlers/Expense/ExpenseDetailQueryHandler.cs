@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.DTOs.Responses.Expense;
+using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -6,8 +7,8 @@ namespace ExpenseAssistant.Application.Handlers.Expense
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly ICategoryLookupService _categoryLookupService;
-        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryLookupService categoryLookupService)
+        private readonly ICategoryUtil _categoryLookupService;
+        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;

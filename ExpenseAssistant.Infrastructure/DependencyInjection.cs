@@ -1,4 +1,5 @@
-﻿using ExpenseAssistant.Infrastructure.Serialization;
+﻿using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Infrastructure.Serialization;
 using ExpenseAssistant.Infrastructure.Services;
 using System.Text.Json;
 
@@ -25,9 +26,9 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IGeminiService, GeminiService>();
 			services.AddScoped<IUserContextService, UserContextService>();
 			services.AddScoped<IRsaService, RsaService>();
-			services.AddScoped<ICategoryLookupService, CategoryLookupService>();
+			services.AddScoped<ICategoryUtil, CategoryUtil>();
 
-            services.AddScoped<IBudgetService, BudgetService>();
+            services.AddScoped<IBudgetUtil, BudgetUtil>();
             services.AddJsonSerializerOptions();
 
 			return services;

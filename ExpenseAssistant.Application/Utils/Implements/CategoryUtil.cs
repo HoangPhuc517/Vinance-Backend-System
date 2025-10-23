@@ -1,12 +1,13 @@
 ﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
+using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Infrastructure.Services
 {
-    public class CategoryLookupService : ICategoryLookupService
+    public class CategoryUtil : ICategoryUtil
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public CategoryLookupService(IUnitOfWork unitOfWork)
+        public CategoryUtil(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }

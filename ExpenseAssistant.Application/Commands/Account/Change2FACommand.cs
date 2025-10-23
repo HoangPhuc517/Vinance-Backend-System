@@ -1,4 +1,6 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Requests.Auth;
+
 namespace ExpenseAssistant.Application.Commands.Account
 {
     public class Change2FACommand : IRequest<string>
