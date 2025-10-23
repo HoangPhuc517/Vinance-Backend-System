@@ -4,9 +4,9 @@ namespace ExpenseAssistant.Application.Commands.Event
 {
     public class CreateEventCommand : IRequest<Guid>
     {
-        public CreateEventRequest CreateEventRequest { get; set; }
+        public EventRequest CreateEventRequest { get; set; }
 
-        public CreateEventCommand(CreateEventRequest createEventRequest)
+        public CreateEventCommand(EventRequest createEventRequest)
         {
             CreateEventRequest = createEventRequest;
         }

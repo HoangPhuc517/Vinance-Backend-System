@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.Queries.Budget;
+using ExpenseAssistant.Application.Utils.Interface;
 using ExpenseAssistant.Domain.Entities;
 using Microsoft.AspNetCore.Http;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -11,9 +12,9 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
         private readonly IUserContextService _userContextService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly IBudgetService _budgetService;
+        private readonly IBudgetUtil _budgetService;
 
-        public BudgetDetailQueryHandler(ILogger<BudgetDetailQueryHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, IMapper mapper, IBudgetService budgetService)
+        public BudgetDetailQueryHandler(ILogger<BudgetDetailQueryHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, IMapper mapper, IBudgetUtil budgetService)
         {
             _logger = logger;
             _userContextService = userContextService;

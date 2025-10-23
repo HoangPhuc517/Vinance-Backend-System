@@ -1,5 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Commons.Validate;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 {

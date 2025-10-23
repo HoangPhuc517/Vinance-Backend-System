@@ -1,3 +1,4 @@
+using ExpenseAssistant.Application.DTOs.Requests.Helper;
 using ExpenseAssistant.Application.Services;
 
 namespace ExpenseAssistant.Presentation.Controllers

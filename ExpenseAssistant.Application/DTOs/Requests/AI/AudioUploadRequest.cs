@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace ExpenseAssistant.Application.DTOs.Requests
+namespace ExpenseAssistant.Application.DTOs.Requests.AI
 {
 	public class AudioUploadRequest
 	{

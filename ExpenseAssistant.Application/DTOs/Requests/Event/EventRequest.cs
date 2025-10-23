@@ -1,8 +1,6 @@
-﻿using ExpenseAssistant.Application.Validation;
-
-namespace ExpenseAssistant.Application.DTOs.Requests.Event
+﻿namespace ExpenseAssistant.Application.DTOs.Requests.Event
 {
-    public class UpdateEventRequest
+    public class EventRequest
     {
         [Required(ErrorMessage = "Tên sự kiện là bắt buộc.")]
         [StringLength(255, ErrorMessage = "Tên sự kiện không được vượt quá 255 ký tự.")]

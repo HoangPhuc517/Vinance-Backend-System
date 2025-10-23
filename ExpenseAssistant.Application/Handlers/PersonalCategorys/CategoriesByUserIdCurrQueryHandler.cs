@@ -1,14 +1,15 @@
 ﻿
 using ExpenseAssistant.Application.DTOs.Responses.Category;
+using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
     public class CategoriesByUserIdCurrQueryHandler : IRequestHandler<CategoriesByUserIdCurrentQuery, List<CategoryLookupResponse>>
     {
         private readonly IUserContextService _userContextService;
-        private readonly ICategoryLookupService _categoryLookupService;
+        private readonly ICategoryUtil _categoryLookupService;
 
-        public CategoriesByUserIdCurrQueryHandler(IUserContextService userContextService, ICategoryLookupService categoryLookupService)
+        public CategoriesByUserIdCurrQueryHandler(IUserContextService userContextService, ICategoryUtil categoryLookupService)
         {
             _userContextService = userContextService;
             _categoryLookupService = categoryLookupService;

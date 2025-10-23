@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication;
+﻿using ExpenseAssistant.Application.DTOs.Responses.Auth;
+using Microsoft.AspNetCore.Authentication;
 
 namespace ExpenseAssistant.Application.Commands.Account
 {
