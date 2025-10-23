@@ -1,11 +1,11 @@
 ﻿namespace ExpenseAssistant.Application.DTOs.Requests.Budget
 {
-    public class GetListBudgetRequest
+    public class GetListBudgetRequest : BaseGetListRequest
     {
         public Guid? CategoryId { get; set; }
+        [Required]
         public string StartDate { get; set; }
+        [Required]
         public string EndDate { get; set; }
-        public int PageNumber { get; set; } = 1;
-        public int PageSize { get; set; } = 10;
     }
 }

@@ -54,6 +54,41 @@
           "Note": "Nếu người dùng chọn ghì đè dữ liệu thì call API này"
         }
       ]
+    },
+    {
+      "Name": "SavingGoal",
+      "Steps": [
+        {
+          "Label": "Lấy danh sách saving goal của user",
+          "Url": "https://localhost:7263/api/savinggoal/me",
+          "Note": "1. Filter theo 2 loại time, danh sách hiện tại(Current) và danh sách các saving đã qua(Past)\n2. Filter theo 3 status: Active, Complete, Paused"
+        },
+        {
+          "Label": "Xem chi tiết 1 saving goal nào đó",
+          "Url": "https://localhost:7263/api/savinggoal/{id}",
+          "Note": "Lấy id 1 saving goal nào đó để dùng"
+        },
+        {
+          "Label": "Update Saving Goal",
+          "Url": "https://localhost:7263/api/savinggoal/{id}",
+          "Note": "1. Lấy id của saving và id của saving type\n2. Đã validate: startDate và endDate phải theo kiểu dd/MM/yyyy, start \u003C end, và k phải là ngày của quá khứ"
+        },
+        {
+          "Label": "Lấy danh sách transaction của SavingGoal",
+          "Url": "https://localhost:7263/api/savinggoal/{savingGoalId}/transaction",
+          "Note": ""
+        },
+        {
+          "Label": "Thêm tiền vào Saving Goal",
+          "Url": "https://localhost:7263/api/savinggoal/cd1572f2-1179-4e7e-9741-355f5f510b77/transaction?Amount=200000\u0026Note=heheheheh",
+          "Note": "Lấy Saving Goal ID để xài"
+        },
+        {
+          "Label": "Tạo Saving Goal",
+          "Url": "https://localhost:7263/api/savinggoal",
+          "Note": "1. StartDate và EndDate đều ở dạng dd/MM/yyyy, k ở quá khứ và start \u003C end"
+        }
+      ]
     }
   ]
 }

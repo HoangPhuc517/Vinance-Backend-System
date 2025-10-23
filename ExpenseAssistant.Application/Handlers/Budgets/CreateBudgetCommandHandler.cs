@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using ExpenseAssistant.Domain.Enums.Budget;
+using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.Budgets
 {
@@ -36,8 +37,10 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
 
             var today = DateTimeOffset.UtcNow.Date;
 
-            if (budget.EndDate < budget.StartDate || budget.EndDate < today)
-                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidEndDate);
+            if (budget.StartDate > today)
+            {
+                budget.Status = BudgetStatus.NotStarted.ToString();
+            }
 
             budget.UserId = userId.Value;
 

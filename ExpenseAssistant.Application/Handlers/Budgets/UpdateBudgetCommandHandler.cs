@@ -48,14 +48,14 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
 
             budget.Note = updateBudgetRequest.Note;
             budget.Amount = updateBudgetRequest.Amount;
-            budget.StartDate = updateBudgetRequest.StartDate;
-            budget.EndDate = updateBudgetRequest.EndDate;
+            budget.StartDate = new DateTimeOffset(
+                updateBudgetRequest.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
+            budget.EndDate = new DateTimeOffset(
+                updateBudgetRequest.EndDate.Date.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
             budget.AmountUsed = await _budgetService.CalculateAmountUsed(budget);
             budget.UpdateModifiedProperties(null, userId.ToString());
             try
             {
-
-                await _unitOfWork.GetRepository<Budget>().UpdateAsync(budget);
                 await _unitOfWork.SaveAsync();
 
                 var result = await _budgetService.GetBudgetDetail(budget, cancellationToken);

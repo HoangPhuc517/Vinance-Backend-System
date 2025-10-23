@@ -52,7 +52,7 @@
 			services.AddSwaggerGen(c =>
 			{
 
-				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Expense Assistant API", Version = "v1", Description = "**[Open Custom Swagger Documentation](https://localhost:7263/docs/index.html)**" });
+				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Expense Assistant API", Version = "v1", Description = "**[Open Custom Swagger Documentation](/docs/index.html)**" });
 
 				c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
 				{

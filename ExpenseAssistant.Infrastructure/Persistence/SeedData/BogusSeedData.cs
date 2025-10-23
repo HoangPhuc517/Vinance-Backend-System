@@ -1,5 +1,6 @@
 using Bogus;
 using ExpenseAssistant.Domain.Entities;
+using ExpenseAssistant.Domain.Enums.Budget;
 using Microsoft.EntityFrameworkCore;
 
 namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
@@ -198,6 +199,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         .RuleFor(b => b.AmountUsed, f => f.Random.Decimal(0, 3000000))
                         .RuleFor(b => b.StartDate, f => ToUtc(f.Date.Recent(30)))
                         .RuleFor(b => b.EndDate, (f, b) => ToUtc(b.StartDate.DateTime.AddDays(f.Random.Int(30, 90))))
+                        .RuleFor(b => b.Status, f => f.PickRandom(new[] { "Active", "NotStarted", "Completed" }))
                         .RuleFor(b => b.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(b => b.CategoryId, f => 
                         {
@@ -317,6 +319,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         .RuleFor(e => e.Note, f => f.Lorem.Sentence())
                         .RuleFor(e => e.StartDate, f => ToUtc(f.Date.Future(1)))
                         .RuleFor(e => e.EndDate, (f, e) => ToUtc(e.StartDate.DateTime.AddDays(f.Random.Int(1, 7))))
+                        .RuleFor(e => e.Status, f => f.PickRandom(new[] { "Active", "NotStarted", "Completed" }))
                         .RuleFor(e => e.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(e => e.CreatedBy, "System")
                         .RuleFor(e => e.CreatedTime, f => ToUtc(f.Date.Past(1)))

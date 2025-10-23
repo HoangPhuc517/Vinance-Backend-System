@@ -23,9 +23,13 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
 				.IsRequired();
 
 			builder.Property(b => b.Note)
-				.HasMaxLength(500);
+				.HasMaxLength(500); 
+			
+			builder.Property(b => b.Status)
+                .HasMaxLength(20)
+                .IsRequired();
 
-			builder.HasOne(b => b.User)
+            builder.HasOne(b => b.User)
 				.WithMany(u => u.Budgets)
 				.HasForeignKey(b => b.UserId)
 				.OnDelete(DeleteBehavior.SetNull);
