@@ -1,4 +1,5 @@
 using ExpenseAssistant.Application.DTOs.Responses.Expense;
+using ExpenseAssistant.Application.Utils.Interface;
 using ExpenseAssistant.Domain.Entities;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
@@ -8,10 +9,10 @@ namespace ExpenseAssistant.Application.Handlers.Expense
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly ICategoryLookupService _categoryLookupService;
+        private readonly ICategoryUtil _categoryLookupService;
         private readonly IUserContextService _userContextService;
 
-        public UpdateExpenseCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryLookupService categoryLookupService, IUserContextService userContextService)
+        public UpdateExpenseCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
@@ -34,7 +35,8 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 var expense = await _unitOfWork.GetRepository<Transaction>()
                                          .Entities
                                          .FirstOrDefaultAsync(e => e.Id == request.expenseId && 
-                                                                          !e.DeletedTime.HasValue);
+                                                                          !e.DeletedTime.HasValue,
+                                                                          cancellationToken);
                 if (expense == null)
                 {
                     throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);

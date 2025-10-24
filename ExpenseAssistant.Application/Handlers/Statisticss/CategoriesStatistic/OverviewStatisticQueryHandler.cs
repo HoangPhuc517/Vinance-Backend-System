@@ -1,4 +1,7 @@
-﻿using MediatR;
+﻿using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Application.Utils.StaticFunction;
+using ExpenseAssistant.Infrastructure.Services;
+using MediatR;
 
 namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 {
@@ -7,13 +10,13 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserContextService _userContextService;
         private readonly ILogger<OverviewStatisticQueryHandler> _logger;
-        private readonly ICategoryLookupService _categoryLookupService;
+        private readonly ICategoryUtil _categoryLookupService;
 
         public OverviewStatisticQueryHandler(
             IUnitOfWork unitOfWork,
             ILogger<OverviewStatisticQueryHandler> logger,
             IUserContextService userContextService,
-            ICategoryLookupService categoryLookupService)
+            ICategoryUtil categoryLookupService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
@@ -27,8 +30,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
         {
             try
             {
-                var startDate = request.Request.StartDate.ToUniversalTime();
-                var endDate = request.Request.EndDate.ToUniversalTime().AddDays(1).AddTicks(-1);
+                var startDate = DateTimeHelper.ParseToUtc(request.Request.StartDate);
+                var endDate = DateTimeHelper.ParseToUtc(request.Request.EndDate);
 
                 if (request.Request.StartDate == default || request.Request.EndDate == default)
                 {
@@ -43,12 +46,15 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                 var transactionRepo = _unitOfWork.GetRepository<Transaction>().Entities.AsNoTracking();
 
                 var transactions = await transactionRepo
-                    .Where(t => t.UserId == userId &&
-                                t.TransactionDate.Value.Date >= startDate.Date &&
-                                t.TransactionDate.Value.Date <= endDate.Date &&
-                                !t.DeletedTime.HasValue &&
-                                 t.CategoryId.HasValue)
-                    .ToListAsync(cancellationToken);
+                                  .Where(t =>
+                                      t.UserId == userId &&
+                                      !t.DeletedTime.HasValue &&
+                                      t.CategoryId.HasValue &&
+                                      (startDate == null || t.TransactionDate.Value.Date >= startDate.Value.Date) &&
+                                      (endDate == null || t.TransactionDate.Value.Date <= endDate.Value.Date)
+                                  )
+                                  .ToListAsync(cancellationToken);
+
 
                 if (transactions.Count == 0)
                     throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
@@ -59,7 +65,7 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                 var response = new OverviewResponse();
 
                 // --- Chia dữ liệu theo tuần ---
-                var weeks = SplitIntoWeeks(startDate, endDate);
+                var weeks = SplitIntoWeeks(startDate.Value, endDate.Value);
                 foreach (var (weekStart, weekEnd, index) in weeks)
                 {
                     var weekTransactions = transactions

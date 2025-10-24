@@ -1,8 +1,6 @@
-﻿using ExpenseAssistant.Application.Validation;
-
-namespace ExpenseAssistant.Application.DTOs.Requests.Budget
+﻿namespace ExpenseAssistant.Application.DTOs.Requests.Budget
 {
-    public class CreateBudgetRequest
+    public class BudgetRequest
     {
         [StringLength(500, ErrorMessage = "Ghi chú không được vượt quá 500 ký tự.")]
         public string? Note { get; set; }

@@ -1,11 +1,12 @@
 ﻿namespace ExpenseAssistant.Application.DTOs.Requests.Statistics
 {
-    //[DateRange(nameof(StartDate), nameof(EndDate))]
     public class OverviewRequest
     {
         [DataType(DataType.Date)]
-        public DateTimeOffset StartDate { get; set; }
+        [Required]
+        public string? StartDate { get; set; } = null;
         [DataType(DataType.Date)]
-        public DateTimeOffset EndDate { get; set; }
+        [Required]
+        public string? EndDate { get; set; } = null ;
     }
 }

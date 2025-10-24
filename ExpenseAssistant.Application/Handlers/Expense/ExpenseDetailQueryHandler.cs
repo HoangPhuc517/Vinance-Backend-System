@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.DTOs.Responses.Expense;
+using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -6,8 +7,8 @@ namespace ExpenseAssistant.Application.Handlers.Expense
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly ICategoryLookupService _categoryLookupService;
-        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryLookupService categoryLookupService)
+        private readonly ICategoryUtil _categoryLookupService;
+        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
@@ -20,7 +21,8 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 var transaction = await _unitOfWork.GetRepository<Transaction>()
                                                    .Entities
                                                    .FirstOrDefaultAsync(x => x.Id == request.expenseId
-                                                                          && !x.DeletedTime.HasValue);
+                                                                          && !x.DeletedTime.HasValue,
+                                                                          cancellationToken);
 
                 if (transaction == null)
                 {
@@ -29,7 +31,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var expenseDetailResponse = _mapper.Map<ExpenseDetailResponse>(transaction);
 
-                var category = await _categoryLookupService.GetCategoryAsync((Guid)expenseDetailResponse.Category.Id);
+                var category = await _categoryLookupService.GetCategoryAsync(expenseDetailResponse.Category.Id);
 
                 expenseDetailResponse.Category.Name = category?.Name ?? "Không xác định";
                 expenseDetailResponse.Category.Icon = category?.Icon;

@@ -22,11 +22,12 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
-                var category = _unitOfWork.GetRepository<PersonalCategory>()
+                var category =await _unitOfWork.GetRepository<PersonalCategory>()
                                               .Entities
-                                              .FirstOrDefault(x => x.Id == request.Id &&
+                                              .FirstOrDefaultAsync(x => x.Id == request.Id &&
                                                                    x.UserId == userId &&
-                                                                  !x.DeletedTime.HasValue);
+                                                                  !x.DeletedTime.HasValue,
+                                                                  cancellationToken);
                 if (category == null) throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
                 await _unitOfWork.GetRepository<PersonalCategory>().DeleteAsync(category.Id);

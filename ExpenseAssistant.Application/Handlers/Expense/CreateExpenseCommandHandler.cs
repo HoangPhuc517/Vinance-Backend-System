@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Expense
+﻿using ExpenseAssistant.Application.Utils.Interface;
+
+namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand, Guid>
     {
@@ -6,13 +8,13 @@
         private readonly IUserContextService _userContextService;
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ICategoryLookupService _categoryLookupService;
+        private readonly ICategoryUtil _categoryLookupService;
 
         public CreateExpenseCommandHandler(ILogger<CreateExpenseCommandHandler> logger,
             IUserContextService userContextService,
             IMapper mapper,
             IUnitOfWork unitOfWork,
-            ICategoryLookupService categoryLookupService)
+            ICategoryUtil categoryLookupService)
         {
             _logger = logger;
             _userContextService = userContextService;

@@ -3,11 +3,11 @@ using System.Globalization;
 
 namespace ExpenseAssistant.Presentation.Examples
 {
-    public class CreateBudgetExample : IExamplesProvider<CreateBudgetRequest>
+    public class CreateBudgetExample : IExamplesProvider<BudgetRequest>
     {
-        public CreateBudgetRequest GetExamples()
+        public BudgetRequest GetExamples()
         {
-            return new CreateBudgetRequest
+            return new BudgetRequest
             {
                 Note = "",
                 Amount = 2000000,

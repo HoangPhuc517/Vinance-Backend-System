@@ -2,10 +2,10 @@
 {
     public class CreateBudgetCommand : IRequest<Guid>
     {
-        public CreateBudgetRequest CreateBudgetRequest { get; set; }
+        public BudgetRequest CreateBudgetRequest { get; set; }
         public bool ForceReplace { get; set; } = false;
 
-        public CreateBudgetCommand(CreateBudgetRequest createBudgetRequest, bool forceReplace)
+        public CreateBudgetCommand(BudgetRequest createBudgetRequest, bool forceReplace)
         {
             CreateBudgetRequest = createBudgetRequest;
             ForceReplace = forceReplace;

@@ -11,7 +11,7 @@ namespace ExpenseAssistant.Presentation.Controllers
     public class BudgetController(ISender sender) : ControllerBase
     {
         [HttpPost]
-        public async Task<ActionResult<Guid>> CreateBudgtet(CreateBudgetRequest request)
+        public async Task<ActionResult<Guid>> CreateBudgtet(BudgetRequest request)
         {
             var command = new CreateBudgetCommand(request, false);
             Guid result = await sender.Send(command);
@@ -24,7 +24,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost("comfirm")]
-        public async Task<ActionResult<Guid>> ReplaceBudgtet(CreateBudgetRequest request)
+        public async Task<ActionResult<Guid>> ReplaceBudgtet(BudgetRequest request)
         {
             var command = new CreateBudgetCommand(request, true);
             Guid result = await sender.Send(command);
@@ -56,7 +56,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<GetBudgetDetailResponse>> UpdateBudget(Guid id, UpdateBudgetRequest request)
+        public async Task<ActionResult<GetBudgetDetailResponse>> UpdateBudget(Guid id, BudgetRequest request)
         {
             var command = new UpdateBudgetCommand(id, request);
             var result = await sender.Send(command);

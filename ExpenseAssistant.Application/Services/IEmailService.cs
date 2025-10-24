@@ -4,8 +4,8 @@ namespace ExpenseAssistant.Application.Services
 {
 	public interface IEmailService
 	{
-		Task<bool> SendWelcomeEmailAsync(string recipientEmail);
-		Task<bool> SendPasswordResetEmailAsync(string recipientEmail, string recipientName, string resetToken);
-		Task<bool> SendEmailAsync(string recipientEmail, string recipientName, string subject, string body, bool isHtml = true);
-	}
+		Task SendConfirmEmailAsync(string recipientEmail);
+		Task SendEmailAsync(string toEmail, string subject, string message);
+		Task SendTemplateEmailAsync(string toEmail, string toName, string templateId, object dynamicData);
+    }
 }

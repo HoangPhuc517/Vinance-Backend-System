@@ -30,7 +30,8 @@ namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
                                                         pageSize: request.PageSize,
                                                         orderBy: request.OrderByName != null ? 
                                                                                 (x => x.Name) : null,
-                                                        isDescending: request.OrderByName ?? false
+                                                        isDescending: request.OrderByName ?? false,
+                                                        cancellationToken: cancellationToken
                                                      );
                 var result = _mapper.Map<BasePaginatedList<DefaultCategoryResponse>>(listDefaultCategory);
                 return result;

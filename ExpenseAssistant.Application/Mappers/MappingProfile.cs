@@ -1,8 +1,4 @@
-﻿
-using ExpenseAssistant.Application.DTOs.Requests.Auth;
-using ExpenseAssistant.Application.DTOs.Requests.Event;
-using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
-using ExpenseAssistant.Application.DTOs.Responses.Event;
+﻿using ExpenseAssistant.Application.DTOs.Requests.Auth;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -42,9 +38,7 @@ namespace ExpenseAssistant.Application.Mappers
             #endregion
 
             #region Budget Mappings
-            CreateMap<CreateBudgetRequest, Budget>();
-
-            CreateMap<UpdateBudgetRequest, Budget>();
+            CreateMap<BudgetRequest, Budget>();
 
             CreateMap<Budget, BudgetListItemDto>()
                 .ForMember(dest => dest.CategoryName, opt => opt.Ignore())
@@ -91,8 +85,7 @@ namespace ExpenseAssistant.Application.Mappers
             #endregion
 
             #region Event Mappings
-            CreateMap<CreateEventRequest, Event>();
-            CreateMap<UpdateEventRequest, Event>();
+            CreateMap<EventRequest, Event>();
             CreateMap<Event, GetEventDetailResponse>()
                 .ForMember(dest => dest.AmountUsed, opt => opt.Ignore());
             CreateMap<Event, GetEventResponse>()

@@ -1,4 +1,5 @@
 ﻿
+using DotNetEnv;
 using ExpenseAssistant.Infrastructure.Serialization;
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
@@ -6,8 +7,11 @@ using Google.Apis.Auth.OAuth2;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
-// Add services to the container.
 
+// Load biến môi trường từ .env
+Env.Load();
+
+// Add services to the container.
 builder.Services.AddControllers()
 				.AddJsonOptions(options =>
 					{

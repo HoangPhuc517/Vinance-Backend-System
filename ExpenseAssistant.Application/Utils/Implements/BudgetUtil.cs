@@ -1,11 +1,12 @@
 ﻿using ExpenseAssistant.Application.DTOs.Responses.Budget;
+using ExpenseAssistant.Application.Utils.Interface;
 namespace ExpenseAssistant.Infrastructure.Services
 {
-    public class BudgetService : IBudgetService
+    public class BudgetUtil : IBudgetUtil
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public BudgetService(IUnitOfWork unitOfWork)
+        public BudgetUtil(IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
