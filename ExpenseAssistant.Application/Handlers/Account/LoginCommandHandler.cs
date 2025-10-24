@@ -1,4 +1,6 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Responses.Auth;
+
 namespace ExpenseAssistant.Application.Handlers.Account
 {
     public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthenResponse>

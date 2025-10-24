@@ -1,4 +1,6 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Requests.AI;
+
 namespace ExpenseAssistant.Presentation.Controllers
 {
     [ApiController]

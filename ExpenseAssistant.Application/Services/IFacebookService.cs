@@ -1,5 +1,7 @@
 ﻿
 
+using ExpenseAssistant.Application.DTOs.Responses.Auth;
+
 namespace ExpenseAssistant.Application.Services
 {
     public interface IFacebookService

@@ -14,7 +14,7 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Event
         [FutureDate]
         [Required(ErrorMessage = "Ngày bắt đầu là bắt buộc.")]
         public DateTimeOffset StartDate { get; set; }
-        [DateRange(nameof(StartDate))]
+        [Validation.DateRange(nameof(StartDate))]
         [Required(ErrorMessage = "Ngày kết thúc là bắt buộc.")]
         public DateTimeOffset EndDate { get; set; }
     }

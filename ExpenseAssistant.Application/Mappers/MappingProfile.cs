@@ -1,8 +1,8 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Requests.Auth;
 using ExpenseAssistant.Application.DTOs.Requests.Event;
 using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
 using ExpenseAssistant.Application.DTOs.Responses.Event;
-using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 
 namespace ExpenseAssistant.Application.Mappers
 {

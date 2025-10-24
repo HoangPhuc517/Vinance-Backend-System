@@ -1,6 +1,5 @@
 ﻿using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 using ExpenseAssistant.Application.Queries.SavingGoals;
-using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {
@@ -38,8 +37,8 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				var result = new GetSavingGoalDetailResponse
 				{
 					Sumaries = _mapper.Map<SavingSumary>(savingGoal),
-					Statistic = new Statistic
-					{
+                    Statistic = new Statistic
+                    {
 						MaxAmount = roundedMax,
 						ChartValue = _mapper.Map<List<ColumnValue>>(savingGoal.Transactions)
 					}

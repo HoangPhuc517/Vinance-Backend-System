@@ -59,6 +59,7 @@
         public const string ErrorMessageNotFound = "Không tìm thấy dữ liệu.";
 		public const string ErrorMessageAlreadyExists = "Dữ liệu đã tồn tại.";
 		public const string ErrorMessageNotFutureDate = "Ngày không được ở tương lai.";
+		public const string ErrorMessageInvalidDateRange = "Khoảng thời gian không hợp lệ.";
         #endregion
 
         #region Category Error

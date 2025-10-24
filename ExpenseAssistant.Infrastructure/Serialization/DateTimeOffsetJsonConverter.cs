@@ -18,7 +18,7 @@ namespace ExpenseAssistant.Infrastructure.Serialization
             if (DateTimeOffset.TryParseExact(
                 str,
                 Format,
-                CultureInfo.InvariantCulture,
+                new CultureInfo("vi-VN"),
                 DateTimeStyles.None,
                 out var date))
             {
