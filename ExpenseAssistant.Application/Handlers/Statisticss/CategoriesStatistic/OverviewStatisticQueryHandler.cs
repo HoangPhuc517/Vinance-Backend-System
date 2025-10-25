@@ -1,7 +1,5 @@
 ﻿using ExpenseAssistant.Application.Utils.Interface;
 using ExpenseAssistant.Application.Utils.StaticFunction;
-using ExpenseAssistant.Infrastructure.Services;
-using MediatR;
 
 namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 {
@@ -33,27 +31,27 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                 var startDate = DateTimeHelper.ParseToUtc(request.Request.StartDate);
                 var endDate = DateTimeHelper.ParseToUtc(request.Request.EndDate);
 
-                if (request.Request.StartDate == default || request.Request.EndDate == default)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest,
-                        ErrorMessages.ErrorMessageInvalidDateRange);
-                }
+                if (startDate == null || endDate == null)
+                    throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu và kết thúc không được để trống.");
+
+                if (startDate > endDate)
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidDateRange);
 
                 var userId = _userContextService.GetUserId();
-                if (userId == null)
+                if (userId == null || userId == Guid.Empty)
                     throw new BaseException(StatusCodes.Status401Unauthorized, "User is not authenticated.");
 
                 var transactionRepo = _unitOfWork.GetRepository<Transaction>().Entities.AsNoTracking();
 
                 var transactions = await transactionRepo
-                                  .Where(t =>
-                                      t.UserId == userId &&
-                                      !t.DeletedTime.HasValue &&
-                                      t.CategoryId.HasValue &&
-                                      (startDate == null || t.TransactionDate.Value.Date >= startDate.Value.Date) &&
-                                      (endDate == null || t.TransactionDate.Value.Date <= endDate.Value.Date)
-                                  )
-                                  .ToListAsync(cancellationToken);
+                        .Where(t =>
+                            t.UserId == userId &&
+                            !t.DeletedTime.HasValue &&
+                            t.CategoryId.HasValue &&
+                            t.TransactionDate.HasValue &&
+                            t.TransactionDate.Value.Date >= startDate.Value.Date &&
+                            t.TransactionDate.Value.Date <= endDate.Value.Date)
+                        .ToListAsync(cancellationToken);
 
 
                 if (transactions.Count == 0)
@@ -64,37 +62,43 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                 var response = new OverviewResponse();
 
-                // --- Chia dữ liệu theo tuần ---
-                var weeks = SplitIntoWeeks(startDate.Value, endDate.Value);
-                foreach (var (weekStart, weekEnd, index) in weeks)
-                {
-                    var weekTransactions = transactions
-                        .Where(t => t.TransactionDate >= weekStart && t.TransactionDate <= weekEnd)
-                        .ToList();
+                var periods = request.Request.PeriodType == PeriodType.Monthly
+                    ? TransactionStatisticHelper.SplitIntoMonths(startDate.Value, endDate.Value)
+                    : TransactionStatisticHelper.SplitIntoWeeks(startDate.Value, endDate.Value);
 
-                    var dataOfWeek = new DataOfWeek
+                foreach (var (periodStart, periodEnd, index) in periods)
+                {
+                    var periodTransactions = transactions
+                            .Where(t =>
+                                t.TransactionDate.Value.Date >= periodStart.Date &&
+                                t.TransactionDate.Value.Date <= periodEnd.Date)
+                            .ToList();
+
+                    var periodData = new Period
                     {
                         Index = index,
-                        StartDate = weekStart,
-                        EndDate = weekEnd,
+                        StartDate = periodStart,
+                        EndDate = periodEnd,
                         Income = 0,
                         Expense = 0
                     };
 
-                    foreach (var t in weekTransactions)
+                    foreach (var t in periodTransactions)
                     {
-                        if (!categories.TryGetValue(t.CategoryId!.Value, out var category)) continue;
+                        if (!categories.TryGetValue(t.CategoryId!.Value, out var category))
+                            continue;
 
                         if (category.Type == CategoryType.Income.ToString())
-                            dataOfWeek.Income += t.Amount;
+                            periodData.Income += t.Amount;
                         else
-                            dataOfWeek.Expense += t.Amount;
+                            periodData.Expense += t.Amount;
                     }
 
-                    response.DataOfWeeks.Add(dataOfWeek);
-                    response.IncomeTotal += dataOfWeek.Income;
-                    response.ExpenseTotal += dataOfWeek.Expense;
+                    response.Periods.Add(periodData);
                 }
+
+                response.IncomeTotal = response.Periods.Sum(p => p.Income);
+                response.ExpenseTotal = response.Periods.Sum(p => p.Expense);
 
                 return response;
             }
@@ -102,27 +106,6 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
             {
                 _logger.LogError(ex, "Error in OverviewStatisticQueryHandler: {Message}", ex.Message);
                 throw;
-            }
-        }
-
-        /// <summary>
-        /// Chia một khoảng thời gian thành các tuần (7 ngày mỗi tuần).
-        /// Tuần cuối có thể nhỏ hơn 7 ngày.
-        /// </summary>
-        private static IEnumerable<(DateTimeOffset Start, DateTimeOffset End, int Index)> SplitIntoWeeks(DateTimeOffset start, DateTimeOffset end)
-        {
-            var index = 0;
-            var currentStart = start;
-
-            while (currentStart <= end)
-            {
-                var currentEnd = currentStart.AddDays(6);
-                if (currentEnd > end)
-                    currentEnd = end;
-
-                yield return (currentStart, currentEnd, index);
-                index++;
-                currentStart = currentEnd.AddDays(1);
             }
         }
     }

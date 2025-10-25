@@ -37,7 +37,7 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				var result = new GetSavingGoalDetailResponse
 				{
 					Sumaries = _mapper.Map<SavingSumary>(savingGoal),
-                    Statistic = new Statistic
+                    Statistic = new StatisticS
                     {
 						MaxAmount = roundedMax,
 						ChartValue = _mapper.Map<List<ColumnValue>>(savingGoal.Transactions)

@@ -8,5 +8,15 @@
         [DataType(DataType.Date)]
         [Required]
         public string? EndDate { get; set; } = null ;
+
+        [Required]
+        public PeriodType PeriodType { get; set; }
+    }
+
+
+    public enum PeriodType
+    {
+        Weekly,
+        Monthly
     }
 }

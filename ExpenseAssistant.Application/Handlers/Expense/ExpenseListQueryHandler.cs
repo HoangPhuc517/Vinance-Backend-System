@@ -26,7 +26,12 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     var startD = DateTimeHelper.ParseToUtc(param.StartDate);
                     var endD = DateTimeHelper.ParseToUtc(param.EndDate);
 
-                    var transactionPaginatedList = await _unitOfWork.GetRepository<Transaction>()
+                if (startD != null && endD != null && startD > endD)
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidDateRange);
+                }
+
+                var transactionPaginatedList = await _unitOfWork.GetRepository<Transaction>()
                         .GetPaginationWithIncludesAsync
                         (
                         keyword: param.Keyword,

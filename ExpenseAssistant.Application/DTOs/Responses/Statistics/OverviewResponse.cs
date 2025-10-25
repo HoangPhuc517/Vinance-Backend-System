@@ -4,10 +4,10 @@
     {
         public decimal IncomeTotal { get; set; }
         public decimal ExpenseTotal { get; set; }
-        public List<DataOfWeek> DataOfWeeks { get; set; } = new List<DataOfWeek>();
+        public List<Period> Periods { get; set; } = new List<Period>();
     }
 
-    public class DataOfWeek
+    public class Period
     {
         public int Index { get; set; }
         public DateTimeOffset StartDate { get; set; }

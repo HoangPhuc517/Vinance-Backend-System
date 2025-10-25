@@ -15,5 +15,21 @@ namespace ExpenseAssistant.Presentation.Controllers
             var result = await sender.Send(query);
             return Ok(result);
         }
+
+        [HttpGet("transaction-state")]
+        public async Task<ActionResult<TransactionStateResponse>> GetTransactionStateStatistic([FromQuery] TransactionStateRequest request)
+        {
+            var query = new TransactionStateStatisticQuery(request);
+            var result = await sender.Send(query);
+            return Ok(result);
+        }
+
+        [HttpGet("transaction-category")]
+        public async Task<ActionResult<TransactionCategoryStatisticResponse>> GetTransactionCategoryStatistic([FromQuery] TransactionCategoryStatisticRequest request)
+        {
+            var query = new TransactionCategoryStatisticQuery(request);
+            var result = await sender.Send(query);
+            return Ok(result);
+        }
     }
 }
