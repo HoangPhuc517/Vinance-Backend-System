@@ -5,10 +5,10 @@ namespace ExpenseAssistant.Application.DTOs.Responses.SavingGoals
 	public class GetSavingGoalDetailResponse
 	{
 		public SavingSumary Sumaries { get; set; }
-		public Statistic Statistic { get; set; }
+		public StatisticS Statistic { get; set; }
 	}
 
-    public class Statistic
+    public class StatisticS
     {
         public decimal MaxAmount { get; set; }
 		public List<ColumnValue> ChartValue { get; set; } = new List<ColumnValue>();

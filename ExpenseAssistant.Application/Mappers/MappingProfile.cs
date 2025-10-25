@@ -29,7 +29,7 @@ namespace ExpenseAssistant.Application.Mappers
                 .ForMember(dest => dest.Category,
                     opt => opt.MapFrom(src => src.CategoryId != null
                         ? new CategoryInfo { Id = src.CategoryId.Value }
-                        : new CategoryInfo { Id = Guid.Empty })); ;
+                        : new CategoryInfo { Id = Guid.Empty }));
 
             CreateMap<UpdateExpenseRequest, Transaction>();
 

@@ -13,7 +13,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .IsRequired();
 
             builder.Property(t => t.TransactionDate)
-                .IsRequired();
+                .IsRequired(false);
 
             builder.Property(t => t.Note)
                 .HasMaxLength(255);
@@ -31,7 +31,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .OnDelete(DeleteBehavior.SetNull);
 
             builder.Property(t => t.CategoryId)
-                .IsRequired();
+                .IsRequired(false);
 
             builder.HasIndex(t => t.UserId);
             builder.HasIndex(t => t.CategoryId);

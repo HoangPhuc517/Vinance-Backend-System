@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Category;
-using ExpenseAssistant.Application.DTOs.Responses.Category;
-
-namespace ExpenseAssistant.Application.Commands.PersonalCategory
+﻿namespace ExpenseAssistant.Application.Commands.PersonalCategory
 {
     public class UpdatePersonalCategoryCommand : IRequest<CategoryLookupResponse>
     {

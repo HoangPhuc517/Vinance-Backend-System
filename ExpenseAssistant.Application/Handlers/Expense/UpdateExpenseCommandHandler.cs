@@ -35,7 +35,8 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 var expense = await _unitOfWork.GetRepository<Transaction>()
                                          .Entities
                                          .FirstOrDefaultAsync(e => e.Id == request.expenseId && 
-                                                                          !e.DeletedTime.HasValue);
+                                                                          !e.DeletedTime.HasValue,
+                                                                          cancellationToken);
                 if (expense == null)
                 {
                     throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
