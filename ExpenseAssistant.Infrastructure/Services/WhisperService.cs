@@ -1,8 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Whisper.net;
-using NAudio.Wave;
-using Microsoft.AspNetCore.Http;
-
+﻿
 namespace ExpenseAssistant.Infrastructure.Services
 {
 	public class WhisperService : IWhisperService

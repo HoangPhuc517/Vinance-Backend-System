@@ -1,8 +1,4 @@
-﻿using ExpenseAssistant.Domain.Enums;
-using Microsoft.AspNetCore.Http;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-
+﻿
 namespace ExpenseAssistant.Infrastructure.Services
 {
 	public class GeminiService : IGeminiService

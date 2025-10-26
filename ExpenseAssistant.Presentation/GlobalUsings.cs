@@ -1,5 +1,4 @@
-﻿
-global using MediatR;
+﻿global using MediatR;
 global using System.Net;
 global using System.Text;
 global using System.Text.Json;
@@ -20,8 +19,6 @@ global using Microsoft.AspNetCore.Authentication;
 global using ExpenseAssistant.Presentation.Examples;
 global using ExpenseAssistant.Application.Commands.AI;
 global using ExpenseAssistant.Presentation.MiddleWares;
-global using ExpenseAssistant.Application.DTOs.Requests;
-global using ExpenseAssistant.Application.DTOs.Responses;
 global using ExpenseAssistant.Application.DTOs.Requests.Expense;
 global using ExpenseAssistant.Application.DTOs.Responses.Expense;
 global using ExpenseAssistant.Application.Commands.Account;
@@ -40,3 +37,7 @@ global using System.Text.Encodings.Web;
 global using System.Text.Unicode;
 global using Microsoft.AspNetCore.Authorization;
 global using ExpenseAssistant.Domain.Enums;
+global using ExpenseAssistant.Application.DTOs.Requests.SePay;
+global using ExpenseAssistant.Application.DTOs.Responses.SePay;
+global using ExpenseAssistant.Application.Services;
+
