@@ -23,6 +23,15 @@ builder.Services.AddHttpClient();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
+// Configure session for state parameter security
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 builder.Services.AddConfig(builder.Configuration);
 
 builder.Services.AddSwaggerGen(c =>
@@ -73,6 +82,8 @@ app.UseStaticFiles();
 //}
 
 app.UseMiddleware<ResponseWrapperMiddleware>();
+
+app.UseSession();
 
 app.UseAuthentication();
 

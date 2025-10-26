@@ -1,8 +1,4 @@
-﻿using ExpenseAssistant.Domain.Stores;
-using Microsoft.AspNetCore.Http;
-using System.Net;
-using System.Text.Json;
-
+﻿
 namespace ExpenseAssistant.Infrastructure.Services
 {
 	public class SMSService : ISMSService

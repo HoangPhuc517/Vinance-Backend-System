@@ -5,18 +5,8 @@ namespace ExpenseAssistant.Presentation.Controllers
 {
     [ApiController]
 	[Route("api/ai")]
-	public class AIController : ControllerBase
+	public class AIController(ISender sender) : ControllerBase
 	{
-		private readonly IHttpClientFactory _httpClientFactory;
-		private readonly GeminiOptions _geminiOptions;
-		private readonly ISender _sender;
-
-		public AIController(IOptions<GeminiOptions> geminiOptions, IHttpClientFactory httpClientFactory, ISender sender)
-		{
-			_httpClientFactory = httpClientFactory;
-			_geminiOptions = geminiOptions.Value;
-			_sender = sender;
-		}
 
 		[HttpPost("speech-to-text")]
 		[Consumes("multipart/form-data")]
@@ -35,7 +25,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 
 			var command = new TranscribeFileCommand(filePath);
 
-			var result = await _sender.Send(command);
+			var result = await sender.Send(command);
 			return result;
 		}
 
@@ -46,7 +36,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 
 			var command = new SpecificCategoryCommand(promp);
 
-			var result = await _sender.Send(command);
+			var result = await sender.Send(command);
 			return result;
 		}
 	}
