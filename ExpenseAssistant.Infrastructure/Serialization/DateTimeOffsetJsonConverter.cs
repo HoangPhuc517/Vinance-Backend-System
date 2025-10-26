@@ -15,14 +15,15 @@ namespace ExpenseAssistant.Infrastructure.Serialization
         {
             var str = reader.GetString();
 
-            if (DateTimeOffset.TryParseExact(
-                str,
-                Format,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var date))
+            if (DateTime.TryParseExact(
+                    str,
+                    Format,
+                    new CultureInfo("vi-VN"),
+                    DateTimeStyles.AssumeLocal,
+                    out var date))
             {
-                return new DateTimeOffset(date.DateTime, TimeSpan.Zero);
+                // ép luôn offset +7 (giờ Việt Nam)
+                return new DateTimeOffset(date, TimeSpan.FromHours(7));
             }
 
             throw new JsonException($"Invalid DateTimeOffset format: {str}");
@@ -33,6 +34,7 @@ namespace ExpenseAssistant.Infrastructure.Serialization
             DateTimeOffset value,
             JsonSerializerOptions options)
         {
+            // luôn xuất ra theo giờ Việt Nam (offset +7)
             writer.WriteStringValue(value.ToOffset(TimeSpan.FromHours(7)).ToString(Format));
         }
     }

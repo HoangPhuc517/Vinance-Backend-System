@@ -1,0 +1,112 @@
+﻿using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Application.Utils.StaticFunction;
+
+namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
+{
+    public class OverviewStatisticQueryHandler : IRequestHandler<OverviewStatisticQuery, OverviewResponse>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IUserContextService _userContextService;
+        private readonly ILogger<OverviewStatisticQueryHandler> _logger;
+        private readonly ICategoryUtil _categoryLookupService;
+
+        public OverviewStatisticQueryHandler(
+            IUnitOfWork unitOfWork,
+            ILogger<OverviewStatisticQueryHandler> logger,
+            IUserContextService userContextService,
+            ICategoryUtil categoryLookupService)
+        {
+            _unitOfWork = unitOfWork;
+            _logger = logger;
+            _userContextService = userContextService;
+            _categoryLookupService = categoryLookupService;
+        }
+
+        public async Task<OverviewResponse> Handle(
+            OverviewStatisticQuery request,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                var startDate = DateTimeHelper.ParseToUtc(request.Request.StartDate);
+                var endDate = DateTimeHelper.ParseToUtc(request.Request.EndDate);
+
+                if (startDate == null || endDate == null)
+                    throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu và kết thúc không được để trống.");
+
+                if (startDate > endDate)
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidDateRange);
+
+                var userId = _userContextService.GetUserId();
+                if (userId == null || userId == Guid.Empty)
+                    throw new BaseException(StatusCodes.Status401Unauthorized, "User is not authenticated.");
+
+                var transactionRepo = _unitOfWork.GetRepository<Transaction>().Entities.AsNoTracking();
+
+                var transactions = await transactionRepo
+                        .Where(t =>
+                            t.UserId == userId &&
+                            !t.DeletedTime.HasValue &&
+                            t.CategoryId.HasValue &&
+                            t.TransactionDate.HasValue &&
+                            t.TransactionDate.Value.Date >= startDate.Value.Date &&
+                            t.TransactionDate.Value.Date <= endDate.Value.Date)
+                        .ToListAsync(cancellationToken);
+
+
+                if (transactions.Count == 0)
+                    throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+
+                var categoryIds = transactions.Select(t => t.CategoryId!.Value).Distinct().ToList();
+                var categories = await _categoryLookupService.GetCategoriesAsync(categoryIds, userId);
+
+                var response = new OverviewResponse();
+
+                var periods = request.Request.PeriodType == PeriodType.Monthly
+                    ? TransactionStatisticHelper.SplitIntoMonths(startDate.Value, endDate.Value)
+                    : TransactionStatisticHelper.SplitIntoWeeks(startDate.Value, endDate.Value);
+
+                foreach (var (periodStart, periodEnd, index) in periods)
+                {
+                    var periodTransactions = transactions
+                            .Where(t =>
+                                t.TransactionDate.Value.Date >= periodStart.Date &&
+                                t.TransactionDate.Value.Date <= periodEnd.Date)
+                            .ToList();
+
+                    var periodData = new Period
+                    {
+                        Index = index,
+                        StartDate = periodStart,
+                        EndDate = periodEnd,
+                        Income = 0,
+                        Expense = 0
+                    };
+
+                    foreach (var t in periodTransactions)
+                    {
+                        if (!categories.TryGetValue(t.CategoryId!.Value, out var category))
+                            continue;
+
+                        if (category.Type == CategoryType.Income.ToString())
+                            periodData.Income += t.Amount;
+                        else
+                            periodData.Expense += t.Amount;
+                    }
+
+                    response.Periods.Add(periodData);
+                }
+
+                response.IncomeTotal = response.Periods.Sum(p => p.Income);
+                response.ExpenseTotal = response.Periods.Sum(p => p.Expense);
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in OverviewStatisticQueryHandler: {Message}", ex.Message);
+                throw;
+            }
+        }
+    }
+}

@@ -19,11 +19,14 @@ global using Microsoft.AspNetCore.Authentication;
 global using ExpenseAssistant.Presentation.Examples;
 global using ExpenseAssistant.Application.Commands.AI;
 global using ExpenseAssistant.Presentation.MiddleWares;
+global using ExpenseAssistant.Application.DTOs.Requests.Expense;
+global using ExpenseAssistant.Application.DTOs.Responses.Expense;
 global using ExpenseAssistant.Application.Commands.Account;
 global using ExpenseAssistant.Application.Commands.Expense;
 global using ExpenseAssistant.Application.Commands.DefaultCategory;
 global using ExpenseAssistant.Application.Commands.PersonalCategory;
 global using ExpenseAssistant.Application.Queries.DefaultCategorys;
+global using ExpenseAssistant.Application.Queries.Expense;
 global using ExpenseAssistant.Infrastructure.Persistence.SeedData;
 global using ExpenseAssistant.Domain.Stores;
 global using Microsoft.AspNetCore.Authentication.Cookies;
@@ -37,5 +40,4 @@ global using ExpenseAssistant.Domain.Enums;
 global using ExpenseAssistant.Application.DTOs.Requests.SePay;
 global using ExpenseAssistant.Application.DTOs.Responses.SePay;
 global using ExpenseAssistant.Application.Services;
-
 

@@ -17,7 +17,8 @@
                     .Entities
                     .AsNoTracking()
                     .AnyAsync(c => c.Name == request.createDefaultCategoryRequest.Name 
-                                && c.DeletedTime.HasValue);
+                                && c.DeletedTime.HasValue,
+                                cancellationToken);
 
                 if (duplicateCategory) throw new BaseException(StatusCodes.Status400BadRequest, "Tên danh mục đã tồn tại");
 

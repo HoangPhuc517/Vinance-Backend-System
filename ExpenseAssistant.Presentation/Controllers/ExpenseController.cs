@@ -1,8 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Expense;
-using ExpenseAssistant.Application.DTOs.Responses.Expense;
-using ExpenseAssistant.Application.Queries.Expense;
-
-namespace ExpenseAssistant.Presentation.Controllers
+﻿namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/expense")]
     [ApiController]
@@ -13,6 +9,10 @@ namespace ExpenseAssistant.Presentation.Controllers
         [SwaggerRequestExample(typeof(CreateExpenseRequest), typeof(CreateExpenseExample))]
         public async Task<ActionResult<Guid>> CreateExpense([FromForm] CreateExpenseRequest model)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
             var command = new CreateExpenseCommand(model);
             var result = await sender.Send(command);
             return result;
