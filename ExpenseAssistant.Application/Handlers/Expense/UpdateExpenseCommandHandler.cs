@@ -71,11 +71,11 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 expenseDetail.Category.Icon = category?.Icon;
 
 
-                if (expense.Invoice != null && !string.IsNullOrEmpty(expense.InvoiceContentType))
-                {
-                    expenseDetail.InvoiceBase64 =
-                        $"data:{expense.InvoiceContentType};base64,{Convert.ToBase64String(expense.Invoice)}";
-                }
+                //if (expense.Invoice != null && !string.IsNullOrEmpty(expense.InvoiceContentType))
+                //{
+                //    expenseDetail.InvoiceBase64 =
+                //        $"data:{expense.InvoiceContentType};base64,{Convert.ToBase64String(expense.Invoice)}";
+                //}
 
                 return expenseDetail;
 

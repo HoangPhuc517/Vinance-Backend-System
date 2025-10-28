@@ -67,11 +67,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
                     item.AmountUsed = await _unitOfWork.GetRepository<Transaction>()
                         .Entities
                         .AsNoTracking()
-                        .Where(s => 
-                            s.TransactionDate.Value.Date >= item.StartDate && 
-                            s.TransactionDate.Value.Date <= item.EndDate && 
-                            s.IsEvent && 
-                            !s.DeletedTime.HasValue)
+                        .Where(s => s.EventId == item.Id && !s.DeletedTime.HasValue)
                         .SumAsync(t => t.Amount, cancellationToken);
                 }
 

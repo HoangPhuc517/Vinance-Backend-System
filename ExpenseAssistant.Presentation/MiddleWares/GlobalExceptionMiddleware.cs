@@ -2,11 +2,11 @@
 
 namespace ExpenseAssistant.Presentation.MiddleWares
 {
-	public class ResponseWrapperMiddleware
+	public class GlobalExceptionMiddleware
 	{
 		private readonly RequestDelegate _next;
 
-		public ResponseWrapperMiddleware(RequestDelegate next)
+		public GlobalExceptionMiddleware(RequestDelegate next)
 		{
 			_next = next;
 		}

@@ -1,10 +1,8 @@
 ﻿using ExpenseAssistant.Application.Commands.Event;
-using ExpenseAssistant.Application.DTOs.Responses.Event;
-using ExpenseAssistant.Domain.Entities;
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
-    public class UpdateEventCommandHandler : IRequestHandler<UpdateEventCommand, GetEventDetailResponse>
+    public class UpdateEventCommandHandler : IRequestHandler<UpdateEventCommand, bool>
     {
         private readonly ILogger<UpdateEventCommandHandler> _logger;
         private readonly IUnitOfWork _unitOfWork;
@@ -18,7 +16,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
             _userContextService = userContextService;
             _mapper = mapper;
         }
-        public async Task<GetEventDetailResponse> Handle(UpdateEventCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateEventCommand request, CancellationToken cancellationToken)
         {
             Guid? userId = _userContextService.GetUserId();
             if (userId == null || userId == Guid.Empty)
@@ -51,9 +49,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
                 .Where(s => 
                     s.UserId == userId && 
                     s.TransactionDate.HasValue &&
-                    s.TransactionDate.Value >= updateEvent.StartDate &&
-                    s.TransactionDate.Value <= updateEvent.EndDate &&
-                    s.IsEvent &&
+                    s.EventId == updateEvent.Id &&
                     !s.DeletedTime.HasValue)
                 .ToListAsync(cancellationToken: cancellationToken);
 
@@ -64,7 +60,6 @@ namespace ExpenseAssistant.Application.Handlers.Events
                 if (transactionDate < updateEventRequest.StartDate.Date ||
                     transactionDate > updateEventRequest.EndDate.Date)
                 {
-                    transaction.IsEvent = false;
                     transaction.UpdateModifiedProperties(null, userId.ToString());
                 }
             }            
@@ -73,10 +68,9 @@ namespace ExpenseAssistant.Application.Handlers.Events
             try
             {
                 await _unitOfWork.SaveAsync();
-                var result = _mapper.Map<GetEventDetailResponse>(updateEvent);
 
                 _unitOfWork.CommitTransaction();
-                return result;
+                return true;
             }
             catch (Exception ex)
             {

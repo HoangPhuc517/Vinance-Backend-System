@@ -4,11 +4,10 @@ namespace ExpenseAssistant.Domain.Entities
 {
 	public class User : IdentityUser<Guid>
 	{
-		public string FullName { get; set; }
-		public string? AvatarUrl { get; set; }
+		public string FullName { get; set; } = null!;
+        public string? AvatarUrl { get; set; }
 		public string? FacebookId { get; set; }
 		public string? GoogleId { get; set; }
-		public int AvailablePlan { get; set; }
 		public bool IsActive { get; set; }
 		public DateTimeOffset CreatedTime { get; set; }
 		public DateTimeOffset LastUpdatedTime { get; set; }

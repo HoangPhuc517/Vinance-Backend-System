@@ -254,8 +254,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         .RuleFor(t => t.Note, f => f.Lorem.Sentence())
                         .RuleFor(t => t.Amount, f => f.Random.Decimal(10000, 2000000))
                         .RuleFor(t => t.TransactionDate, f => ToUtc(f.Date.Past(30)))
-                        .RuleFor(t => t.Invoice, f => f.Random.Bool(0.3f) ? System.Text.Encoding.UTF8.GetBytes(f.System.FileName()) : null)
-                        .RuleFor(t => t.IsEvent, f => f.Random.Bool(0.1f))
                         .RuleFor(t => t.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(t => t.CreatedBy, "System")
                         .RuleFor(t => t.CreatedTime, f => ToUtc(f.Date.Past(1)))

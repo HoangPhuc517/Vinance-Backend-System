@@ -34,9 +34,9 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<GetEventDetailResponse>> UpdateEvent(Guid id, EventRequest request)
+        public async Task<ActionResult<bool>> UpdateEvent(Guid id, EventRequest request, bool isDelete)
         {
-            var command = new UpdateEventCommand(id, request);
+            var command = new UpdateEventCommand(id, request, isDelete);
             var result = await sender.Send(command);
             return result;
         }

@@ -11,22 +11,9 @@ namespace ExpenseAssistant.Presentation.Controllers
     public class BudgetController(ISender sender) : ControllerBase
     {
         [HttpPost]
-        public async Task<ActionResult<Guid>> CreateBudgtet(BudgetRequest request)
+        public async Task<ActionResult<Guid>> CreateBudgtet(BudgetRequest request, bool isReplace)
         {
-            var command = new CreateBudgetCommand(request, false);
-            Guid result = await sender.Send(command);
-            return result;
-        }
-
-        /// <summary>
-        /// Nếu người dùng chọn ghì đè ngân sách thì call API này
-        /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
-        [HttpPost("comfirm")]
-        public async Task<ActionResult<Guid>> ReplaceBudgtet(BudgetRequest request)
-        {
-            var command = new CreateBudgetCommand(request, true);
+            var command = new CreateBudgetCommand(request, isReplace);
             Guid result = await sender.Send(command);
             return result;
         }

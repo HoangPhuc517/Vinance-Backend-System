@@ -18,13 +18,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.Property(t => t.Note)
                 .HasMaxLength(255);
 
-            builder.Property(t => t.Invoice)
-                .HasColumnType("bytea"); 
-
-            builder.Property(t => t.IsEvent)
-                .IsRequired()
-                .HasDefaultValue(false);
-
             builder.HasOne(t => t.User)
                 .WithMany(t => t.Transactions)
                 .HasForeignKey(t => t.UserId)
@@ -36,7 +29,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasIndex(t => t.UserId);
             builder.HasIndex(t => t.CategoryId);
             builder.HasIndex(t => t.TransactionDate);
-            builder.HasIndex(t => t.IsEvent);
         }
     }
 }

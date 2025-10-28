@@ -1,6 +1,5 @@
 ﻿using ExpenseAssistant.Application.DTOs.Responses.Auth;
 using ExpenseAssistant.Domain.Enums;
-using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 
 namespace ExpenseAssistant.Application.Handlers.Account
@@ -85,7 +84,6 @@ namespace ExpenseAssistant.Application.Handlers.Account
 				IsActive = true,
 				CreatedTime = DateTime.UtcNow,
 				LastUpdatedTime = DateTime.UtcNow,
-				AvailablePlan = 0,
 			};
 
 			switch (provider)

@@ -16,8 +16,7 @@ namespace ExpenseAssistant.Application.Mappers
             #endregion
 
             #region Transaction Mappings
-            CreateMap<CreateExpenseRequest, Transaction>()
-                .ForMember(dest => dest.Invoice, opt => opt.Ignore());
+            CreateMap<CreateExpenseRequest, Transaction>();
 
             CreateMap<Transaction, ExpenseResponse>()
                 .ForMember(dest => dest.Category,

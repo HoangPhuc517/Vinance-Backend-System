@@ -35,11 +35,11 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 expenseDetailResponse.Category.Name = category?.Name ?? "Không xác định";
                 expenseDetailResponse.Category.Icon = category?.Icon;
 
-                if (transaction.Invoice != null && !string.IsNullOrEmpty(transaction.InvoiceContentType))
-                {
-                    expenseDetailResponse.InvoiceBase64 =
-                        $"data:{transaction.InvoiceContentType};base64,{Convert.ToBase64String(transaction.Invoice)}";
-                }
+                //if (transaction.Invoice != null && !string.IsNullOrEmpty(transaction.InvoiceContentType))
+                //{
+                //    expenseDetailResponse.InvoiceBase64 =
+                //        $"data:{transaction.InvoiceContentType};base64,{Convert.ToBase64String(transaction.Invoice)}";
+                //}
 
                 return expenseDetailResponse;
             }
