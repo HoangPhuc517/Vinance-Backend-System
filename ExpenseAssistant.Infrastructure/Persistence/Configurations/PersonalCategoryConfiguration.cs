@@ -22,19 +22,19 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasOne(pc => pc.User)
                 .WithMany(pc => pc.PersonalCategories)
                 .HasForeignKey(pc => pc.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(pc => pc.Parent)
                 .WithMany(pc => pc.Children)
                 .HasForeignKey(pc => pc.ParentId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            builder.HasOne(pc => pc.DefaultParent)
-                .WithMany(pc => pc.PersonalCategories)
-                .HasForeignKey(pc => pc.DefaultParentId)
-                .OnDelete(DeleteBehavior.SetNull);
+			builder.HasOne(dc => dc.DefaultParent)
+				.WithMany(pc => pc.PersonalCategories)
+				.HasForeignKey(pc => pc.DefaultParentId)
+				.OnDelete(DeleteBehavior.SetNull);
 
-            builder.HasIndex(pc => pc.UserId);
+			builder.HasIndex(pc => pc.UserId);
             builder.HasIndex(pc => pc.ParentId);
             builder.HasIndex(pc => pc.DefaultParentId);
             builder.HasIndex(pc => pc.Type);

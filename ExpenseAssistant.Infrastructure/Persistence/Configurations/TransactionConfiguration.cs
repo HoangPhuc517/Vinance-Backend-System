@@ -21,9 +21,19 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasOne(t => t.User)
                 .WithMany(t => t.Transactions)
                 .HasForeignKey(t => t.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Property(t => t.CategoryId)
+			builder.HasOne(t => t.Event)
+				.WithMany(t => t.Transactions)
+				.HasForeignKey(t => t.EventId)
+				.OnDelete(DeleteBehavior.SetNull);
+
+			builder.HasOne(sg => sg.SavingGoal)
+			   .WithMany(t => t.Transactions)
+			   .HasForeignKey(t => t.SavingGoalId)
+			   .OnDelete(DeleteBehavior.SetNull);
+
+			builder.Property(t => t.CategoryId)
                 .IsRequired();
 
             builder.HasIndex(t => t.UserId);

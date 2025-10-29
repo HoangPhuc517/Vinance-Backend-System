@@ -20,7 +20,12 @@ namespace ExpenseAssistant.Infrastructure
         public virtual DbSet<SavingGoal> SavingGoals { get; set; }
         public virtual DbSet<Event> Events { get; set; }
         public virtual DbSet<ReportType> ReportTypes { get; set; }
-        public virtual DbSet<Report> Reports { get; set; }
+		public virtual DbSet<Report> Reports { get; set; }
+		public virtual DbSet<Advertise> Advertises { get; set; }
+        public virtual DbSet<Blog> Blogs { get; set; }
+        public virtual DbSet<Currency> Currencies { get; set; }
+        public virtual DbSet<Invoice> Invoices { get; set; }
+        public virtual DbSet<SystemConfig> SystemConfigs { get; set; }
         #endregion
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -53,6 +58,11 @@ namespace ExpenseAssistant.Infrastructure
 			modelBuilder.ApplyConfiguration(new SubscriptionConfiguration());
 			modelBuilder.ApplyConfiguration(new UserProfileConfiguration());
 			modelBuilder.ApplyConfiguration(new DefaultCategoryConfiguration());
+			modelBuilder.ApplyConfiguration(new AdvertiseConfiguration());
+			modelBuilder.ApplyConfiguration(new BlogConfiguration());
+			modelBuilder.ApplyConfiguration(new CurrencyConfiguration());
+			modelBuilder.ApplyConfiguration(new InvoiceConfiguration());
+			modelBuilder.ApplyConfiguration(new SystemConfiguration());
 			#endregion
 		}
 	}

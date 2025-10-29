@@ -2,7 +2,7 @@
 
 namespace ExpenseAssistant.Domain.Entities
 {
-    public class SystemConfiguration : BaseEntity
+    public class SystemConfig : BaseEntity
     {
         public string Key { get; set; } = null!;
         public string Value { get; set; } = null!;

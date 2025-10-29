@@ -28,7 +28,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasOne(r => r.User)
                 .WithMany(r => r.Reports)
                 .HasForeignKey(r => r.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(r => r.ReportType)
                 .WithMany(r => r.Reports)

@@ -32,7 +32,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasOne(b => b.User)
 				.WithMany(u => u.Budgets)
 				.HasForeignKey(b => b.UserId)
-				.OnDelete(DeleteBehavior.SetNull);
+				.OnDelete(DeleteBehavior.Cascade);
 
 			builder.Property(b => b.CategoryId)
 				.IsRequired();

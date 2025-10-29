@@ -32,9 +32,9 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasOne(e => e.User)
                 .WithMany(e => e.Events)
                 .HasForeignKey(e => e.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasIndex(e => e.UserId);
+			builder.HasIndex(e => e.UserId);
             builder.HasIndex(e => e.StartDate);
             builder.HasIndex(e => e.EndDate);
         }
