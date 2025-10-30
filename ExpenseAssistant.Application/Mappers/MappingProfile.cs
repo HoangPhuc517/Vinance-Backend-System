@@ -21,13 +21,13 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Transaction, ExpenseResponse>()
                 .ForMember(dest => dest.Category,
                     opt => opt.MapFrom(src => src.CategoryId != null
-                        ? new CategoryInfo { Id = src.CategoryId.Value }
+                        ? new CategoryInfo { Id = src.CategoryId }
                         : new CategoryInfo { Id = Guid.Empty }));
 
             CreateMap<Transaction, ExpenseDetailResponse>()
                 .ForMember(dest => dest.Category,
                     opt => opt.MapFrom(src => src.CategoryId != null
-                        ? new CategoryInfo { Id = src.CategoryId.Value }
+                        ? new CategoryInfo { Id = src.CategoryId }
                         : new CategoryInfo { Id = Guid.Empty }));
 
             CreateMap<UpdateExpenseRequest, Transaction>();

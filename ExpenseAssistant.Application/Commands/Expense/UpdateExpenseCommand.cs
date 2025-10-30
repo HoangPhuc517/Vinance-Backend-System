@@ -1,6 +1,6 @@
 ﻿namespace ExpenseAssistant.Application.Commands.Expense
 {
-    public class UpdateExpenseCommand : IRequest<ExpenseDetailResponse>
+    public class UpdateExpenseCommand : IRequest<bool>
     {
         public Guid expenseId;
         public UpdateExpenseRequest updateExpenseRequest { get; set; }

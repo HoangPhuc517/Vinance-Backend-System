@@ -87,7 +87,7 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to update budget for user {UserId}", userId);
+                _logger.LogError(ex, "Failed to update budget for user {CategoryType}", userId);
                 throw;
             }
         }

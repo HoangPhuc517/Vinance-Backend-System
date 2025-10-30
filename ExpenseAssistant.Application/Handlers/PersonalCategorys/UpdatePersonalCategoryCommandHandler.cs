@@ -3,7 +3,7 @@ using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
-    public class UpdatePersonalCategoryCommandHandler : IRequestHandler<UpdatePersonalCategoryCommand, CategoryLookupResponse>
+    public class UpdatePersonalCategoryCommandHandler : IRequestHandler<UpdatePersonalCategoryCommand, bool>
     {
         private readonly IUserContextService _userContextService;
         private readonly ICategoryUtil _categoryLookupService;
@@ -16,7 +16,7 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<CategoryLookupResponse> Handle(UpdatePersonalCategoryCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdatePersonalCategoryCommand request, CancellationToken cancellationToken)
         {
             try
             {
@@ -50,9 +50,7 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                 await _unitOfWork.GetRepository<PersonalCategory>().UpdateAsync(category);
                 await _unitOfWork.SaveAsync();
 
-                var result = await _categoryLookupService.GetCategoryAsync(category.Id);
-
-                return result;
+                return true;
             }
             catch
             {

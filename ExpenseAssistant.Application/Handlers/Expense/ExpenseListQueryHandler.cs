@@ -8,39 +8,50 @@ namespace ExpenseAssistant.Application.Handlers.Expense
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IUserContextService _userContextService;
         private readonly ICategoryUtil _categoryLookupService;
 
-        public ExpenseListQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService)
+        public ExpenseListQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _categoryLookupService = categoryLookupService;
+            _userContextService = userContextService;
         }
 
-            public async Task<BasePaginatedList<ExpenseResponse>> Handle(ExpenseListQuery expenseListQuery, CancellationToken cancellationToken)
+        public async Task<BasePaginatedList<ExpenseResponse>> Handle(ExpenseListQuery expenseListQuery, CancellationToken cancellationToken)
+        {
+            try
             {
-                try
-                {
-                    var param = expenseListQuery.expenseRequest;
 
-                    var startD = DateTimeHelper.ParseToUtc(param.StartDate);
-                    var endD = DateTimeHelper.ParseToUtc(param.EndDate);
+                var userId = _userContextService.GetUserId();
+                if (userId == null || userId == Guid.Empty)
+                {
+                    throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+                }
+
+                var param = expenseListQuery.expenseRequest;
+
+                var startD = DateTimeHelper.ParseToUtc(param.StartDate);
+                var endD = DateTimeHelper.ParseToUtc(param.EndDate);
 
                 if (startD != null && endD != null && startD > endD)
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidDateRange);
                 }
 
+
+
                 var transactionPaginatedList = await _unitOfWork.GetRepository<Transaction>()
                         .GetPaginationWithIncludesAsync
                         (
                         keyword: param.Keyword,
-                        predicate: x => (param.StartDate == null || x.TransactionDate.Value.Date >= startD.Value.Date) &&
-                                         (param.EndDate == null || x.TransactionDate.Value.Date <= endD.Value.Date) &&
+                        predicate: x => (param.StartDate == null || x.TransactionDate.Date >= startD.Value.Date) &&
+                                         (param.EndDate == null || x.TransactionDate.Date <= endD.Value.Date) &&
                                          (param.MinAmount == null || x.Amount >= param.MinAmount) &&
                                          (param.MaxAmount == null || x.Amount <= param.MaxAmount) &&
                                          (param.CategoryId == null || x.CategoryId == param.CategoryId) &&
-                                         (param.UserId == null || x.UserId == param.UserId) &&
+                                         (x.UserId == userId) &&
                                          (!x.DeletedTime.HasValue),
                         includes: null,
                         pageIndex: param.PageNumber,

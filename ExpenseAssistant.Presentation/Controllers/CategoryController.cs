@@ -18,7 +18,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpPatch("default{id}")]
-        public async Task<ActionResult<CategoryLookupResponse>> UpdateDefaultCategory(Guid id, [FromForm] UpdateCategoryRequest updateRequest)
+        public async Task<ActionResult<bool>> UpdateDefaultCategory(Guid id, [FromForm] UpdateCategoryRequest updateRequest)
         {
             var command = new UpdateDefaultCategoryCommand(id, updateRequest);
             var result = await sender.Send(command);
@@ -58,7 +58,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpPatch("personal/{id}")]
-        public async Task<ActionResult<CategoryLookupResponse>> UpdatePersonalCategory(Guid id, [FromForm] UpdateCategoryRequest request)
+        public async Task<ActionResult<bool>> UpdatePersonalCategory(Guid id, [FromForm] UpdateCategoryRequest request)
         {
             var command = new UpdatePersonalCategoryCommand(id, request);
             var result = await sender.Send(command);

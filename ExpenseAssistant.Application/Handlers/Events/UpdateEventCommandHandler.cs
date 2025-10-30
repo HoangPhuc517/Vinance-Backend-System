@@ -48,14 +48,13 @@ namespace ExpenseAssistant.Application.Handlers.Events
                 .Entities
                 .Where(s => 
                     s.UserId == userId && 
-                    s.TransactionDate.HasValue &&
                     s.EventId == updateEvent.Id &&
                     !s.DeletedTime.HasValue)
                 .ToListAsync(cancellationToken: cancellationToken);
 
             foreach (var transaction in transactionList)
             {
-                var transactionDate = transaction.TransactionDate.Value.Date;
+                var transactionDate = transaction.TransactionDate.Date;
 
                 if (transactionDate < updateEventRequest.StartDate.Date ||
                     transactionDate > updateEventRequest.EndDate.Date)
@@ -74,7 +73,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to update event for user {UserId}", userId);
+                _logger.LogError(ex, "Failed to update event for user {CategoryType}", userId);
                 _unitOfWork.RollBack();
                 throw;
             }

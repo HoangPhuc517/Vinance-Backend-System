@@ -78,7 +78,7 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create budget for user {UserId}", userId);
+                _logger.LogError(ex, "Failed to create budget for user {CategoryType}", userId);
                 throw;
             }
         }

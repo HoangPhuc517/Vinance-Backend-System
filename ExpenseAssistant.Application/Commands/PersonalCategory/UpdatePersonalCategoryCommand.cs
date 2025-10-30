@@ -1,6 +1,6 @@
 ﻿namespace ExpenseAssistant.Application.Commands.PersonalCategory
 {
-    public class UpdatePersonalCategoryCommand : IRequest<CategoryLookupResponse>
+    public class UpdatePersonalCategoryCommand : IRequest<bool>
     {
         public Guid Id { get; set; }
         public UpdateCategoryRequest Request { get; set; }

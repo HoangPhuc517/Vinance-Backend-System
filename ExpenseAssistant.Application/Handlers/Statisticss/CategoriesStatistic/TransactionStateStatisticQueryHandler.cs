@@ -47,7 +47,6 @@ namespace ExpenseAssistant.Application.Handlers.Statistic.Categories
                     .AsNoTracking()
                     .Where(t => t.UserId == userId
                                 && !t.DeletedTime.HasValue
-                                && t.CategoryId.HasValue
                                 && t.TransactionDate >= startDate
                                 && t.TransactionDate <= endDate)
                     .ToListAsync(cancellationToken);
@@ -57,7 +56,7 @@ namespace ExpenseAssistant.Application.Handlers.Statistic.Categories
 
                 
                 var categoryIds = transactions
-                    .Select(t => t.CategoryId!.Value)
+                    .Select(t => t.CategoryId)
                     .Distinct()
                     .ToList();
 

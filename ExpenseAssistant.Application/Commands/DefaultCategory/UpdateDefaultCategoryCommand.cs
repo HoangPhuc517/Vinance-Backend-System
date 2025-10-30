@@ -3,7 +3,7 @@ using ExpenseAssistant.Application.DTOs.Responses.Category;
 
 namespace ExpenseAssistant.Application.Commands.DefaultCategory
 {
-    public class UpdateDefaultCategoryCommand : IRequest<CategoryLookupResponse>
+    public class UpdateDefaultCategoryCommand : IRequest<bool>
     {
         public Guid Id { get; set; }
         public UpdateCategoryRequest updateDefaultCategoryRequest { get; set; }

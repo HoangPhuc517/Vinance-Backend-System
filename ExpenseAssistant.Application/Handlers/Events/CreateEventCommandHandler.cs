@@ -48,7 +48,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create event for user {UserId}", userId);
+                _logger.LogError(ex, "Failed to create event for user {CategoryType}", userId);
                 throw;
             }
         }

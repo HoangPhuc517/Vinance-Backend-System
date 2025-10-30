@@ -19,7 +19,7 @@
         }
 
         [HttpPatch("{id}")]
-        public async Task<ActionResult<ExpenseDetailResponse>> UpdateExpense( UpdateExpenseRequest model, Guid id)
+        public async Task<ActionResult<bool>> UpdateExpense( UpdateExpenseRequest model, Guid id)
         {
             var command = new UpdateExpenseCommand(model, id);
             var result = await sender.Send(command);

@@ -43,7 +43,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var expense = _mapper.Map<Transaction>(request.createExpenseRequest);
                 expense.UserId = userId.Value;
-                expense.TransactionDate = expense.TransactionDate?.ToUniversalTime();
+                expense.TransactionDate = expense.TransactionDate.ToUniversalTime();
 
                 var file = request.createExpenseRequest.Invoice;
 

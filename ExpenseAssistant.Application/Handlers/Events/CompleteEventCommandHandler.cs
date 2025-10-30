@@ -46,7 +46,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to complete budget for user {UserId}", userId);
+                _logger.LogError(ex, "Failed to complete budget for user {CategoryType}", userId);
                 _unitOfWork.RollBack();
                 throw;
             }
