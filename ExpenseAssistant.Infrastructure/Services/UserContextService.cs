@@ -1,6 +1,3 @@
-using ExpenseAssistant.Application.Services;
-using Microsoft.AspNetCore.Http;
-
 namespace ExpenseAssistant.Infrastructure.Services
 {
 	public class UserContextService : IUserContextService

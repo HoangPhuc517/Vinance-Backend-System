@@ -16,7 +16,8 @@
                 var expense = await _unitOfWork.GetRepository<Transaction>()
                                          .Entities
                                          .FirstOrDefaultAsync(_ => _.Id == request.ExpenseId && 
-                                                                        !_.DeletedTime.HasValue);
+                                                                        !_.DeletedTime.HasValue,
+                                                                        cancellationToken);
                 if (expense == null) throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
                 expense.UpdateIsDeleted(true, expense.UserId.ToString());

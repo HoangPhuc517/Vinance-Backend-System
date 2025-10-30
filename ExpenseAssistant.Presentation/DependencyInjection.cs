@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.Options;
-
-namespace ExpenseAssistant.Presentation
+﻿namespace ExpenseAssistant.Presentation
 {
 	public static class DependencyInjection
 	{
@@ -13,6 +11,7 @@ namespace ExpenseAssistant.Presentation
 			services.Configure<GeminiOptions>(configuration.GetSection(GeminiOptions.SectionName));
 			services.Configure<WhisperOptions>(configuration.GetSection(WhisperOptions.SectionName));
 			services.Configure<RSAOptions>(configuration.GetSection(RSAOptions.SectionName));
+			services.Configure<SePayOptions>(configuration.GetSection(SePayOptions.SectionName));
 
             // Bind options from .env
             services.Configure<SendGridOptions>(options =>

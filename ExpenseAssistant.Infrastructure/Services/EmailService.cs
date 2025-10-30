@@ -1,11 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
-using SendGrid;
-using SendGrid.Helpers.Mail;
-using System.Net;
-using System.Net.Mail;
-using System.Web;
-
+﻿
 namespace ExpenseAssistant.Infrastructure.Services
 {
 	public class EmailService : IEmailService

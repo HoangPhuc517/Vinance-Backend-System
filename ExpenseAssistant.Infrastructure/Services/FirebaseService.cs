@@ -1,9 +1,7 @@
-﻿using FirebaseAdmin.Messaging;
-using Microsoft.EntityFrameworkCore;
-
+﻿
 namespace ExpenseAssistant.Infrastructure.Services
 {
-    public class FirebaseService : IFirebaseService
+	public class FirebaseService : IFirebaseService
     {
         private readonly IUnitOfWork _unitOfWork;
 

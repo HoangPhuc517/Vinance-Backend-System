@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Expense;
-using ExpenseAssistant.Application.DTOs.Responses.Expense;
-
-namespace ExpenseAssistant.Application.Queries.Expense
+﻿namespace ExpenseAssistant.Application.Queries.Expense
 {
     public class ExpenseListQuery : IRequest<BasePaginatedList<ExpenseResponse>>
     {

@@ -21,7 +21,8 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 var transaction = await _unitOfWork.GetRepository<Transaction>()
                                                    .Entities
                                                    .FirstOrDefaultAsync(x => x.Id == request.expenseId
-                                                                          && !x.DeletedTime.HasValue);
+                                                                          && !x.DeletedTime.HasValue,
+                                                                          cancellationToken);
 
                 if (transaction == null)
                 {
@@ -30,7 +31,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var expenseDetailResponse = _mapper.Map<ExpenseDetailResponse>(transaction);
 
-                var category = await _categoryLookupService.GetCategoryAsync((Guid)expenseDetailResponse.Category.Id);
+                var category = await _categoryLookupService.GetCategoryAsync(expenseDetailResponse.Category.Id);
 
                 expenseDetailResponse.Category.Name = category?.Name ?? "Không xác định";
                 expenseDetailResponse.Category.Icon = category?.Icon;

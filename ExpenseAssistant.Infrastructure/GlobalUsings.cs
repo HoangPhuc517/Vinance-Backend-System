@@ -20,6 +20,19 @@ global using System.Security.Cryptography;
 global using ExpenseAssistant.Infrastructure.Persistence;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
-
-
+global using ExpenseAssistant.Application.DTOs.Requests.SePay;
+global using ExpenseAssistant.Application.DTOs.Responses.SePay;
+global using Microsoft.AspNetCore.Http;
+global using System.Text.Json;
+global using Microsoft.Extensions.Logging;
+global using SendGrid;
+global using SendGrid.Helpers.Mail;
+global using System.Web;
+global using FirebaseAdmin.Messaging;
+global using ExpenseAssistant.Application.Utils.Interface;
+global using System.Text.Json.Nodes;
+global using ExpenseAssistant.Domain.Stores;
+global using System.Net;
+global using Whisper.net;
+global using NAudio.Wave;
 

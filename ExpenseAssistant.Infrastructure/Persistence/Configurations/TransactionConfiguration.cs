@@ -13,7 +13,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .IsRequired();
 
             builder.Property(t => t.TransactionDate)
-                .IsRequired();
+                .IsRequired(false);
 
             builder.Property(t => t.Note)
                 .HasMaxLength(255);

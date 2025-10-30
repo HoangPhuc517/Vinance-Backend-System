@@ -35,14 +35,10 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
-                
-                if (request.createExpenseRequest.CategoryId != null)
+                var CatePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
+                if (!CatePerList.Any(c => c.Id == request.createExpenseRequest.CategoryId))
                 {
-                    var CatePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
-                    if (!CatePerList.Any(c => c.Id == request.createExpenseRequest.CategoryId))
-                    {
-                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
-                    }
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
                 }
 
                 var expense = _mapper.Map<Transaction>(request.createExpenseRequest);
@@ -76,7 +72,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 return expense.Id;
             }
-            catch 
+            catch
             {
                 _unitOfWork.RollBack();
                 _logger.LogError("CreateExpense: An error occurred while creating an expense.");
