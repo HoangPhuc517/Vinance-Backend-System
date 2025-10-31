@@ -1,12 +1,7 @@
 ﻿namespace ExpenseAssistant.Application.Queries.Budget
 {
-    public class BudgetDetailQuery : IRequest<GetBudgetDetailResponse>
+    public class BudgetDetailQuery(Guid id) : IRequest<GetBudgetDetailResponse>
     {
-        public Guid Id { get; set; }
-
-        public BudgetDetailQuery(Guid id)
-        {
-            Id = id;
-        }
+        public Guid Id => id;   
     }
 }

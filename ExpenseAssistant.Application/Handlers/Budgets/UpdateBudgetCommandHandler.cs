@@ -1,42 +1,28 @@
-﻿
-using ExpenseAssistant.Application.Utils.Interface;
-using Microsoft.AspNetCore.Http;
-
-namespace ExpenseAssistant.Application.Handlers.Budgets
+﻿namespace ExpenseAssistant.Application.Handlers.Budgets
 {
-    public class UpdateBudgetCommandHandler : IRequestHandler<UpdateBudgetCommand, GetBudgetDetailResponse>
+    public class UpdateBudgetCommandHandler(ILogger<UpdateBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork) : IRequestHandler<UpdateBudgetCommand, bool>
     {
-        private readonly ILogger<UpdateBudgetCommandHandler> _logger;
-        private readonly IUserContextService _userContextService;
-        private readonly IMapper _mapper;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IBudgetUtil _budgetService;
+        private ILogger<UpdateBudgetCommandHandler> Logger => logger;
+        private IUserContextService UserContextService => userContextService;
+        private IUnitOfWork UnitOfWork => unitOfWork;
 
-        public UpdateBudgetCommandHandler(ILogger<UpdateBudgetCommandHandler> logger, IUserContextService userContextService, IMapper mapper, IUnitOfWork unitOfWork, IBudgetUtil budgetService)
+        public async Task<bool> Handle(UpdateBudgetCommand request, CancellationToken cancellationToken)
         {
-            _logger = logger;
-            _userContextService = userContextService;
-            _mapper = mapper;
-            _unitOfWork = unitOfWork;
-            _budgetService = budgetService;
-        }
-
-        public async Task<GetBudgetDetailResponse> Handle(UpdateBudgetCommand request, CancellationToken cancellationToken)
-        {
-            Guid? userId = _userContextService.GetUserId();
+            Guid? userId = UserContextService.GetUserId();
             if (userId == null || userId == Guid.Empty)
                 throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
             var updateBudgetRequest = request.UpdateBudgetRequest;
 
-            var budget = await _unitOfWork.GetRepository<Budget>()
-                .Entities
-                .FirstOrDefaultAsync(s => s.UserId == userId && s.Id == request.Id, cancellationToken: cancellationToken);
+            // Check if budget exists
+            var budget = await UnitOfWork.GetRepository<Budget>().Entities
+                .FirstOrDefaultAsync(s => 
+                                    s.UserId == userId && 
+                                    s.Id == request.Id, 
+                                    cancellationToken: cancellationToken)
+                ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotFound);
 
-            if (budget == null) 
-                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotFound);
-
-            var existingBudget = await _unitOfWork.GetRepository<Budget>()
+            var existingBudget = await UnitOfWork.GetRepository<Budget>()
                 .Entities
                 .FirstOrDefaultAsync(s =>
                     s.UserId == userId &&
@@ -47,48 +33,33 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             if (existingBudget != null)
                 throw new BaseException(StatusCodes.Status409Conflict, ErrorMessages.ErrorMessageConflictBudgetInfor);
 
+            // Update budget properties
             budget.Note = updateBudgetRequest.Note;
             budget.Amount = updateBudgetRequest.Amount;
             budget.StartDate = new DateTimeOffset(
                 updateBudgetRequest.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
             budget.EndDate = new DateTimeOffset(
                 updateBudgetRequest.EndDate.Date.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
-            budget.AmountUsed = await _budgetService.CalculateAmountUsed(budget);
+            budget.AmountUsed = await UnitOfWork.GetRepository<Transaction>()
+                .Entities
+                .AsNoTracking()
+                .Where(s =>
+                    s.UserId == budget.UserId &&
+                    s.CategoryId == budget.CategoryId &&
+                    s.TransactionDate >= budget.StartDate &&
+                    s.TransactionDate <= budget.EndDate)
+                .SumAsync(s => s.Amount, cancellationToken: cancellationToken);
+
             budget.UpdateModifiedProperties(null, userId.ToString());
             try
             {
-                await _unitOfWork.SaveAsync();
-
-                var result = await _budgetService.GetBudgetDetail(budget, cancellationToken);
-
-                var defaultCat = await _unitOfWork.GetRepository<DefaultCategory>()
-                .Entities
-                .Where(s => s.Id == budget.CategoryId)
-                .Select(s => new { s.Name, s.Icon })
-                .FirstOrDefaultAsync(cancellationToken);
-
-                if (defaultCat != null)
-                {
-                    result.CategoryName = defaultCat.Name;
-                    result.CategoryIcon = defaultCat.Icon;
-                }
-                else
-                {
-                    var personalCat = await _unitOfWork.GetRepository<PersonalCategory>()
-                        .Entities
-                        .Where(s => s.Id == budget.CategoryId && s.UserId == userId)
-                        .Select(s => new { s.Name, s.Icon })
-                        .FirstOrDefaultAsync(cancellationToken);
-
-                    result.CategoryName = personalCat?.Name ?? "Không xác định";
-                    result.CategoryIcon = personalCat?.Icon ?? "❓";
-                }
-                return result;
+                await UnitOfWork.SaveAsync();
+                return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to update budget for user {CategoryType}", userId);
-                throw;
+                Logger.LogError(ex, "Failed to update Budget. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
     }

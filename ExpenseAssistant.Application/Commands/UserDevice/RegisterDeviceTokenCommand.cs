@@ -2,14 +2,9 @@
 
 namespace ExpenseAssistant.Application.Commands.UserDevice
 {
-    public class RegisterDeviceTokenCommand : IRequest<Guid>
+    public class RegisterDeviceTokenCommand(RegisterDeviceTokenRequest registerDeviceTokenRequest) : IRequest<Guid>
     {
-        public RegisterDeviceTokenRequest RegisterDeviceTokenRequest { get; set; }
-
-        public RegisterDeviceTokenCommand(RegisterDeviceTokenRequest registerDeviceTokenRequest)
-        {
-            RegisterDeviceTokenRequest = registerDeviceTokenRequest;
-        }
+        public RegisterDeviceTokenRequest RegisterDeviceTokenRequest => registerDeviceTokenRequest;
 
     }
 }

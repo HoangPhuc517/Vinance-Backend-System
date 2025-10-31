@@ -1,14 +1,7 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Event;
-using ExpenseAssistant.Application.DTOs.Responses.Event;
-
-namespace ExpenseAssistant.Application.Queries.Event
+﻿namespace ExpenseAssistant.Application.Queries.Event
 {
-    public class EventListQuery : IRequest<BasePaginatedList<GetEventResponse>>
+    public class EventListQuery(GetEventListRequest getEventListRequest) : IRequest<BasePaginatedList<GetEventResponse>>
     {
-        public GetEventListRequest GetEventListRequest { get; set; }
-        public EventListQuery(GetEventListRequest getEventListRequest)
-        {
-            GetEventListRequest = getEventListRequest;
-        }
+        public GetEventListRequest GetEventListRequest => getEventListRequest;
     }
 }

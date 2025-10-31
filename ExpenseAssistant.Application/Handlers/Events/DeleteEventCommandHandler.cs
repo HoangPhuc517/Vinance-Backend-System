@@ -2,41 +2,41 @@
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
-    public class DeleteEventCommandHandler : IRequestHandler<DeleteEventCommand, bool>
+    public class DeleteEventCommandHandler(ILogger<DeleteEventCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService) : IRequestHandler<DeleteEventCommand, bool>
     {
-        private readonly ILogger<DeleteEventCommandHandler> _logger;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IUserContextService _userContextService;
-        private readonly IMapper _mapper;
+        private ILogger<DeleteEventCommandHandler> Logger => logger;
+        private IUserContextService UserContextService => userContextService;
+        private IUnitOfWork UnitOfWork => unitOfWork;
 
-        public DeleteEventCommandHandler(ILogger<DeleteEventCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper)
-        {
-            _logger = logger;
-            _unitOfWork = unitOfWork;
-            _userContextService = userContextService;
-            _mapper = mapper;
-        }
         public async Task<bool> Handle(DeleteEventCommand request, CancellationToken cancellationToken)
         {
-            Guid? userId = _userContextService.GetUserId();
+            Guid? userId = UserContextService.GetUserId();
             if (userId == null || userId == Guid.Empty)
                 throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
-            var deleteEvent = await _unitOfWork.GetRepository<Event>()
+            var deleteEvent = await UnitOfWork.GetRepository<Event>()
                                      .Entities
-                                     .FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue && s.UserId == userId, cancellationToken: cancellationToken);
-            if (deleteEvent == null) throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+                                     .FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue && s.UserId == userId, cancellationToken: cancellationToken)
+                              ?? throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+
+            var checkEventTransactions = await UnitOfWork.GetRepository<Transaction>()
+                                                .Entities
+                                                .FirstOrDefaultAsync(s => s.EventId == deleteEvent.Id && !s.DeletedTime.HasValue, cancellationToken: cancellationToken);
+            if (checkEventTransactions != null)
+            {
+                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDeleteEvent);
+            }
 
             deleteEvent.UpdateIsDeleted(true, userId.ToString());
             try
             {
-                await _unitOfWork.SaveAsync();
+                await UnitOfWork.SaveAsync();
                 return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message);
-                throw;
+                Logger.LogError(ex, "Failed to delete Event. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
     }

@@ -1,56 +1,91 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Event;
-using ExpenseAssistant.Application.Queries.Event;
+﻿using ExpenseAssistant.Application.Queries.Event;
+using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
-    public class EventDetailQueryHandler : IRequestHandler<EventDetailQuery, GetEventDetailResponse>
+    public class EventDetailQueryHandler(ILogger<EventDetailQueryHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper, ICategoryUtil categoryUtil) : IRequestHandler<EventDetailQuery, GetEventDetailResponse>
     {
-        private readonly ILogger<EventDetailQueryHandler> _logger;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IUserContextService _userContextService;
-        private readonly IMapper _mapper;
+        private ILogger<EventDetailQueryHandler> Logger => logger;
+        private IUserContextService UserContextService => userContextService;
+        private IMapper Mapper => mapper;
+        private IUnitOfWork UnitOfWork => unitOfWork;
+        private ICategoryUtil CategoryLookupUtil => categoryUtil;
 
-        public EventDetailQueryHandler(ILogger<EventDetailQueryHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper)
-        {
-            _logger = logger;
-            _unitOfWork = unitOfWork;
-            _userContextService = userContextService;
-            _mapper = mapper;
-        }
         public async Task<GetEventDetailResponse> Handle(EventDetailQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                Guid? userId = _userContextService.GetUserId();
-                if (userId == null || userId == Guid.Empty)
-                    throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+                Guid? userId = UserContextService.GetUserId()
+                    ?? throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
-                var eventDetail = await _unitOfWork.GetRepository<Event>()
+                var eventDetail = await UnitOfWork.GetRepository<Event>()
                     .Entities
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(s => 
-                        s.UserId == userId && 
+                    .FirstOrDefaultAsync(s =>
+                        s.UserId == userId &&
                         s.Id == request.Id &&
-                        !s.DeletedTime.HasValue, 
-                        cancellationToken);
+                        !s.DeletedTime.HasValue,
+                        cancellationToken)
+                    ?? throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
-                if (eventDetail == null)
-                    throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+                var result = Mapper.Map<GetEventDetailResponse>(eventDetail);
 
-                var result = _mapper.Map<GetEventDetailResponse>(eventDetail);
-
-                result.AmountUsed = await _unitOfWork.GetRepository<Transaction>()
+                var transactionList = await UnitOfWork.GetRepository<Transaction>()
                     .Entities
-                    .AsNoTracking()
-                    .Where(s => s.EventId ==  request.Id && !s.DeletedTime.HasValue)
-                    .SumAsync(t => t.Amount, cancellationToken);
+                    .Where(s =>
+                        s.UserId == userId &&
+                        s.EventId == result.Id &&
+                        !s.DeletedTime.HasValue)
+                    .OrderBy(s => s.TransactionDate)
+                    .ToListAsync(cancellationToken: cancellationToken);
+
+                result.AmountUsed = transactionList.Sum(t => t.Amount);
+
+                if (transactionList.Count > 0)
+                {
+                    var categoryIds = transactionList.Select(e => e.CategoryId)
+                                                     .Distinct()
+                                                     .ToList();
+
+                    var categories = await CategoryLookupUtil.GetCategoriesAsync(categoryIds, null);
+
+
+                    foreach (var transaction in transactionList)
+                    {
+                        var categoryInfo = new CategoryInfo { Id = transaction.CategoryId };
+                        if (categories.TryGetValue(transaction.CategoryId, out var category))
+                        {
+                            categoryInfo.Name = category.Name;
+                            categoryInfo.Icon = category.Icon;
+                        }
+                        else
+                        {
+                            categoryInfo.Name = "Không xác định";
+                            categoryInfo.Icon = null;
+                        }
+                        if (result.TransactionGroups.Count == 0 ||
+                            result.TransactionGroups[^1].TransactionDate.Date != transaction.TransactionDate.Date)
+                        {
+                            result.TransactionGroups.Add(new TransactionDateGroup
+                            {
+                                TransactionDate = transaction.TransactionDate.Date
+                            });
+                        }
+                        result.TransactionGroups[^1].Transactions.Add(new EventTransaction
+                        {
+                            Id = transaction.Id,
+                            Amount = transaction.Amount,
+                            Category = categoryInfo,
+                        });
+                    }
+                }
 
                 return result;
             }
             catch (Exception ex)
             {
-                _logger.LogDebug(ex.Message, ex);
-                throw;
+                Logger.LogError(ex, "Failed to get event detail. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
     }

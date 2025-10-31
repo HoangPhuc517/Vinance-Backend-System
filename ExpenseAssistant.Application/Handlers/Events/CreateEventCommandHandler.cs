@@ -1,31 +1,24 @@
 ﻿using ExpenseAssistant.Application.Commands.Event;
+using ExpenseAssistant.Application.Handlers.Budgets;
 using ExpenseAssistant.Application.Services;
 using ExpenseAssistant.Domain.Enums.Event;
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
-    public class CreateEventCommandHandler : IRequestHandler<CreateEventCommand, Guid>
+    public class CreateEventCommandHandler(ILogger<CreateEventCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper) : IRequestHandler<CreateEventCommand, Guid>
     {
-        private readonly ILogger<CreateEventCommandHandler> _logger;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IUserContextService _userContextService;
-        private readonly IMapper _mapper;
-
-        public CreateEventCommandHandler(ILogger<CreateEventCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper)
-        {
-            _logger = logger;
-            _unitOfWork = unitOfWork;
-            _userContextService = userContextService;
-            _mapper = mapper;
-        }
+        private ILogger<CreateEventCommandHandler> Logger => logger;
+        private IUserContextService UserContextService => userContextService;
+        private IMapper Mapper => mapper;
+        private IUnitOfWork UnitOfWork => unitOfWork;
 
         public async Task<Guid> Handle(CreateEventCommand request, CancellationToken cancellationToken)
         {
-            Guid? userId = _userContextService.GetUserId();
+            Guid? userId = UserContextService.GetUserId();
             if (userId == null || userId == Guid.Empty)
                 throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
-            var eventRequest = _mapper.Map<Event>(request.CreateEventRequest);
+            var eventRequest = Mapper.Map<Event>(request.CreateEventRequest);
 
             eventRequest.StartDate = new DateTimeOffset(
                 eventRequest.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
@@ -41,15 +34,15 @@ namespace ExpenseAssistant.Application.Handlers.Events
 
             try
             {
-                await _unitOfWork.GetRepository<Event>().InsertAsync(eventRequest);
-                await _unitOfWork.SaveAsync();
+                await UnitOfWork.GetRepository<Event>().InsertAsync(eventRequest);
+                await UnitOfWork.SaveAsync();
 
                 return eventRequest.Id;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create event for user {CategoryType}", userId);
-                throw;
+                Logger.LogError(ex, "Failed to create Event. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
     }

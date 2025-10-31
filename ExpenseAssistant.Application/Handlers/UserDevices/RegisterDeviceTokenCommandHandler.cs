@@ -2,28 +2,23 @@
 
 namespace ExpenseAssistant.Application.Handlers.UserDevices
 {
-    public class RegisterDeviceTokenCommandHandler : IRequestHandler<RegisterDeviceTokenCommand, Guid>
+    public class RegisterDeviceTokenCommandHandler(ILogger<RegisterDeviceTokenCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService) : IRequestHandler<RegisterDeviceTokenCommand, Guid>
     {
-        private readonly ILogger<RegisterDeviceTokenCommandHandler> _logger;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IUserContextService _userContextService;
-
-        public RegisterDeviceTokenCommandHandler(ILogger<RegisterDeviceTokenCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService)
-        {
-            _logger = logger;
-            _unitOfWork = unitOfWork;
-            _userContextService = userContextService;
-        }
+        private ILogger<RegisterDeviceTokenCommandHandler> Logger => logger;
+        private IUserContextService UserContextService => userContextService;
+        private IUnitOfWork UnitOfWork => unitOfWork;
 
         public async Task<Guid> Handle(RegisterDeviceTokenCommand request, CancellationToken cancellationToken)
         {
-            Guid? userId = _userContextService.GetUserId();
-
-            if (userId == null) throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+            Guid? userId = UserContextService.GetUserId()
+                ?? throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
             var registerRequest = request.RegisterDeviceTokenRequest;
 
-            var existingToken = await _unitOfWork.GetRepository<UserDevice>().Entities.FirstOrDefaultAsync(s => s.DeviceToken == registerRequest.DeviceToken && !s.DeletedTime.HasValue);
+            var existingToken = await UnitOfWork.GetRepository<UserDevice>().Entities
+                .FirstOrDefaultAsync(s => 
+                    s.DeviceToken == registerRequest.DeviceToken && 
+                    !s.DeletedTime.HasValue, cancellationToken);
 
             try
             {
@@ -42,18 +37,19 @@ namespace ExpenseAssistant.Application.Handlers.UserDevices
                     {
                         UserId = userId.Value,
                         DeviceToken = registerRequest.DeviceToken,
-                        DeviceType = registerRequest.DeviceType,
+                        DeviceType = registerRequest.DeviceType ?? string.Empty,
                     };
-                    await _unitOfWork.GetRepository<UserDevice>().InsertAsync(newToken);
+                    await UnitOfWork.GetRepository<UserDevice>().InsertAsync(newToken);
                     result = newToken.Id;
                 }
 
-                await _unitOfWork.SaveAsync();
+                await UnitOfWork.SaveAsync();
                 return result;
-            } catch (Exception ex) 
+            }
+            catch (Exception ex)
             {
-                _logger.LogError(ex.Message, ex);
-                throw;
+                Logger.LogError(ex, "Failed to register DeviceToken. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
     }

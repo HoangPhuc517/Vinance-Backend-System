@@ -1,12 +1,7 @@
 ﻿namespace ExpenseAssistant.Application.Commands.UserDevice
 {
-    public class UnRegisterDeviceTokenCommand : IRequest<bool>
+    public class UnRegisterDeviceTokenCommand(string deviceToken) : IRequest<bool>
     {
-        public string DeviceToken { get; set; }
-
-        public UnRegisterDeviceTokenCommand(string deviceToken)
-        {
-            DeviceToken = deviceToken;
-        }
+        public string DeviceToken => deviceToken;
     }
 }

@@ -44,8 +44,16 @@ namespace ExpenseAssistant.Application.Mappers
                 .ForMember(dest => dest.CategoryIcon, opt => opt.Ignore());
 
             CreateMap<BasePaginatedList<Budget>, BasePaginatedList<BudgetListItemDto>>();
+            CreateMap<Budget, GetBudgetDetailResponse>()
+                .ForMember(dest => dest.CategoryName, opt => opt.Ignore())
+                .ForMember(dest => dest.CategoryIcon, opt => opt.Ignore())
+                .ForMember(dest => dest.DailyExpenses, opt => opt.Ignore())
+                .ForMember(dest => dest.RecommendedDailySpending, opt => opt.Ignore())
+                .ForMember(dest => dest.ExpectedTotalSpending, opt => opt.Ignore())
+                .ForMember(dest => dest.ActualAverageDailySpending, opt => opt.Ignore());
 
             #endregion
+
             #region Category Mappings
             CreateMap<CreateDefaultCategoryRequest, DefaultCategory>()
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
@@ -90,6 +98,7 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Event, GetEventResponse>()
                 .ForMember(dest => dest.AmountUsed, opt => opt.Ignore());
             CreateMap<BasePaginatedList<Event>, BasePaginatedList<GetEventResponse>>();
+            CreateMap<Transaction, EventTransaction>();
             #endregion
         }
     }

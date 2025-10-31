@@ -50,8 +50,8 @@
         },
         {
           "Label": "Ghì đè thông tin (IF)",
-          "Url": "https://localhost:7263/api/budget/confirm",
-          "Note": "Nếu người dùng chọn ghì đè dữ liệu thì call API này"
+          "Url": "https://localhost:7263/api/budget",
+          "Note": "Nếu người dùng chọn ghì đè dữ liệu thì call API này với isReplace = true"
         }
       ]
     },

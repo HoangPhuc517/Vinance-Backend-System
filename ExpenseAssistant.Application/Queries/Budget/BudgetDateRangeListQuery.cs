@@ -2,8 +2,5 @@
 {
     public class BudgetDateRangeListQuery : IRequest<List<GetBudgetDateRangeResponse>>
     {
-        public BudgetDateRangeListQuery() 
-        { 
-        }
     }
 }

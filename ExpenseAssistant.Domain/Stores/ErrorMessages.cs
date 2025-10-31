@@ -54,6 +54,10 @@
 		public const string ErrorMessageFieldRequired = "Trường này là bắt buộc.";
 		public const string ErrorMessageMinLength = "Độ dài quá ngắn.";
 		public const string ErrorMessageMaxLength = "Độ dài quá dài.";
+        #region Event Error
+        public const string ErrorMessageEventUpdateTime = "Có giao dịch nằm ngoài khoảng thời gian mới của sự kiện. Bạn phải xóa giao dịch đó trước khi cập nhập thời gian này. Bạn có muốn xóa không?";
+        public const string ErrorMessageDeleteEvent = "Sự kiện này đã có giao dịch, Vui lòng xóa các giao dịch đang tồn tại trước.";
+        #endregion
 
         #region Base Error
         public const string ErrorMessageNotFound = "Không tìm thấy dữ liệu.";

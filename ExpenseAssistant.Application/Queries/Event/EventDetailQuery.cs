@@ -2,12 +2,8 @@
 
 namespace ExpenseAssistant.Application.Queries.Event
 {
-    public class EventDetailQuery : IRequest<GetEventDetailResponse>
+    public class EventDetailQuery(Guid id) : IRequest<GetEventDetailResponse>
     {
-        public Guid Id { get; set; }
-        public EventDetailQuery(Guid id)
-        {
-            Id = id;
-        }
+        public Guid Id => id;
     }
 }
