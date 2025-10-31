@@ -57,6 +57,14 @@ namespace ExpenseAssistant.Presentation.Controllers
             return result;
         }
 
+        [HttpGet("personal/is-parent")]
+        public async Task<List<CategoryIsParentResponse>> GetPersonalParentCategories(Guid? categoryParentId, CategoryType? type, string? searchName)
+        {
+            var query = new CategoryIsParentQuery(categoryParentId, type, searchName);
+            var result = await sender.Send(query);
+            return result;
+        }
+
         [HttpPatch("personal/{id}")]
         public async Task<ActionResult<bool>> UpdatePersonalCategory(Guid id, [FromForm] UpdateCategoryRequest request)
         {
