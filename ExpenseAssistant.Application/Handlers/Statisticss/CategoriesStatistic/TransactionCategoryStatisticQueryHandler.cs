@@ -45,11 +45,9 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     .Where(t =>
                         t.UserId == userId &&
                         !t.DeletedTime.HasValue &&
-                        t.CategoryId.HasValue &&
                         (param.CategoryId == null || t.CategoryId == param.CategoryId) &&
-                        t.TransactionDate.HasValue &&
-                        t.TransactionDate.Value >= startUtc.Value &&
-                        t.TransactionDate.Value <= endUtc.Value)
+                        t.TransactionDate >= startUtc.Value &&
+                        t.TransactionDate <= endUtc.Value)
                     .ToListAsync(cancellationToken);
 
                 if (!transactionList.Any())
@@ -73,7 +71,7 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     var periodTransactions = transactionList
                         .Where(t =>
                         {
-                            var tranVnDate = t.TransactionDate!.Value.ToOffset(vnOffset).Date;
+                            var tranVnDate = t.TransactionDate.ToOffset(vnOffset).Date;
                             return tranVnDate >= pStartVn && tranVnDate <= pEndVn;
                         })
                         .ToList();

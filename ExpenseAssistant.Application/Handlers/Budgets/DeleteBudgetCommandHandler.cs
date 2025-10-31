@@ -3,41 +3,33 @@ using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.Budgets
 {
-    internal class DeleteBudgetCommandHandler : IRequestHandler<DeleteBudgetCommand, bool>
+    internal class DeleteBudgetCommandHandler(ILogger<DeleteBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork) : IRequestHandler<DeleteBudgetCommand, bool>
     {
-        private readonly ILogger<DeleteBudgetCommandHandler> _logger;
-        private readonly IUserContextService _userContextService;
-        private readonly IUnitOfWork _unitOfWork;
-
-        public DeleteBudgetCommandHandler(ILogger<DeleteBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork)
-        {
-            _logger = logger;
-            _userContextService = userContextService;
-            _unitOfWork = unitOfWork;
-        }
+        private ILogger<DeleteBudgetCommandHandler> Logger => logger;
+        private IUserContextService UserContextService => userContextService;
+        private IUnitOfWork UnitOfWork => unitOfWork;
 
         public async Task<bool> Handle(DeleteBudgetCommand request, CancellationToken cancellationToken)
         {
-            Guid? userId = _userContextService.GetUserId();
-            if (userId == null || userId == Guid.Empty)
-                throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+            Guid? userId = UserContextService.GetUserId()
+                ?? throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
-            var budget = await _unitOfWork.GetRepository<Budget>()
+            var budget = await UnitOfWork.GetRepository<Budget>()
                                      .Entities
-                                     .FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue && s.UserId == userId, cancellationToken: cancellationToken);
-            if (budget == null) throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+                                     .FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue && s.UserId == userId, cancellationToken: cancellationToken)
+                         ?? throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
             budget.UpdateIsDeleted(true, userId.ToString());
             try
             {
-                await _unitOfWork.GetRepository<Budget>().UpdateAsync(budget);
-                await _unitOfWork.SaveAsync();
+                await UnitOfWork.GetRepository<Budget>().UpdateAsync(budget);
+                await UnitOfWork.SaveAsync();
                 return true;
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
-                _logger.LogError(ex.Message);
-                throw;
+                Logger.LogError(ex, "Failed to delete Budget. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
     }

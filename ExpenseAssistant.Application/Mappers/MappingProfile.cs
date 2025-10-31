@@ -16,19 +16,18 @@ namespace ExpenseAssistant.Application.Mappers
             #endregion
 
             #region Transaction Mappings
-            CreateMap<CreateExpenseRequest, Transaction>()
-                .ForMember(dest => dest.Invoice, opt => opt.Ignore());
+            CreateMap<CreateExpenseRequest, Transaction>();
 
             CreateMap<Transaction, ExpenseResponse>()
                 .ForMember(dest => dest.Category,
                     opt => opt.MapFrom(src => src.CategoryId != null
-                        ? new CategoryInfo { Id = src.CategoryId.Value }
+                        ? new CategoryInfo { Id = src.CategoryId }
                         : new CategoryInfo { Id = Guid.Empty }));
 
             CreateMap<Transaction, ExpenseDetailResponse>()
                 .ForMember(dest => dest.Category,
                     opt => opt.MapFrom(src => src.CategoryId != null
-                        ? new CategoryInfo { Id = src.CategoryId.Value }
+                        ? new CategoryInfo { Id = src.CategoryId }
                         : new CategoryInfo { Id = Guid.Empty }));
 
             CreateMap<UpdateExpenseRequest, Transaction>();
@@ -45,8 +44,16 @@ namespace ExpenseAssistant.Application.Mappers
                 .ForMember(dest => dest.CategoryIcon, opt => opt.Ignore());
 
             CreateMap<BasePaginatedList<Budget>, BasePaginatedList<BudgetListItemDto>>();
+            CreateMap<Budget, GetBudgetDetailResponse>()
+                .ForMember(dest => dest.CategoryName, opt => opt.Ignore())
+                .ForMember(dest => dest.CategoryIcon, opt => opt.Ignore())
+                .ForMember(dest => dest.DailyExpenses, opt => opt.Ignore())
+                .ForMember(dest => dest.RecommendedDailySpending, opt => opt.Ignore())
+                .ForMember(dest => dest.ExpectedTotalSpending, opt => opt.Ignore())
+                .ForMember(dest => dest.ActualAverageDailySpending, opt => opt.Ignore());
 
             #endregion
+
             #region Category Mappings
             CreateMap<CreateDefaultCategoryRequest, DefaultCategory>()
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
@@ -91,6 +98,7 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Event, GetEventResponse>()
                 .ForMember(dest => dest.AmountUsed, opt => opt.Ignore());
             CreateMap<BasePaginatedList<Event>, BasePaginatedList<GetEventResponse>>();
+            CreateMap<Transaction, EventTransaction>();
             #endregion
         }
     }

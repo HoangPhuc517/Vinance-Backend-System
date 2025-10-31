@@ -1,13 +1,7 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Event;
-
-namespace ExpenseAssistant.Application.Commands.Event
+﻿namespace ExpenseAssistant.Application.Commands.Event
 {
-    public class CompleteEventCommand : IRequest<GetEventDetailResponse>
+    public class CompleteEventCommand(Guid id) : IRequest<bool>
     {
-        public Guid Id { get; set; }
-        public CompleteEventCommand(Guid id)
-        {
-            Id = id;
-        }
+        public Guid Id => id;
     }
 }

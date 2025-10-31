@@ -73,7 +73,7 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				await _unitOfWork.SaveAsync();
 
 				_unitOfWork.CommitTransaction();
-				_logger.LogInformation("User {UserId} updated saving goal {SavingGoalId}", userId, saving.Id);
+				_logger.LogInformation("User {CategoryType} updated saving goal {SavingGoalId}", userId, saving.Id);
 				return Unit.Value;
 			}
 			catch

@@ -84,7 +84,6 @@ namespace ExpenseAssistant.Application.Handlers.Account
 				IsActive = true,
 				CreatedTime = DateTime.UtcNow,
 				LastUpdatedTime = DateTime.UtcNow,
-				AvailablePlan = 0,
 			};
 
 			switch (provider)

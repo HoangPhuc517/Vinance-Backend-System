@@ -5,7 +5,7 @@ using ExpenseAssistant.Domain.Entities;
 namespace ExpenseAssistant.Application.Handlers.Expense
 
 {
-	public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand, ExpenseDetailResponse>
+	public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
@@ -20,7 +20,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             _userContextService = userContextService;
         }
 
-        public async Task<ExpenseDetailResponse> Handle(UpdateExpenseCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateExpenseCommand request, CancellationToken cancellationToken)
         {
             
             try
@@ -59,26 +59,12 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 _mapper.Map(request.updateExpenseRequest, expense);
                 expense.UpdateModifiedProperties(null, expense.UserId.ToString());
-                expense.TransactionDate = expense.TransactionDate?.ToUniversalTime();
+                expense.TransactionDate = expense.TransactionDate.ToUniversalTime();
 
                 await _unitOfWork.GetRepository<Transaction>().UpdateAsync(expense);
                 await _unitOfWork.SaveAsync();
 
-                var expenseDetail = _mapper.Map<ExpenseDetailResponse>(expense);
-
-                var category = await _categoryLookupService.GetCategoryAsync(expenseDetail.Category.Id);
-
-                expenseDetail.Category.Name = category?.Name ?? "Không xác định";
-                expenseDetail.Category.Icon = category?.Icon;
-
-
-                if (expense.Invoice != null && !string.IsNullOrEmpty(expense.InvoiceContentType))
-                {
-                    expenseDetail.InvoiceBase64 =
-                        $"data:{expense.InvoiceContentType};base64,{Convert.ToBase64String(expense.Invoice)}";
-                }
-
-                return expenseDetail;
+                return true;
 
             }
             catch

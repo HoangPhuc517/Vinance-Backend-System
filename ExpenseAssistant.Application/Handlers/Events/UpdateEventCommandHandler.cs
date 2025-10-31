@@ -1,41 +1,29 @@
-﻿using ExpenseAssistant.Application.Commands.Event;
-using ExpenseAssistant.Application.DTOs.Responses.Event;
-using ExpenseAssistant.Domain.Entities;
+﻿using AutoMapper;
+using ExpenseAssistant.Application.Commands.Event;
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
-    public class UpdateEventCommandHandler : IRequestHandler<UpdateEventCommand, GetEventDetailResponse>
+    public class UpdateEventCommandHandler(ILogger<UpdateEventCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService) : IRequestHandler<UpdateEventCommand, bool>
     {
-        private readonly ILogger<UpdateEventCommandHandler> _logger;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IUserContextService _userContextService;
-        private readonly IMapper _mapper;
+        private ILogger<UpdateEventCommandHandler> Logger => logger;
+        private IUserContextService UserContextService => userContextService;
+        private IUnitOfWork UnitOfWork => unitOfWork;
 
-        public UpdateEventCommandHandler(ILogger<UpdateEventCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper)
+        public async Task<bool> Handle(UpdateEventCommand request, CancellationToken cancellationToken)
         {
-            _logger = logger;
-            _unitOfWork = unitOfWork;
-            _userContextService = userContextService;
-            _mapper = mapper;
-        }
-        public async Task<GetEventDetailResponse> Handle(UpdateEventCommand request, CancellationToken cancellationToken)
-        {
-            Guid? userId = _userContextService.GetUserId();
-            if (userId == null || userId == Guid.Empty)
-                throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+            Guid? userId = UserContextService.GetUserId()
+                ?? throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
             var updateEventRequest = request.UpdateEventRequest;
 
-            var updateEvent = await _unitOfWork.GetRepository<Event>()
+            var updateEvent = await UnitOfWork.GetRepository<Event>()
                 .Entities
                 .FirstOrDefaultAsync(s =>
                     s.UserId == userId &&
                     s.Id == request.Id &&
                     !s.DeletedTime.HasValue,
-                    cancellationToken: cancellationToken);
-
-            if (updateEvent == null)
-                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotFound);
+                    cancellationToken: cancellationToken)
+                ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotFound);
 
             updateEvent.Name = updateEventRequest.Name;
             updateEvent.Note = updateEventRequest.Note;
@@ -46,43 +34,44 @@ namespace ExpenseAssistant.Application.Handlers.Events
                 updateEventRequest.EndDate.Date.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
             updateEvent.UpdateModifiedProperties(null, userId.ToString());
 
-            var transactionList = await _unitOfWork.GetRepository<Transaction>()
+            var transactionList = await UnitOfWork.GetRepository<Transaction>()
                 .Entities
                 .Where(s => 
                     s.UserId == userId && 
-                    s.TransactionDate.HasValue &&
-                    s.TransactionDate.Value >= updateEvent.StartDate &&
-                    s.TransactionDate.Value <= updateEvent.EndDate &&
-                    s.IsEvent &&
+                    s.EventId == updateEvent.Id &&
                     !s.DeletedTime.HasValue)
+                .OrderBy(s => s.TransactionDate)
                 .ToListAsync(cancellationToken: cancellationToken);
 
             foreach (var transaction in transactionList)
             {
-                var transactionDate = transaction.TransactionDate.Value.Date;
+                var transactionDate = transaction.TransactionDate.Date;
 
-                if (transactionDate < updateEventRequest.StartDate.Date ||
-                    transactionDate > updateEventRequest.EndDate.Date)
-                {
-                    transaction.IsEvent = false;
-                    transaction.UpdateModifiedProperties(null, userId.ToString());
+                if (transactionDate < updateEventRequest.StartDate.Date) {
+                    if (request.IsDelete) 
+                    {
+                        transaction.UpdateIsDeleted(true, userId.ToString());
+                    } else
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventUpdateTime);
+                    }
+
+                    
                 }
             }            
 
-            _unitOfWork.BeginTransaction();
+            UnitOfWork.BeginTransaction();
             try
             {
-                await _unitOfWork.SaveAsync();
-                var result = _mapper.Map<GetEventDetailResponse>(updateEvent);
+                await UnitOfWork.SaveAsync();
 
-                _unitOfWork.CommitTransaction();
-                return result;
+                UnitOfWork.CommitTransaction();
+                return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to update event for user {UserId}", userId);
-                _unitOfWork.RollBack();
-                throw;
+                Logger.LogError(ex, "Failed to update Event. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
     }

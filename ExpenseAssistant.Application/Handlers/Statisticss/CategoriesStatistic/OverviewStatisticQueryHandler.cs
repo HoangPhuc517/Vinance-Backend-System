@@ -47,17 +47,15 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                         .Where(t =>
                             t.UserId == userId &&
                             !t.DeletedTime.HasValue &&
-                            t.CategoryId.HasValue &&
-                            t.TransactionDate.HasValue &&
-                            t.TransactionDate.Value.Date >= startDate.Value.Date &&
-                            t.TransactionDate.Value.Date <= endDate.Value.Date)
+                            t.TransactionDate.Date >= startDate.Value.Date &&
+                            t.TransactionDate.Date <= endDate.Value.Date)
                         .ToListAsync(cancellationToken);
 
 
                 if (transactions.Count == 0)
                     throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
-                var categoryIds = transactions.Select(t => t.CategoryId!.Value).Distinct().ToList();
+                var categoryIds = transactions.Select(t => t.CategoryId).Distinct().ToList();
                 var categories = await _categoryLookupService.GetCategoriesAsync(categoryIds, userId);
 
                 var response = new OverviewResponse();
@@ -70,8 +68,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                 {
                     var periodTransactions = transactions
                             .Where(t =>
-                                t.TransactionDate.Value.Date >= periodStart.Date &&
-                                t.TransactionDate.Value.Date <= periodEnd.Date)
+                                t.TransactionDate.Date >= periodStart.Date &&
+                                t.TransactionDate.Date <= periodEnd.Date)
                             .ToList();
 
                     var periodData = new Period
@@ -85,7 +83,7 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                     foreach (var t in periodTransactions)
                     {
-                        if (!categories.TryGetValue(t.CategoryId!.Value, out var category))
+                        if (!categories.TryGetValue(t.CategoryId, out var category))
                             continue;
 
                         if (category.Type == CategoryType.Income.ToString())

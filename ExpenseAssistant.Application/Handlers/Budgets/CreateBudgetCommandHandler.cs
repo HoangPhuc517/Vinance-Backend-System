@@ -1,33 +1,21 @@
-﻿using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Enums.Budget;
-using Microsoft.AspNetCore.Http;
+﻿using ExpenseAssistant.Domain.Enums.Budget;
 
 namespace ExpenseAssistant.Application.Handlers.Budgets
 {
-    public class CreateBudgetCommandHandler : IRequestHandler<CreateBudgetCommand, Guid>
+    public class CreateBudgetCommandHandler(ILogger<CreateBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, IMapper mapper) : IRequestHandler<CreateBudgetCommand, Guid>
     {
-        private readonly ILogger<CreateBudgetCommandHandler> _logger;
-        private readonly IUserContextService _userContextService;
-        private readonly IMapper _mapper;
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly IBudgetUtil _budgetService;
-
-        public CreateBudgetCommandHandler(ILogger<CreateBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, IMapper mapper, IBudgetUtil budgetService)
-        {
-            _logger = logger;
-            _userContextService = userContextService;
-            _unitOfWork = unitOfWork;
-            _mapper = mapper;
-            _budgetService = budgetService;
-        }
+        private ILogger<CreateBudgetCommandHandler> Logger => logger;
+        private IUserContextService UserContextService => userContextService;
+        private IMapper Mapper => mapper;
+        private IUnitOfWork UnitOfWork => unitOfWork;
 
         public async Task<Guid> Handle(CreateBudgetCommand request, CancellationToken cancellationToken)
         {
-            Guid? userId = _userContextService.GetUserId();
+            Guid? userId = UserContextService.GetUserId();
             if (userId == null || userId == Guid.Empty)
                 throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
-            var budget = _mapper.Map<Budget>(request.CreateBudgetRequest);
+            var budget = Mapper.Map<Budget>(request.CreateBudgetRequest);
 
             budget.StartDate = new DateTimeOffset(
                 budget.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
@@ -45,7 +33,7 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
 
             budget.UserId = userId.Value;
 
-            var existingBudget = await _unitOfWork.GetRepository<Budget>()
+            var existingBudget = await UnitOfWork.GetRepository<Budget>()
                 .Entities
                 .AsNoTracking()
                 .FirstOrDefaultAsync(s =>
@@ -62,24 +50,32 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                 if (existingBudget != null && request.ForceReplace)
                 {
                     existingBudget.Amount = budget.Amount;
-                    existingBudget.AmountUsed = await _budgetService.CalculateAmountUsed(budget);
+                    existingBudget.AmountUsed = await UnitOfWork.GetRepository<Transaction>()
+                        .Entities
+                        .AsNoTracking()
+                        .Where(s =>
+                            s.UserId == budget.UserId &&
+                            s.CategoryId == budget.CategoryId &&
+                            s.TransactionDate >= budget.StartDate &&
+                            s.TransactionDate <= budget.EndDate)
+                        .SumAsync(s => s.Amount, cancellationToken: cancellationToken);
                     existingBudget.UpdateModifiedProperties(null, userId.ToString());
 
-                    await _unitOfWork.GetRepository<Budget>().UpdateAsync(existingBudget);
-                    await _unitOfWork.SaveAsync();
+                    await UnitOfWork.GetRepository<Budget>().UpdateAsync(existingBudget);
+                    await UnitOfWork.SaveAsync();
                 }
                 else
                 {
-                    await _unitOfWork.GetRepository<Budget>().InsertAsync(budget);
-                    await _unitOfWork.SaveAsync();
+                    await UnitOfWork.GetRepository<Budget>().InsertAsync(budget);
+                    await UnitOfWork.SaveAsync();
                 }
 
                 return budget.Id;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create budget for user {UserId}", userId);
-                throw;
+                Logger.LogError(ex, "Failed to create Budget. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
     }

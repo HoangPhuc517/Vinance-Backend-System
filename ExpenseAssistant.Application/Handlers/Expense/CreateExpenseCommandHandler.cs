@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Domain.Entities;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -25,6 +26,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
         public async Task<Guid> Handle(CreateExpenseCommand request, CancellationToken cancellationToken)
         {
+            _unitOfWork.BeginTransaction();
             try
             {
                 var userId = _userContextService.GetUserId();
@@ -41,7 +43,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var expense = _mapper.Map<Transaction>(request.createExpenseRequest);
                 expense.UserId = userId.Value;
-                expense.TransactionDate = expense.TransactionDate?.ToUniversalTime();
+                expense.TransactionDate = expense.TransactionDate.ToUniversalTime();
 
                 var file = request.createExpenseRequest.Invoice;
 
@@ -49,17 +51,30 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 {
                     using var ms = new MemoryStream();
                     await file.CopyToAsync(ms);
-                    expense.Invoice = ms.ToArray();
-                    expense.InvoiceContentType = file.ContentType;
+
+                    var invoice = new Invoice
+                    {
+                        ImageByte = ms.ToArray(),
+                        Type = file.ContentType,
+                        AESKey = "",
+                        SizeNumberKb = (file.Length) / 1024.0,
+                        TransactionId = expense.Id
+                    };
+                    await _unitOfWork.GetRepository<Invoice>().InsertAsync(invoice);
                 }
 
                 await _unitOfWork.GetRepository<Transaction>().InsertAsync(expense);
+                
                 await _unitOfWork.SaveAsync();
+
+                _unitOfWork.CommitTransaction();
+
 
                 return expense.Id;
             }
             catch
             {
+                _unitOfWork.RollBack();
                 _logger.LogError("CreateExpense: An error occurred while creating an expense.");
                 throw;
             }

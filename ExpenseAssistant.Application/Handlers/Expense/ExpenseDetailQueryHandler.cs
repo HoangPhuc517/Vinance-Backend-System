@@ -36,10 +36,10 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 expenseDetailResponse.Category.Name = category?.Name ?? "Không xác định";
                 expenseDetailResponse.Category.Icon = category?.Icon;
 
-                if (transaction.Invoice != null && !string.IsNullOrEmpty(transaction.InvoiceContentType))
+                if (transaction.Invoice != null)
                 {
                     expenseDetailResponse.InvoiceBase64 =
-                        $"data:{transaction.InvoiceContentType};base64,{Convert.ToBase64String(transaction.Invoice)}";
+                        $"data:{transaction.Invoice.Type};base64,{Convert.ToBase64String(transaction.Invoice.ImageByte)}";
                 }
 
                 return expenseDetailResponse;

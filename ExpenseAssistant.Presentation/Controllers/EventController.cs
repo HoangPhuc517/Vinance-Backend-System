@@ -1,9 +1,4 @@
-﻿using ExpenseAssistant.Application.Commands.Event;
-using ExpenseAssistant.Application.DTOs.Requests.Event;
-using ExpenseAssistant.Application.DTOs.Responses.Event;
-using ExpenseAssistant.Application.Queries.Event;
-
-namespace ExpenseAssistant.Presentation.Controllers
+﻿namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/event")]
     [ApiController]
@@ -33,10 +28,17 @@ namespace ExpenseAssistant.Presentation.Controllers
             return result;
         }
 
+        /// <summary>
+        /// isDelete: true - người dùng đồng ý xóa các giao dịch nằm ngoài thời gian mới; false - chỉ cập nhật thông tin sự kiện
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="request"></param>
+        /// <param name="isDelete"></param>
+        /// <returns></returns>
         [HttpPut("{id}")]
-        public async Task<ActionResult<GetEventDetailResponse>> UpdateEvent(Guid id, EventRequest request)
+        public async Task<ActionResult<bool>> UpdateEvent(Guid id, EventRequest request, bool isDelete)
         {
-            var command = new UpdateEventCommand(id, request);
+            var command = new UpdateEventCommand(id, request, isDelete);
             var result = await sender.Send(command);
             return result;
         }
@@ -50,7 +52,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpPatch("complete-event")]
-        public async Task<ActionResult<GetEventDetailResponse>> CompleteEvent(Guid id)
+        public async Task<ActionResult<bool>> CompleteEvent(Guid id)
         {
             var command = new CompleteEventCommand(id);
             var result = await sender.Send(command);

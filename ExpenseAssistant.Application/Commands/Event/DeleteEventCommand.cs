@@ -1,11 +1,7 @@
 ﻿namespace ExpenseAssistant.Application.Commands.Event
 {
-    public class DeleteEventCommand : IRequest<bool>
+    public class DeleteEventCommand(Guid id) : IRequest<bool>
     {
-        public Guid Id { get; set; }
-        public DeleteEventCommand(Guid id)
-        {
-            this.Id = id;
-        }
+        public Guid Id => id;
     }
 }

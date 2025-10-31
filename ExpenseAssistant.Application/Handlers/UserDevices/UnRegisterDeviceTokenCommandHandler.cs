@@ -1,22 +1,16 @@
 ﻿using ExpenseAssistant.Application.Commands.UserDevice;
 namespace ExpenseAssistant.Application.Handlers.UserDevices
 {
-    public class UnRegisterDeviceTokenCommandHandler : IRequestHandler<UnRegisterDeviceTokenCommand, bool>
+    public class UnRegisterDeviceTokenCommandHandle(ILogger<UnRegisterDeviceTokenCommandHandle> logger, IUnitOfWork unitOfWork) : IRequestHandler<UnRegisterDeviceTokenCommand, bool>
     {
-        private readonly ILogger<UnRegisterDeviceTokenCommandHandler> _logger;
-        private readonly IUnitOfWork _unitOfWork;
-
-        public UnRegisterDeviceTokenCommandHandler(ILogger<UnRegisterDeviceTokenCommandHandler> logger, IUnitOfWork unitOfWork)
-        {
-            _logger = logger;
-            _unitOfWork = unitOfWork;
-        }
+        private ILogger<UnRegisterDeviceTokenCommandHandle> Logger => logger;
+        private IUnitOfWork UnitOfWork => unitOfWork;
 
         public async Task<bool> Handle(UnRegisterDeviceTokenCommand request, CancellationToken cancellationToken)
         {
             var deviceToken = request.DeviceToken;
 
-            var existingToken = await _unitOfWork.GetRepository<UserDevice>().Entities.FirstOrDefaultAsync(s => s.DeviceToken == deviceToken && !s.DeletedTime.HasValue);
+            var existingToken = await UnitOfWork.GetRepository<UserDevice>().Entities.FirstOrDefaultAsync(s => s.DeviceToken == deviceToken && !s.DeletedTime.HasValue, cancellationToken);
 
             if (existingToken != null)
             {
@@ -29,13 +23,13 @@ namespace ExpenseAssistant.Application.Handlers.UserDevices
 
             try
             {
-                await _unitOfWork.SaveAsync();
+                await UnitOfWork.SaveAsync();
                 return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message, ex);
-                throw;
+                Logger.LogError(ex, "Failed to unregister DeviceToken. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
     }

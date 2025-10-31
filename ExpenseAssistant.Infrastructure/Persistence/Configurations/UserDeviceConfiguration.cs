@@ -30,7 +30,7 @@
             builder.HasOne(b => b.User)
                 .WithMany(u => u.UserDevices)
                 .HasForeignKey(b => b.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(b => b.UserId);
         }

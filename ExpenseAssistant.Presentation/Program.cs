@@ -34,12 +34,7 @@ builder.Services.AddSession(options =>
 
 builder.Services.AddConfig(builder.Configuration);
 
-builder.Services.AddSwaggerGen(c =>
-{
-    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
-    c.IncludeXmlComments(xmlPath, includeControllerXmlComments: true);
-});
+builder.Services.AddSwaggerGen();
 
 //FirebaseApp.Create(new AppOptions()
 //{
@@ -74,6 +69,7 @@ using (var scope = app.Services.CreateScope())
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+app.UseCors("AllowSpecificOrigins");
 
 //Sẽ mở lại khi deploy
 //if (app.Environment.IsProduction())
@@ -81,7 +77,7 @@ app.UseStaticFiles();
 //	app.UseHttpsRedirection();
 //}
 
-app.UseMiddleware<ResponseWrapperMiddleware>();
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseSession();
 

@@ -13,30 +13,32 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .IsRequired();
 
             builder.Property(t => t.TransactionDate)
-                .IsRequired(false);
+                .IsRequired();
 
             builder.Property(t => t.Note)
                 .HasMaxLength(255);
 
-            builder.Property(t => t.Invoice)
-                .HasColumnType("bytea"); 
-
-            builder.Property(t => t.IsEvent)
-                .IsRequired()
-                .HasDefaultValue(false);
-
             builder.HasOne(t => t.User)
                 .WithMany(t => t.Transactions)
                 .HasForeignKey(t => t.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Property(t => t.CategoryId)
-                .IsRequired(false);
+			builder.HasOne(t => t.Event)
+				.WithMany(t => t.Transactions)
+				.HasForeignKey(t => t.EventId)
+				.OnDelete(DeleteBehavior.SetNull);
+
+			builder.HasOne(sg => sg.SavingGoal)
+			   .WithMany(t => t.Transactions)
+			   .HasForeignKey(t => t.SavingGoalId)
+			   .OnDelete(DeleteBehavior.SetNull);
+
+			builder.Property(t => t.CategoryId)
+                .IsRequired();
 
             builder.HasIndex(t => t.UserId);
             builder.HasIndex(t => t.CategoryId);
             builder.HasIndex(t => t.TransactionDate);
-            builder.HasIndex(t => t.IsEvent);
         }
     }
 }

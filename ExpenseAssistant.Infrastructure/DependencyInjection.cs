@@ -29,9 +29,6 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<ICategoryUtil, CategoryUtil>();
 			
 			services.AddHttpClient<ISePayService, SePayService>();
-
-
-            services.AddScoped<IBudgetUtil, BudgetUtil>();
             services.AddJsonSerializerOptions();
 
 			return services;

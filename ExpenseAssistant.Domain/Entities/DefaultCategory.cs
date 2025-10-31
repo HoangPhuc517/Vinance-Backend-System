@@ -13,5 +13,6 @@ namespace ExpenseAssistant.Domain.Entities
         public DefaultCategory? Parent { get; set; }
         public ICollection<DefaultCategory> Children { get; set; } = new List<DefaultCategory>();
         public ICollection<PersonalCategory> PersonalCategories { get; set; } = new List<PersonalCategory>();
+        public ICollection<Blog> Blogs { get; set; } = new List<Blog>();
     }
 }

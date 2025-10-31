@@ -5,9 +5,9 @@ namespace ExpenseAssistant.Domain.Entities
     public class UserDevice : BaseEntity
     {
         public Guid UserId { get; set; }
-        public string DeviceToken { get; set; }
-        public string DeviceType { get; set; }
+        public string DeviceToken { get; set; } = string.Empty;
+        public string DeviceType { get; set; } = string.Empty;
         public bool IsActive { get; set; }
-        public virtual User User { get; set; }
+        public User User { get; set; }
     }
 }

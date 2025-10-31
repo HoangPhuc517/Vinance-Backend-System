@@ -1,32 +1,20 @@
-﻿using ExpenseAssistant.Application.Commands.Budget;
-using ExpenseAssistant.Application.DTOs.Requests.Budget;
-using ExpenseAssistant.Application.DTOs.Responses.Budget;
-using ExpenseAssistant.Application.Queries.Budget;
-
-namespace ExpenseAssistant.Presentation.Controllers
+﻿namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/budget")]
     [ApiController]
     [Authorize]
     public class BudgetController(ISender sender) : ControllerBase
     {
-        [HttpPost]
-        public async Task<ActionResult<Guid>> CreateBudgtet(BudgetRequest request)
-        {
-            var command = new CreateBudgetCommand(request, false);
-            Guid result = await sender.Send(command);
-            return result;
-        }
-
         /// <summary>
-        /// Nếu người dùng chọn ghì đè ngân sách thì call API này
+        /// isReplace: true - ghì đè ngân sách cùng daterange và category ; false - tạo mới và báo lỗi nếu trùng
         /// </summary>
         /// <param name="request"></param>
+        /// <param name="isReplace"></param>
         /// <returns></returns>
-        [HttpPost("comfirm")]
-        public async Task<ActionResult<Guid>> ReplaceBudgtet(BudgetRequest request)
+        [HttpPost]
+        public async Task<ActionResult<Guid>> CreateBudgtet(BudgetRequest request, bool isReplace)
         {
-            var command = new CreateBudgetCommand(request, true);
+            var command = new CreateBudgetCommand(request, isReplace);
             Guid result = await sender.Send(command);
             return result;
         }
@@ -56,7 +44,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<GetBudgetDetailResponse>> UpdateBudget(Guid id, BudgetRequest request)
+        public async Task<ActionResult<bool>> UpdateBudget(Guid id, BudgetRequest request)
         {
             var command = new UpdateBudgetCommand(id, request);
             var result = await sender.Send(command);

@@ -1,13 +1,9 @@
 ﻿namespace ExpenseAssistant.Application.Commands.Budget
 {
-    public class UpdateBudgetCommand : IRequest<GetBudgetDetailResponse>
+    public class UpdateBudgetCommand(Guid id, BudgetRequest updateBudgetRequest) : IRequest<bool>
     {
-        public Guid Id { get; set; }
-        public BudgetRequest UpdateBudgetRequest { get; set; }
-        public UpdateBudgetCommand(Guid id, BudgetRequest updateBudgetRequest)
-        {
-            Id = id;
-            UpdateBudgetRequest = updateBudgetRequest;
-        }
+        public Guid Id => id;
+        public BudgetRequest UpdateBudgetRequest => updateBudgetRequest;
     }
 }
+

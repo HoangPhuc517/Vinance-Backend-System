@@ -2,6 +2,7 @@ using Bogus;
 using ExpenseAssistant.Domain.Entities;
 using ExpenseAssistant.Domain.Enums.Budget;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Nodes;
 
 namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 {
@@ -35,16 +36,115 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 
         public static void SeedAllBogusEntities(DatabaseContext context)
         {
+            SeedCurrencies(context);
+            SeedSystemConfigs(context);
+            SeedAdvertises(context);
             SeedSubscriptions(context);
             SeedSavingTypes(context);
             SeedReportTypes(context);
             SeedMemberships(context);
             SeedPersonalCategories(context);
-            SeedSavingGoals(context); // Move this before SeedTransactions
+            SeedSavingGoals(context); 
             SeedBudgets(context);
             SeedTransactions(context);
             SeedEvents(context);
             SeedReports(context);
+            SeedBlogs(context);
+            SeedInvoices(context);
+        }
+
+        private static void SeedCurrencies(DatabaseContext context)
+        {
+            if (TableExists(context, "Currencies") && !context.Currencies.Any())
+            {
+                var currencyNames = new[]
+                {
+                    "VND", "USD", "EUR", "JPY", "GBP", "AUD", "CAD", "CHF", "CNY", "KRW"
+                };
+
+                var currencies = new List<Currency>();
+                for (int i = 0; i < currencyNames.Length; i++)
+                {
+                    var faker = new Faker();
+                    currencies.Add(new Currency
+                    {
+                        Id = Guid.NewGuid(),
+                        Name = currencyNames[i],
+                        ExchangeRate = faker.Random.Decimal(0.01m, 500.0m),
+                        IsActive = faker.Random.Bool(0.8f),
+                        CreatedBy = "System",
+                        CreatedTime = ToUtc(faker.Date.Past(2)),
+                        LastUpdatedTime = ToUtc(faker.Date.Recent(30)),
+                        LastUpdatedBy = "System"
+                    });
+                }
+
+                context.Currencies.AddRange(currencies);
+                context.SaveChanges();
+            }
+        }
+
+        private static void SeedSystemConfigs(DatabaseContext context)
+        {
+            if (TableExists(context, "SystemConfigurations") && !context.SystemConfigs.Any())
+            {
+                var configData = new[]
+                {
+                    new { Key = "app_version", Value = "1.0.0", ValueType = "string", Category = "app" },
+                    new { Key = "maintenance_mode", Value = "false", ValueType = "boolean", Category = "app" },
+                    new { Key = "max_file_size", Value = "10485760", ValueType = "number", Category = "security" },
+                    new { Key = "email_smtp_host", Value = "smtp.gmail.com", ValueType = "email", Category = "email" },
+                    new { Key = "payment_gateway_url", Value = "https://payment.example.com", ValueType = "url", Category = "payment" },
+                    new { Key = "backup_retention_days", Value = "30", ValueType = "number", Category = "backup" },
+                    new { Key = "session_timeout", Value = "3600", ValueType = "number", Category = "session" },
+                    new { Key = "max_login_attempts", Value = "5", ValueType = "number", Category = "security" },
+                    new { Key = "password_min_length", Value = "8", ValueType = "number", Category = "security" },
+                    new { Key = "api_rate_limit", Value = "1000", ValueType = "number", Category = "api" }
+                };
+
+                var faker = new Faker();
+                var systemConfigs = configData.Select(config => new SystemConfig
+                {
+                    Id = Guid.NewGuid(),
+                    Key = config.Key,
+                    Value = config.Value,
+                    ValueType = config.ValueType,
+                    Category = config.Category,
+                    Description = faker.Lorem.Sentence(),
+                    CreatedBy = "System",
+                    CreatedTime = ToUtc(faker.Date.Past(2)),
+                    LastUpdatedTime = ToUtc(faker.Date.Recent(30)),
+                    LastUpdatedBy = "System"
+                }).ToList();
+
+                context.SystemConfigs.AddRange(systemConfigs);
+                context.SaveChanges();
+            }
+        }
+
+        private static void SeedAdvertises(DatabaseContext context)
+        {
+            if (TableExists(context, "Advertises") && !context.Advertises.Any())
+            {
+                var advertiseFaker = new Faker<Advertise>()
+                    .RuleFor(a => a.Id, f => Guid.NewGuid())
+                    .RuleFor(a => a.Title, f => f.Lorem.Sentence(4))
+                    .RuleFor(a => a.Description, f => f.Lorem.Paragraph())
+                    .RuleFor(a => a.ImageUrl, f => f.Image.PicsumUrl())
+                    .RuleFor(a => a.RedirectUrl, f => f.Internet.Url())
+                    .RuleFor(a => a.StartDate, f => ToUtc(f.Date.Past(1)))
+                    .RuleFor(a => a.EndDate, f => ToUtc(f.Date.Future(1)))
+                    .RuleFor(a => a.IsActive, f => f.Random.Bool(0.7f))
+                    .RuleFor(a => a.ClickCount, f => f.Random.Int(0, 1000))
+                    .RuleFor(a => a.CreatedBy, "System")
+                    .RuleFor(a => a.CreatedTime, f => ToUtc(f.Date.Past(1)))
+                    .RuleFor(a => a.LastUpdatedTime, f => ToUtc(f.Date.Recent(30)))
+                    .RuleFor(a => a.LastUpdatedBy, "System");
+
+                var advertises = advertiseFaker.Generate(5);
+                context.Advertises.AddRange(advertises);
+                context.SaveChanges();
+            }
         }
 
         private static void SeedSubscriptions(DatabaseContext context)
@@ -254,8 +354,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         .RuleFor(t => t.Note, f => f.Lorem.Sentence())
                         .RuleFor(t => t.Amount, f => f.Random.Decimal(10000, 2000000))
                         .RuleFor(t => t.TransactionDate, f => ToUtc(f.Date.Past(30)))
-                        .RuleFor(t => t.Invoice, f => f.Random.Bool(0.3f) ? System.Text.Encoding.UTF8.GetBytes(f.System.FileName()) : null)
-                        .RuleFor(t => t.IsEvent, f => f.Random.Bool(0.1f))
                         .RuleFor(t => t.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(t => t.CreatedBy, "System")
                         .RuleFor(t => t.CreatedTime, f => ToUtc(f.Date.Past(1)))
@@ -359,6 +457,87 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 
                     var reports = reportFaker.Generate(Math.Min(users.Count * 2, 20));
                     context.Reports.AddRange(reports);
+                    context.SaveChanges();
+                }
+            }
+        }
+
+        private static void SeedBlogs(DatabaseContext context)
+        {
+            if (TableExists(context, "Blogs") && !context.Blogs.Any())
+            {
+                var categories = context.DefaultCategories.ToList();
+                if (categories.Any())
+                {
+                    var blogFaker = new Faker<Blog>()
+                        .RuleFor(b => b.Id, f => Guid.NewGuid())
+                        .RuleFor(b => b.Title, f =>
+                        {
+                            var t = f.Lorem.Sentence(5);
+                            return t.Length <= 255 ? t : t.Substring(0, 255);
+                        })
+                        .RuleFor(b => b.ContentJson, f =>
+                        {
+                            var text = f.Lorem.Paragraphs(2);
+                            return new JsonObject
+                            {
+                                ["type"] = "doc",
+                                ["version"] = 1,
+                                ["time"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                                ["data"] = new JsonObject
+                                {
+                                    ["text"] = text
+                                }
+                            };
+                        })
+                        .RuleFor(b => b.ContentHtml, f =>
+                        {
+                            var html = $"<p>{f.Lorem.Paragraphs(2, "</p><p>")}</p>";
+                            return html;
+                        })
+                        .RuleFor(b => b.IsPublished, f => f.Random.Bool(0.85f))
+                        .RuleFor(b => b.ThumbnailUrl, f =>
+                        {
+                            var url = f.Image.PicsumUrl();
+                            return url.Length <= 255 ? url : url.Substring(0, 255);
+                        })
+                        .RuleFor(b => b.CategoryId, f => f.PickRandom(categories).Id)
+                        .RuleFor(b => b.CreatedBy, "System")
+                        .RuleFor(b => b.CreatedTime, f => ToUtc(f.Date.Past(1)))
+                        .RuleFor(b => b.LastUpdatedTime, f => ToUtc(f.Date.Recent(30)))
+                        .RuleFor(b => b.LastUpdatedBy, "System");
+
+                    var blogs = blogFaker.Generate(8);
+                    context.Blogs.AddRange(blogs);
+                    context.SaveChanges();
+                }
+            }
+        }
+
+        private static void SeedInvoices(DatabaseContext context)
+        {
+            if (TableExists(context, "Invoices") && !context.Invoices.Any())
+            {
+                var transactions = context.Transactions.ToList();
+                if (transactions.Any())
+                {
+                    var invoiceFaker = new Faker<Invoice>()
+                        .RuleFor(i => i.Id, f => Guid.NewGuid())
+                        .RuleFor(i => i.ImageByte, f => f.Random.Bytes(1024)) // 1KB random bytes
+                        .RuleFor(i => i.Type, f => f.PickRandom(new[]
+                        {
+                            "receipt", "invoice", "bill", "statement", "voucher"
+                        }))
+                        .RuleFor(i => i.AESKey, f => Convert.ToBase64String(f.Random.Bytes(32))) // 256-bit key
+                        .RuleFor(i => i.SizeNumberKb, f => f.Random.Double(0.1, 5.0))
+                        .RuleFor(i => i.TransactionId, f => f.PickRandom(transactions).Id)
+                        .RuleFor(i => i.CreatedBy, "System")
+                        .RuleFor(i => i.CreatedTime, f => ToUtc(f.Date.Past(1)))
+                        .RuleFor(i => i.LastUpdatedTime, f => ToUtc(f.Date.Recent(30)))
+                        .RuleFor(i => i.LastUpdatedBy, "System");
+
+                    var invoices = invoiceFaker.Generate(Math.Min(transactions.Count / 2, 20));
+                    context.Invoices.AddRange(invoices);
                     context.SaveChanges();
                 }
             }

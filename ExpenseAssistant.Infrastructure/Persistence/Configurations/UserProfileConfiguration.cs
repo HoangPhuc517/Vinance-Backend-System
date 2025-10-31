@@ -30,7 +30,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasOne(up => up.User)
                 .WithOne(u => u.Profile)
 				.HasForeignKey<UserProfile>(sp => sp.UserId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(up => up.UserId)
                 .IsUnique();

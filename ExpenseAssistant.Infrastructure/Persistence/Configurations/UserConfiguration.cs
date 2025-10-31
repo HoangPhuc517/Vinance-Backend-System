@@ -21,10 +21,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.Property(u => u.GoogleId)
                 .HasMaxLength(255);
 
-            builder.Property(u => u.AvailablePlan)
-                .IsRequired()
-                .HasDefaultValue(0);
-
             builder.Property(u => u.IsActive)
                 .IsRequired()
                 .HasDefaultValue(true);
@@ -39,7 +35,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasIndex(u => u.FacebookId);
             builder.HasIndex(u => u.GoogleId);
             builder.HasIndex(u => u.IsActive);
-            builder.HasIndex(u => u.AvailablePlan);
         }
     }
 }

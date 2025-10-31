@@ -6,7 +6,7 @@ namespace ExpenseAssistant.Domain.Entities
     public class Event : BaseEntity
     {
         public string Name { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
+        public decimal? Amount { get; set; }
         public string? Note { get; set; }
         public DateTimeOffset StartDate { get; set; }
         public DateTimeOffset EndDate { get; set; }
@@ -15,5 +15,6 @@ namespace ExpenseAssistant.Domain.Entities
         public Guid UserId { get; set; }
 
         public User User { get; set; } = null!;
+        public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
     }
 }

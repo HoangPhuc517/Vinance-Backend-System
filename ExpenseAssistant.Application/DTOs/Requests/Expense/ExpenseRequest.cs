@@ -2,7 +2,7 @@
 {
     public class ExpenseRequest
     {
-        public Guid? UserId { get; set; } = null;
+        public CategoryType? CategoryType { get; set; } = null;
         public string? Keyword { get; set; } = null;
         public decimal? MinAmount { get; set; } = null;
         public decimal? MaxAmount { get; set; } = null;
