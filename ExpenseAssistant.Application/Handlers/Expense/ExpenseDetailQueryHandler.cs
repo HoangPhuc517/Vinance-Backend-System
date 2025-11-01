@@ -35,6 +35,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 expenseDetailResponse.Category.Name = category?.Name ?? "Không xác định";
                 expenseDetailResponse.Category.Icon = category?.Icon;
+                expenseDetailResponse.Category.Type = category?.Type;
 
                 if (transaction.Invoice != null)
                 {

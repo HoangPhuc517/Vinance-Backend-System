@@ -27,8 +27,8 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IUserContextService, UserContextService>();
 			services.AddScoped<IRsaService, RsaService>();
 			services.AddScoped<ICategoryUtil, CategoryUtil>();
-			
-			services.AddHttpClient<ISePayService, SePayService>();
+			services.AddScoped<IOcrService, OcrService>();
+            services.AddHttpClient<ISePayService, SePayService>();
             services.AddJsonSerializerOptions();
 
 			return services;
