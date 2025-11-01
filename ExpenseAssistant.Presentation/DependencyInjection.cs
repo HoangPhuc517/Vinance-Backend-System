@@ -12,6 +12,7 @@
 			services.Configure<WhisperOptions>(configuration.GetSection(WhisperOptions.SectionName));
 			services.Configure<RSAOptions>(configuration.GetSection(RSAOptions.SectionName));
 			services.Configure<SePayOptions>(configuration.GetSection(SePayOptions.SectionName));
+            services.Configure<OcrOptions>(configuration.GetSection(OcrOptions.SectionName));
 
             // Bind options from .env
             services.Configure<SendGridOptions>(options =>

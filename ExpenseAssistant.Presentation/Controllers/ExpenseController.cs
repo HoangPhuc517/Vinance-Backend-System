@@ -18,6 +18,18 @@
             return result;
         }
 
+        [HttpPost("ocr")]
+        public async Task<ActionResult<ExpenseOcrResponse>> ExpenseOcr([FromForm] OcrExpenseRequest file)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+            var command = new OcrExpenseCommand(file.Invoice);
+            var result = await sender.Send(command);
+            return result;
+        }
+
         [HttpPatch("{id}")]
         public async Task<ActionResult<bool>> UpdateExpense( UpdateExpenseRequest model, Guid id)
         {
