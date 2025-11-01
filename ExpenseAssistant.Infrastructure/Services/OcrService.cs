@@ -77,7 +77,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                     Note = note,
                     Currency = currency,
                     Amount = amount,
-                    TransactionDate = transactionDate
+                    TransactionDate = transactionDate.Date
                 };
 
                 var cate = categories.FirstOrDefault(c => c.Id.ToString() == categoryIdStr);
