@@ -13,7 +13,7 @@
 
     public class CategoryInfo
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; set; } = Guid.Empty;
         public string Name { get; set; } = null!;
         public string? Icon { get; set; }
         public string? Type { get; set; }
