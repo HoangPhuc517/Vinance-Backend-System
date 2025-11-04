@@ -16,6 +16,7 @@
 
     public enum PeriodType
     {
+        Daily,
         Weekly,
         Monthly
     }

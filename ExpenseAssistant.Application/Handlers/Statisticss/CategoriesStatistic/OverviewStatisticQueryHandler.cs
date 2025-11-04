@@ -60,9 +60,14 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                 var response = new OverviewResponse();
 
-                var periods = request.Request.PeriodType == PeriodType.Monthly
-                    ? TransactionStatisticHelper.SplitIntoMonths(startDate.Value, endDate.Value)
-                    : TransactionStatisticHelper.SplitIntoWeeks(startDate.Value, endDate.Value);
+                // Chọn loại chia theo PeriodType
+                IEnumerable<(DateTimeOffset Start, DateTimeOffset End, int Index)> periods = request.Request.PeriodType switch
+                {
+                    PeriodType.Daily => TransactionStatisticHelper.SplitIntoDays(startDate.Value, endDate.Value),
+                    PeriodType.Weekly => TransactionStatisticHelper.SplitIntoWeeks(startDate.Value, endDate.Value),
+                    PeriodType.Monthly => TransactionStatisticHelper.SplitIntoMonths(startDate.Value, endDate.Value),
+                    _ => throw new BaseException(StatusCodes.Status400BadRequest, "Kiểu chu kỳ không hợp lệ.")
+                };
 
                 foreach (var (periodStart, periodEnd, index) in periods)
                 {
