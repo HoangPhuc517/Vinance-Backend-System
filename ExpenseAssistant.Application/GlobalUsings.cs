@@ -24,6 +24,7 @@ global using ExpenseAssistant.Application.Commands.PersonalCategory;
 global using ExpenseAssistant.Application.Queries.DefaultCategorys;
 global using ExpenseAssistant.Application.Queries.PersonalCategorys;
 global using ExpenseAssistant.Application.Queries.Expense;
+global using ExpenseAssistant.Application.Queries.Statistic;
 global using ExpenseAssistant.Application.Queries.Statistic.Categories;
 global using ExpenseAssistant.Application.Services;
 global using ExpenseAssistant.Domain.Entities;

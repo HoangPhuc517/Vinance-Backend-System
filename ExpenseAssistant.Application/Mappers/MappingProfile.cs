@@ -61,6 +61,8 @@ namespace ExpenseAssistant.Application.Mappers
 			CreateMap<BasePaginatedList<DefaultCategory>, BasePaginatedList<DefaultCategoryResponse>>();
 			CreateMap<CreatePersonalCategoryRequest, PersonalCategory>()
 				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
+            
+
 			#endregion
 
 			#region SavingGoals Mappings
@@ -89,6 +91,10 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Transaction, GetSavingTransactionsResponse>();
 
             CreateMap<CreateSavingTransactionRequest, Transaction>();
+
+            CreateMap<SavingGoal, SavingGoalRender>();
+
+            CreateMap<SavingType, SavingTypeRender>();
             #endregion
 
             #region Event Mappings
