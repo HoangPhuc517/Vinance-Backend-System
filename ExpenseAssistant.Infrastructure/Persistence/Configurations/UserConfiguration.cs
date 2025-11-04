@@ -25,6 +25,10 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .IsRequired()
                 .HasDefaultValue(true);
 
+            builder.Property(up => up.Balance)
+                .HasColumnType("decimal(18,2)")
+                .IsRequired();
+
             builder.Property(u => u.CreatedTime)
                 .IsRequired();
 

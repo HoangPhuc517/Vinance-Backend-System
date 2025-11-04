@@ -1,0 +1,44 @@
+﻿namespace ExpenseAssistant.Application.DTOs.Responses.Statistics
+{
+    public class HomeStatisticResponse
+    {
+        public decimal TotalBalance { get; set; } = 0;
+        public decimal IncomeThisMonth { get; set; } = 0;
+        public decimal ExpenseThisMonth { get; set; } = 0;
+        public List<SavingGoalRender> SavingGoals { get; set; } = new List<SavingGoalRender>();
+        public List<PeriodOfDate> Chart { get; set; } = new List<PeriodOfDate>();
+        public List<CategoriesTop> CategoriesTops { get; set; } = new List<CategoriesTop>();
+        public List<ExpenseResponse> ExpenseResponses { get; set; } = new List<ExpenseResponse>();
+    }
+
+    public class PeriodOfDate
+    {
+        public int Index { get; set; }
+        public DateTimeOffset Date { get; set; }
+        public decimal Income { get; set; }
+        public decimal Expense { get; set; }
+    }
+
+    public class SavingGoalRender
+    {
+        public decimal TargetAmount { get; set; }
+        public decimal AmountAvailable { get; set; } = 0;
+        public string? Note { get; set; }
+        public SavingTypeRender SavingType { get; set; } = new SavingTypeRender();
+    }
+
+    public class SavingTypeRender
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? Icon { get; set; }
+    }
+
+    public class CategoriesTop
+    {
+        public Guid Id { get; set; } = Guid.Empty;
+        public string Name { get; set; } = null!;
+        public string? Icon { get; set; }
+        public string? Type { get; set; }
+        public decimal TotalAmount { get; set; }
+    }
+}

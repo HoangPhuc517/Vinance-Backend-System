@@ -1,8 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Statistics;
-using ExpenseAssistant.Application.DTOs.Responses.Statistics;
-using ExpenseAssistant.Application.Queries.Statistic.Categories;
-
-namespace ExpenseAssistant.Presentation.Controllers
+﻿namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/statistic")]
     [ApiController]
@@ -28,6 +24,14 @@ namespace ExpenseAssistant.Presentation.Controllers
         public async Task<ActionResult<TransactionCategoryStatisticResponse>> GetTransactionCategoryStatistic([FromQuery] TransactionCategoryStatisticRequest request)
         {
             var query = new TransactionCategoryStatisticQuery(request);
+            var result = await sender.Send(query);
+            return Ok(result);
+        }
+
+        [HttpGet("home")]
+        public async Task<ActionResult<HomeStatisticResponse>> GetHomeStatistic()
+        {
+            var query = new HomeStatisticQuery();
             var result = await sender.Send(query);
             return Ok(result);
         }
