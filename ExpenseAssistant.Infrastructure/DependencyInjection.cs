@@ -29,6 +29,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<ICategoryUtil, CategoryUtil>();
 			services.AddScoped<IOcrService, OcrService>();
             services.AddHttpClient<ISePayService, SePayService>();
+			services.AddScoped<ICloudinaryService, CloudinaryService>();
             services.AddJsonSerializerOptions();
 
 			return services;
