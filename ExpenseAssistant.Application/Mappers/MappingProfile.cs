@@ -93,6 +93,10 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Transaction, GetSavingTransactionsResponse>();
 
             CreateMap<CreateSavingTransactionRequest, Transaction>();
+
+            CreateMap<SavingGoal, SavingGoalRender>();
+
+            CreateMap<SavingType, SavingTypeRender>();
             #endregion
 
             #region Event Mappings

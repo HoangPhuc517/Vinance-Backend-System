@@ -50,3 +50,7 @@ global using ExpenseAssistant.Domain.Enums;
 global using ExpenseAssistant.Application.DTOs.Requests.SePay;
 global using ExpenseAssistant.Application.DTOs.Responses.SePay;
 global using ExpenseAssistant.Application.Services;
+global using ExpenseAssistant.Application.DTOs.Requests.Statistics;
+global using ExpenseAssistant.Application.DTOs.Responses.Statistics;
+global using ExpenseAssistant.Application.Queries.Statistic;
+global using ExpenseAssistant.Application.Queries.Statistic.Categories;

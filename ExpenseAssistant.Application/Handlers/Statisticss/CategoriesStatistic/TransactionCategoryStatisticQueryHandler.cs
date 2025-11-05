@@ -31,14 +31,14 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                 var param = request.TransactionCategory;
 
-                // === 1. Parse ngày theo múi giờ VN, sau đó đổi về UTC ===
+                
                 var startUtc = DateTimeHelper.ParseToUtc(param.StartDate);
                 var endUtc = DateTimeHelper.ParseToUtc(param.EndDate);
 
                 if (startUtc is null || endUtc is null || startUtc > endUtc)
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidDateRange);
 
-                // === 2. Lấy dữ liệu trong khoảng UTC (đúng chuẩn DB lưu) ===
+                
                 var transactionList = await _unitOfWork.GetRepository<Transaction>()
                     .Entities
                     .AsNoTracking()
@@ -55,14 +55,19 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                 var response = new TransactionCategoryStatisticResponse();
 
-                // === 3. Chia khoảng thời gian theo tuần hoặc tháng ===
-                var periods = param.PeriodType == PeriodType.Monthly
-                    ? TransactionStatisticHelper.SplitIntoMonths(startUtc.Value, endUtc.Value)
-                    : TransactionStatisticHelper.SplitIntoWeeks(startUtc.Value, endUtc.Value);
+
+                // Chọn loại chia theo PeriodType
+                IEnumerable<(DateTimeOffset Start, DateTimeOffset End, int Index)> periods = request.TransactionCategory.PeriodType switch
+                {
+                    PeriodType.Daily => TransactionStatisticHelper.SplitIntoDays(startUtc.Value, endUtc.Value),
+                    PeriodType.Weekly => TransactionStatisticHelper.SplitIntoWeeks(startUtc.Value, endUtc.Value),
+                    PeriodType.Monthly => TransactionStatisticHelper.SplitIntoMonths(startUtc.Value, endUtc.Value),
+                    _ => throw new BaseException(StatusCodes.Status400BadRequest, "Kiểu chu kỳ không hợp lệ.")
+                };
 
                 var vnOffset = TimeSpan.FromHours(7);
 
-                // === 4. Nhóm giao dịch theo khoảng thời gian (theo giờ VN) ===
+                
                 foreach (var (pStart, pEnd, index) in periods)
                 {
                     var pStartVn = pStart.ToOffset(vnOffset).Date;
@@ -89,7 +94,7 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     response.Total += total;
                 }
 
-                // === 5. Tính trung bình ===
+                
                 var totalPeriods = response.Periods.Count;
                 response.Average = totalPeriods > 0
                     ? Math.Round(response.Total / totalPeriods, 1)

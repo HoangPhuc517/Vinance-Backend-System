@@ -9,7 +9,8 @@ namespace ExpenseAssistant.Domain.Entities
 		public string? FacebookId { get; set; }
 		public string? GoogleId { get; set; }
 		public bool IsActive { get; set; }
-		public DateTimeOffset CreatedTime { get; set; }
+		public decimal Balance { get; set; } = 0;
+        public DateTimeOffset CreatedTime { get; set; }
 		public DateTimeOffset LastUpdatedTime { get; set; }
 		public DateTimeOffset? DeletedTime { get; set; }
 

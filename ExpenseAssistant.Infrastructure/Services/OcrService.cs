@@ -1,44 +1,41 @@
-﻿using Bogus.DataSets;
-using ExpenseAssistant.Application.DTOs.Responses.Category;
+﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
 using ExpenseAssistant.Application.DTOs.Responses.Expense;
-using Microsoft.AspNetCore.Cors.Infrastructure;
 using System.Net.Http.Headers;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace ExpenseAssistant.Infrastructure.Services
 {
-	public class OcrService : IOcrService
+    public class OcrService : IOcrService
     {
-		private readonly OcrOptions _ocrOptions;
-		private readonly HttpClient _httpClient;
+        private readonly OcrOptions _ocrOptions;
+        private readonly HttpClient _httpClient;
+        private readonly ILogger<OcrService> _logger;
 
-		public OcrService(HttpClient httpClient, IOptions<OcrOptions> ocrOptions)
-		{
+        public OcrService(HttpClient httpClient, IOptions<OcrOptions> ocrOptions, ILogger<OcrService> logger)
+        {
             _httpClient = httpClient;
             _ocrOptions = ocrOptions.Value;
+            _logger = logger;
         }
 
-		public async Task<ExpenseOcrResponse> ExpenseOcrProcess(IFormFile invoiceFile, List<CategoryLookupResponse> categories)
-		{
-			if (invoiceFile == null || invoiceFile.Length == 0 || categories.Count == 0)
-            {
+        public async Task<ExpenseOcrResponse> ExpenseOcrProcess(IFormFile invoiceFile, List<CategoryLookupResponse> categories)
+        {
+            if (invoiceFile == null || invoiceFile.Length == 0 || categories == null || categories.Count == 0)
                 throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
-            }
-			try
-			{
 
-                var categoriesRequest = categories.Select(
-                    c => new
-                    {
-                        Id = c.Id,
-                        Name = c.Name,
-                        Type = c.Type,
-                        Icon = c.Icon
-                    }).ToList();
+            try
+            {
+                // Chuẩn bị danh sách categories gửi sang Flask
+                var categoriesRequest = categories.Select(c => new
+                {
+                    c.Id,
+                    c.Name,
+                    c.Type,
+                    c.Icon
+                }).ToList();
 
                 var categoriesJson = JsonSerializer.Serialize(categoriesRequest);
 
-                // 1️. Chuẩn bị multipart form gửi sang Flask
+                // 1️⃣ Chuẩn bị multipart form
                 using var ms = new MemoryStream();
                 await invoiceFile.CopyToAsync(ms);
                 ms.Position = 0;
@@ -47,19 +44,19 @@ namespace ExpenseAssistant.Infrastructure.Services
                 var fileContent = new StreamContent(ms);
                 fileContent.Headers.ContentType = new MediaTypeHeaderValue(invoiceFile.ContentType);
                 form.Add(fileContent, "image", invoiceFile.FileName);
-
-                // 🧩 Thêm danh sách categories
                 form.Add(new StringContent(categoriesJson), "categories");
 
-                // 2️. Gửi request đến Flask server
+                // 2️⃣ Gửi request đến Flask OCR server
                 var response = await _httpClient.PostAsync(_ocrOptions.OCRUrl, form);
                 var result = await response.Content.ReadAsStringAsync();
 
-                // 3️. Nếu Flask lỗi → trả về thông tin lỗi
                 if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError("OCR server error: {Result}", result);
                     throw new BaseException((int)response.StatusCode, result);
+                }
 
-                // 4️. Parse kết quả trả về từ Flask
+                // 3️⃣ Parse JSON kết quả từ Flask
                 using var jsonDoc = JsonDocument.Parse(result);
                 var root = jsonDoc.RootElement;
 
@@ -69,19 +66,24 @@ namespace ExpenseAssistant.Infrastructure.Services
                 var dateStr = root.GetPropertyOrNull("TransactionDate");
                 var categoryIdStr = root.GetPropertyOrNull("categoryId");
 
-                decimal.TryParse(amountStr, out var amount);
-                DateTimeOffset.TryParse(dateStr, out var transactionDate);
+                // 4️⃣ Khởi tạo kết quả (đã có default sẵn)
+                var expenseOcrResponse = new ExpenseOcrResponse();
 
-                var expenseOcrResponse = new ExpenseOcrResponse
-                {
-                    Note = note,
-                    Currency = currency,
-                    Amount = amount,
-                    TransactionDate = transactionDate.Date
-                };
+                // Gán giá trị hợp lệ
+                if (!string.IsNullOrWhiteSpace(note))
+                    expenseOcrResponse.Note = note;
 
+                if (!string.IsNullOrWhiteSpace(currency))
+                    expenseOcrResponse.Currency = currency;
+
+                if (decimal.TryParse(amountStr, out var amount))
+                    expenseOcrResponse.Amount = amount;
+
+                if (DateTimeOffset.TryParse(dateStr, out var transactionDate))
+                    expenseOcrResponse.TransactionDate = transactionDate.Date;
+
+                // 5️⃣ Ánh xạ Category nếu có
                 var cate = categories.FirstOrDefault(c => c.Id.ToString() == categoryIdStr);
-
                 if (cate != null)
                 {
                     expenseOcrResponse.CategoryInfo.Id = cate.Id;
@@ -92,12 +94,15 @@ namespace ExpenseAssistant.Infrastructure.Services
 
                 return expenseOcrResponse;
             }
-            catch
-			{
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Lỗi khi xử lý OCR");
                 throw;
             }
         }
     }
+
+    // 🔹 Extension hỗ trợ đọc JSON an toàn
     public static class JsonElementExtensions
     {
         public static string? GetPropertyOrNull(this JsonElement element, string propertyName)
