@@ -1,4 +1,7 @@
 ﻿using ExpenseAssistant.Application.DTOs.Requests.Auth;
+using ExpenseAssistant.Application.DTOs.Requests.Blog;
+using ExpenseAssistant.Application.DTOs.Responses.Blog;
+using System.Text.Json;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -61,8 +64,7 @@ namespace ExpenseAssistant.Application.Mappers
 			CreateMap<BasePaginatedList<DefaultCategory>, BasePaginatedList<DefaultCategoryResponse>>();
 			CreateMap<CreatePersonalCategoryRequest, PersonalCategory>()
 				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
-            
-
+            CreateMap<DefaultCategory, CategoryInfo>();
 			#endregion
 
 			#region SavingGoals Mappings
@@ -105,6 +107,19 @@ namespace ExpenseAssistant.Application.Mappers
                 .ForMember(dest => dest.AmountUsed, opt => opt.Ignore());
             CreateMap<BasePaginatedList<Event>, BasePaginatedList<GetEventResponse>>();
             CreateMap<Transaction, EventTransaction>();
+            #endregion
+
+            #region Blog Mappings
+            CreateMap<BlogRequest, Blog>()
+                .ForMember(dest => dest.ContentJson, opt => opt.Ignore())
+                .ForMember(dest => dest.ContentHtml, opt => opt.Ignore())
+                .ForMember(dest => dest.ThumbnailUrl, opt => opt.Ignore());
+            CreateMap<Blog, GetBlogDetailResponse>()
+                .ForMember(dest => dest.ContentJson, opt => opt.MapFrom(src => src.ContentJson.ToString()))
+                .ForMember(dest => dest.Category, opt => opt.Ignore());
+            CreateMap<Blog, GetListBlogResponse>()
+                .ForMember(dest => dest.Category, opt => opt.Ignore());
+            CreateMap<BasePaginatedList<Blog>, BasePaginatedList<GetListBlogResponse>>();
             #endregion
         }
     }

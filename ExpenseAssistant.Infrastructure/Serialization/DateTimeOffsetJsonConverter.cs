@@ -18,8 +18,8 @@ namespace ExpenseAssistant.Infrastructure.Serialization
             if (DateTime.TryParseExact(
                     str,
                     Format,
-                    new CultureInfo("vi-VN"),
-                    DateTimeStyles.AssumeLocal,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
                     out var date))
             {
                 // ép luôn offset +7 (giờ Việt Nam)
@@ -35,7 +35,8 @@ namespace ExpenseAssistant.Infrastructure.Serialization
             JsonSerializerOptions options)
         {
             // luôn xuất ra theo giờ Việt Nam (offset +7)
-            writer.WriteStringValue(value.ToOffset(TimeSpan.FromHours(7)).ToString(Format));
+            var vietnamTime = value.ToOffset(TimeSpan.FromHours(7));
+            writer.WriteStringValue(vietnamTime.ToString(Format, CultureInfo.InvariantCulture));
         }
     }
 }

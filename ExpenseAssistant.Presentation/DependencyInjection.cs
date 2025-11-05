@@ -13,6 +13,7 @@
 			services.Configure<RSAOptions>(configuration.GetSection(RSAOptions.SectionName));
 			services.Configure<SePayOptions>(configuration.GetSection(SePayOptions.SectionName));
             services.Configure<OcrOptions>(configuration.GetSection(OcrOptions.SectionName));
+			services.Configure<CloudinaryOptions>(configuration.GetSection(CloudinaryOptions.SectionName));
 
             // Bind options from .env
             services.Configure<SendGridOptions>(options =>

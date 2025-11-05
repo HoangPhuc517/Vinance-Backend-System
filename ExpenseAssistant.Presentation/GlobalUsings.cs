@@ -35,6 +35,8 @@ global using ExpenseAssistant.Application.Commands.Budget;
 global using ExpenseAssistant.Application.DTOs.Requests.Budget;
 global using ExpenseAssistant.Application.DTOs.Responses.Budget;
 global using ExpenseAssistant.Application.Queries.Budget;
+global using ExpenseAssistant.Application.Commands.Blog;
+global using ExpenseAssistant.Application.DTOs.Requests.Blog;
 global using ExpenseAssistant.Infrastructure.Persistence.SeedData;
 global using ExpenseAssistant.Domain.Stores;
 global using Microsoft.AspNetCore.Authentication.Cookies;

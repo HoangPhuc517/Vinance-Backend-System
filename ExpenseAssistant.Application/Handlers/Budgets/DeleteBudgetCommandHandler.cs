@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.Budgets
 {
-    internal class DeleteBudgetCommandHandler(ILogger<DeleteBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork) : IRequestHandler<DeleteBudgetCommand, bool>
+    public class DeleteBudgetCommandHandler(ILogger<DeleteBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork) : IRequestHandler<DeleteBudgetCommand, bool>
     {
         private ILogger<DeleteBudgetCommandHandler> Logger => logger;
         private IUserContextService UserContextService => userContextService;
