@@ -3,11 +3,10 @@ using System.Text.Json.Nodes;
 
 namespace ExpenseAssistant.Application.Handlers.Blogs
 {
-    public class UpdateBlogCommandHandler(ILogger<UpdateBlogCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, IMapper mapper, ICloudinaryService cloudinaryService) : IRequestHandler<UpdateBlogCommand, bool>
+    public class UpdateBlogCommandHandler(ILogger<UpdateBlogCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, ICloudinaryService cloudinaryService) : IRequestHandler<UpdateBlogCommand, bool>
     {
         private ILogger<UpdateBlogCommandHandler> Logger => logger;
         private IUserContextService UserContextService => userContextService;
-        private IMapper Mapper => mapper;
         private IUnitOfWork UnitOfWork => unitOfWork;
         private ICloudinaryService CloudinaryService => cloudinaryService;
 
@@ -19,7 +18,7 @@ namespace ExpenseAssistant.Application.Handlers.Blogs
 
             var updateBlogRequest = request.BlogRequest;
 
-            var blog = await UnitOfWork.GetRepository<Blog>().Entities.FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue)
+            var blog = await UnitOfWork.GetRepository<Blog>().Entities.FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
             if (updateBlogRequest.ThumbnailUrl != null)
