@@ -41,7 +41,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult<bool>> UpdateBlog(Guid id, BlogRequest request)
+        public async Task<ActionResult<bool>> UpdateBlog(Guid id, [FromForm] BlogRequest request)
         {
             var command = new UpdateBlogCommand(request, id);
             var result = await sender.Send(command);

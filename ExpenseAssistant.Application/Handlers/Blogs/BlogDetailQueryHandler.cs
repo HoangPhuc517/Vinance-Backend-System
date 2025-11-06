@@ -34,6 +34,7 @@ namespace ExpenseAssistant.Application.Handlers.Blogs
 
                 if (defaultCat != null)
                 {
+                    result.Category.Id = blog.CategoryId;
                     result.Category.Name = defaultCat.Name ?? "Không xác định";
                     result.Category.Icon = defaultCat.Icon ?? "❓";
                 }

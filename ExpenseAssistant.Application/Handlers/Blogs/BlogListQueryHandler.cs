@@ -69,6 +69,8 @@ namespace ExpenseAssistant.Application.Handlers.Blogs
                     includes: q => q.Include(b => b.Category),
                     pageIndex: filter.PageIndex,
                     pageSize: filter.PageSize,
+                    orderBy: o => o.LastUpdatedTime,
+                    isDescending: !filter.IsAscending,
                     cancellationToken: cancellationToken
                 );
 
