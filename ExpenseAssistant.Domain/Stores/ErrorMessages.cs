@@ -73,6 +73,10 @@
         public const string ErrorMessageInvalidCategory = "Danh mục không hợp lệ.";
         #endregion
 
+        #region Report Error
+        public const string ErrorMessageAlreadyReportTypeName = "Tên Report Typy đã tồn tại.";
+        #endregion
+
         #region Server Error
         public const string ErrorMessageInternalServerError = "Lỗi ở phái Server.";
         #endregion

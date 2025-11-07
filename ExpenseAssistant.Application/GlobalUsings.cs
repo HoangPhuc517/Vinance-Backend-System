@@ -1,6 +1,10 @@
 ﻿global using System.Text.Json.Serialization;
 global using System.ComponentModel.DataAnnotations;
 global using ExpenseAssistant.Application.DTOs.Requests;
+global using ExpenseAssistant.Application.DTOs.Requests.Blog;
+global using ExpenseAssistant.Application.DTOs.Responses.Blog;
+global using ExpenseAssistant.Application.DTOs.Responses.ReportTypes;
+global using ExpenseAssistant.Application.DTOs.Requests.Auth;
 global using ExpenseAssistant.Application.DTOs.Requests.Budget;
 global using ExpenseAssistant.Application.DTOs.Responses.Budget;
 global using ExpenseAssistant.Application.DTOs.Responses;
@@ -13,7 +17,7 @@ global using ExpenseAssistant.Application.DTOs.Responses.Expense;
 global using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 global using ExpenseAssistant.Application.DTOs.Responses.Statistics;
 global using ExpenseAssistant.Application.DTOs.Requests.Statistics;
-global using ExpenseAssistant.Application.DTOs.Commons.Validate;
+global using ExpenseAssistant.Application.DTOs.Requests.ReportTypes;
 global using ExpenseAssistant.Application.DTOs.Requests.Event;
 global using ExpenseAssistant.Application.DTOs.Responses.Event;
 global using ExpenseAssistant.Application.Commands.Account;
@@ -21,10 +25,12 @@ global using ExpenseAssistant.Application.Commands.Budget;
 global using ExpenseAssistant.Application.Commands.Expense;
 global using ExpenseAssistant.Application.Commands.DefaultCategory;
 global using ExpenseAssistant.Application.Commands.PersonalCategory;
+global using ExpenseAssistant.Application.Commands.ReportTypes;
 global using ExpenseAssistant.Application.Queries.DefaultCategorys;
 global using ExpenseAssistant.Application.Queries.PersonalCategorys;
 global using ExpenseAssistant.Application.Queries.Expense;
 global using ExpenseAssistant.Application.Queries.Statistic;
+global using ExpenseAssistant.Application.Queries.ReportTypes;
 global using ExpenseAssistant.Application.Queries.Statistic.Categories;
 global using ExpenseAssistant.Application.Services;
 global using ExpenseAssistant.Domain.Entities;
@@ -42,3 +48,5 @@ global using Microsoft.AspNetCore.Http;
 global using MediatR;
 global using MediatR.NotificationPublishers;
 global using AutoMapper;
+
+

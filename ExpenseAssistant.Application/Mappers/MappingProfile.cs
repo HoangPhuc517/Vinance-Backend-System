@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Auth;
-using ExpenseAssistant.Application.DTOs.Requests.Blog;
-using ExpenseAssistant.Application.DTOs.Responses.Blog;
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -120,6 +117,11 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Blog, GetListBlogResponse>()
                 .ForMember(dest => dest.Category, opt => opt.Ignore());
             CreateMap<BasePaginatedList<Blog>, BasePaginatedList<GetListBlogResponse>>();
+            #endregion
+
+            #region Report Mappings
+            CreateMap<ReportTypeRequest, ReportType>();
+            CreateMap<ReportType, ReportTypeResponse>();
             #endregion
         }
     }

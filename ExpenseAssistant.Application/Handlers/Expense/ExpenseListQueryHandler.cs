@@ -10,13 +10,15 @@ namespace ExpenseAssistant.Application.Handlers.Expense
         private readonly IMapper _mapper;
         private readonly IUserContextService _userContextService;
         private readonly ICategoryUtil _categoryLookupService;
+        private readonly ILogger<ExpenseListQueryHandler> _logger;
 
-        public ExpenseListQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService)
+        public ExpenseListQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService, ILogger<ExpenseListQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _categoryLookupService = categoryLookupService;
             _userContextService = userContextService;
+            _logger = logger;
         }
 
         public async Task<BasePaginatedList<ExpenseResponse>> Handle(ExpenseListQuery expenseListQuery, CancellationToken cancellationToken)
@@ -92,6 +94,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             }
             catch
             {
+                _logger.LogError("Error occurred while getting expense list");
                 throw;
             }
         }

@@ -611,7 +611,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.ToTable("Reports", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportType", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportTypes", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1383,7 +1383,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Report", b =>
                 {
-                    b.HasOne("ExpenseAssistant.Domain.Entities.ReportType", "ReportType")
+                    b.HasOne("ExpenseAssistant.Domain.Entities.ReportTypes", "ReportTypes")
                         .WithMany("Reports")
                         .HasForeignKey("ReportTypeId")
                         .OnDelete(DeleteBehavior.SetNull)
@@ -1395,7 +1395,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ReportType");
+                    b.Navigation("ReportTypes");
 
                     b.Navigation("User");
                 });
@@ -1536,7 +1536,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("Children");
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportType", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportTypes", b =>
                 {
                     b.Navigation("Reports");
                 });
