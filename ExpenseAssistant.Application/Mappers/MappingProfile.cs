@@ -114,8 +114,7 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Blog, GetBlogDetailResponse>()
                 .ForMember(dest => dest.ContentJson, opt => opt.MapFrom(src => src.ContentJson.ToString()))
                 .ForMember(dest => dest.Category, opt => opt.Ignore());
-            CreateMap<Blog, GetListBlogResponse>()
-                .ForMember(dest => dest.Category, opt => opt.Ignore());
+            CreateMap<Blog, GetListBlogResponse>();
             CreateMap<BasePaginatedList<Blog>, BasePaginatedList<GetListBlogResponse>>();
             #endregion
 
