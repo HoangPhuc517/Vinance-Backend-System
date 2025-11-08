@@ -1,4 +1,4 @@
-﻿namespace ExpenseAssistant.Application.DTOs.Commons.Validate
+﻿namespace ExpenseAssistant.Application.DTOs.Validation
 {
     [AttributeUsage(AttributeTargets.Property)]
     public class AllowedImageAttribute : ValidationAttribute

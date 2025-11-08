@@ -1,7 +1,7 @@
 ﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
 using ExpenseAssistant.Application.Utils.Interface;
 
-namespace ExpenseAssistant.Infrastructure.Services
+namespace ExpenseAssistant.Application.Utils.Implements
 {
     public class CategoryUtil : ICategoryUtil
     {

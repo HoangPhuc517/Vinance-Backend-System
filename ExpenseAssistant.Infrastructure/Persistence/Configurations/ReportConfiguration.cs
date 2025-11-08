@@ -15,8 +15,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.Property(r => r.Content)
                 .IsRequired();
 
-            builder.Property(r => r.Attachment)
-                .HasColumnType("bytea"); 
+            builder.Property(r => r.Attachment); 
 
             builder.Property(r => r.Reply)
                 .HasMaxLength(500);

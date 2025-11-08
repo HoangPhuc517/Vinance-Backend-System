@@ -54,3 +54,13 @@ global using ExpenseAssistant.Application.DTOs.Requests.Statistics;
 global using ExpenseAssistant.Application.DTOs.Responses.Statistics;
 global using ExpenseAssistant.Application.Queries.Statistic;
 global using ExpenseAssistant.Application.Queries.Statistic.Categories;
+global using ExpenseAssistant.Application.Commands.Reports;
+global using ExpenseAssistant.Application.Commands.ReportTypes;
+global using ExpenseAssistant.Application.DTOs.Requests.Reports;
+global using ExpenseAssistant.Application.DTOs.Requests.ReportTypes;
+global using ExpenseAssistant.Application.DTOs.Responses.ReportTypes;
+global using ExpenseAssistant.Application.Queries.ReportTypes;
+global using ExpenseAssistant.Application.DTOs.Responses.Reports;
+global using ExpenseAssistant.Application.Queries.Reports;
+
+
