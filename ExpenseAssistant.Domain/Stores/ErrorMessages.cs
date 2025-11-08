@@ -75,6 +75,10 @@
 
         #region Report Error
         public const string ErrorMessageAlreadyReportTypeName = "Tên Report Typy đã tồn tại.";
+        public const string ErrorMessageCannotUpdateReport = "Chỉ có thể cập nhật các báo cáo đang ở trạng thái 'Pending'.";
+        public const string ErrorMessageNoAttachmentToDelete = "Báo cáo không có tệp đính kèm để xóa.";
+		public const string ErrorMessageCannotDeleteReport = "Chỉ có thể xóa các báo cáo đang ở trạng thái 'Pending'.";
+		public const string ErrorMessageCannotReplyReport = "Chỉ có thể phản hồi các báo cáo đang ở trạng thái 'Pending'.";
         #endregion
 
         #region Server Error

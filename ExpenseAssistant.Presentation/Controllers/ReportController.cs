@@ -1,16 +1,56 @@
-﻿using ExpenseAssistant.Application.Commands.ReportTypes;
-using ExpenseAssistant.Application.DTOs.Requests.ReportTypes;
-using ExpenseAssistant.Application.DTOs.Responses.ReportTypes;
-using ExpenseAssistant.Application.Queries.ReportTypes;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-
-namespace ExpenseAssistant.Presentation.Controllers
+﻿namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/report")]
     [ApiController]
     public class ReportController(ISender sender) : ControllerBase
     {
+        [HttpGet]
+        public async Task<ActionResult<BasePaginatedList<ReportResponse>>> GetReportsAsync([FromQuery] GetReportRequest request)
+        {
+            var command = new ReportQuery(request);
+            var result = await sender.Send(command);
+            return result;
+        }
+        [HttpPost]
+        public async Task<Guid> CreateReportAsync ([FromForm]ReportRequest report)
+        {
+            var command = new CreateReportCommand(report);
+            var result = await sender.Send(command);
+            return result;
+        }
+
+        [HttpPut("{id}")]
+        public async Task<ActionResult> UpdateReportAsync(Guid id, [FromForm] ReportRequest report)
+        {
+            var command = new UpdateReportCommand(id, report);
+            await sender.Send(command);
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> DeleteReportAsync(Guid id)
+        {
+            var command = new DeleteReportCommand(id);
+            await sender.Send(command);
+            return NoContent();
+        }
+
+        [HttpDelete("{id}/attachment")]
+        public async Task<ActionResult> DeleteAttachmentReportAsync(Guid id)
+        {
+            var command = new DeleteAttachmentReportCommand(id);
+            await sender.Send(command);
+            return NoContent();
+        }
+
+        [HttpPatch("reply")]
+        public async Task<ActionResult> ReplyReporAsync([FromForm]ReplyReportRequest request)
+        {
+            var command = new ReplyReportCommand(request);
+            await sender.Send(command);
+            return NoContent();
+        }
+
         [HttpPost("type")]
         public async Task<Guid> CreateReportTypeAsync(ReportTypeRequest reportType)
         {
@@ -19,7 +59,7 @@ namespace ExpenseAssistant.Presentation.Controllers
             return result;
         }
 
-        [HttpPut("type")]
+        [HttpPut("type/{id}")]
         public async Task<ActionResult> UpdateReportTypeAsync(Guid id, ReportTypeRequest reportType)
         {
             var command = new UpdateReportTypeCommand(id, reportType);
@@ -27,7 +67,7 @@ namespace ExpenseAssistant.Presentation.Controllers
             return NoContent();
         }
 
-        [HttpDelete("type")]
+        [HttpDelete("type/{id}")]
         public async Task<ActionResult> DeleteReportTypeAsync(Guid id)
         {
             var command = new DeleteReportTypeCommand(id);
@@ -42,5 +82,6 @@ namespace ExpenseAssistant.Presentation.Controllers
             var result = await sender.Send(command);
             return result;
         }
+
     }
 }

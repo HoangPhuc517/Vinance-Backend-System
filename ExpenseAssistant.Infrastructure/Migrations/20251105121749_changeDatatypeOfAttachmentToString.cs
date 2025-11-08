@@ -11,7 +11,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterColumn<string>(
-                name: "Attachment",
+                name: "AttachmentFile",
                 table: "Reports",
                 type: "text",
                 nullable: true,
@@ -24,7 +24,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterColumn<byte[]>(
-                name: "Attachment",
+                name: "AttachmentFile",
                 table: "Reports",
                 type: "bytea",
                 nullable: true,

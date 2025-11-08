@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using ExpenseAssistant.Application.DTOs.Responses.Reports;
+using System.Text.Json;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -121,6 +122,10 @@ namespace ExpenseAssistant.Application.Mappers
             #region Report Mappings
             CreateMap<ReportTypeRequest, ReportType>();
             CreateMap<ReportType, ReportTypeResponse>();
+            CreateMap<ReportRequest, Report>();
+            CreateMap<Report, ReportResponse>()
+                .ForMember(dest => dest.DateTime, opt => opt.MapFrom(src => src.LastUpdatedTime));
+            CreateMap<User, UserReportResponse>();
             #endregion
         }
     }

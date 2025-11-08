@@ -550,7 +550,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("Attachment")
+                    b.Property<string>("AttachmentFile")
                         .HasColumnType("text");
 
                     b.Property<string>("Content")
