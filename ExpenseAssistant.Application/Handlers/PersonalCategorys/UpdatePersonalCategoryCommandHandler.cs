@@ -20,6 +20,8 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
         {
             try
             {
+                var param = request.Request;
+
                 var userId = _userContextService.GetUserId();
                 if (userId == null) throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
@@ -36,15 +38,47 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                                                        .FirstOrDefaultWithIncludesAsync(
                                                                    c => c.Id != request.Id
                                                                      && c.UserId == userId
-                                                                     && c.Name.ToLower() == request.Request.Name.ToLower()
+                                                                     && c.Name.ToLower() == param.Name.ToLower()
                                                                      && !c.DeletedTime.HasValue);
 
                 if (isDuplicateName != null) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
 
-                category.Name = request.Request.Name;
-                category.Icon = request.Request.Icon;
-                category.Type = request.Request.Type.ToString();
-                category.ParentId = request.Request.ParentId;
+                var personCateList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId.Value);
+
+                if (   param.ParentId != category.ParentId 
+                    && param.ParentId != category.DefaultParentId 
+                    && param.ParentId != null   )
+                {
+                    if (category.Children.Any())
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.CannotUpdateDueToExistingChild);
+                    }
+
+                    var parentCate = personCateList.FirstOrDefault(c => c.Id == param.ParentId);
+
+                    if (parentCate == null)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryNotFound);
+                    }
+                    if (parentCate.DefaultParentId.HasValue || parentCate.ParentId.HasValue)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryIsChild);
+                    }
+                    if (parentCate.IsPersonal)
+                    {
+                        category.ParentId = param.ParentId;
+                        category.DefaultParentId = null;
+                    }
+                    else
+                    {
+                        category.DefaultParentId = param.ParentId;
+                        category.ParentId = null;
+                    }
+                }
+
+                category.Name = param.Name;
+                category.Icon = param.Icon;
+                category.Type = param.Type.ToString();
                 category.UpdateModifiedProperties(null, userId.ToString());
 
                 await _unitOfWork.GetRepository<PersonalCategory>().UpdateAsync(category);

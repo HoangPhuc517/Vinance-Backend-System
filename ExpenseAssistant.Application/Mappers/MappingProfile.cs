@@ -58,15 +58,28 @@ namespace ExpenseAssistant.Application.Mappers
             #region Category Mappings
             CreateMap<CreateDefaultCategoryRequest, DefaultCategory>()
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
+
 			CreateMap<DefaultCategory, DefaultCategoryResponse>();
+
 			CreateMap<BasePaginatedList<DefaultCategory>, BasePaginatedList<DefaultCategoryResponse>>();
+
 			CreateMap<CreatePersonalCategoryRequest, PersonalCategory>()
 				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
-            CreateMap<DefaultCategory, CategoryInfo>();
-			#endregion
 
-			#region SavingGoals Mappings
-			CreateMap<SavingType, SavingTypeDetail>();
+            CreateMap<DefaultCategory, CategoryInfo>();
+
+            CreateMap<DefaultCategory, CategoryIsParentResponse>()
+                .ForMember(dest => dest.Children, opt => opt.MapFrom(src =>
+                    src.Children.Select(c => (object)c)
+                        .Concat(src.PersonalCategories.Select(pc => (object)pc))
+                ));
+
+            CreateMap<PersonalCategory, CategoryIsParentResponse>()
+                .ForMember(dest => dest.IsPersonal, opt => opt.MapFrom(src => true));
+            #endregion
+
+            #region SavingGoals Mappings
+            CreateMap<SavingType, SavingTypeDetail>();
             CreateMap<SavingGoal, GetOwnSavingGoalResponse>()
                 .ForMember(dest => dest.SavingType, opt => opt.MapFrom(src => src.SavingType));
 

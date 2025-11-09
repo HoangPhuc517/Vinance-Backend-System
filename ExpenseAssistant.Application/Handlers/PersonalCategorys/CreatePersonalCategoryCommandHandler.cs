@@ -21,6 +21,8 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
         {
             try
             {
+                var param = request.createPersonalCategoryRequest;
+
                 var userId = _userContextService.GetUserId();
                 if (userId == null)
                 {
@@ -29,22 +31,34 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 
                 var personalCategory = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
 
-                if (personalCategory.Any(c => c.Name == request.createPersonalCategoryRequest.Name))
+                if (personalCategory.Any(c => c.Name == param.Name))
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
                 }
 
-                var personalCategoryEntity = _mapper.Map<PersonalCategory>(request.createPersonalCategoryRequest);
+                var personalCategoryEntity = _mapper.Map<PersonalCategory>(param);
 
                 personalCategoryEntity.UserId = userId.Value;
 
-                var parentCate = personalCategory.FirstOrDefault(c => c.Id == request.createPersonalCategoryRequest.ParentId);
+                var parentCate = personalCategory.FirstOrDefault(c => c.Id == param.ParentId);
 
-                if (parentCate != null && !parentCate.UserId.HasValue)
+                if (parentCate == null)
                 {
-                    personalCategoryEntity.DefaultParentId = request.createPersonalCategoryRequest.ParentId;
-                    personalCategoryEntity.ParentId = null;
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryNotFound);
                 }
+
+                if (parentCate.ParentId.HasValue || parentCate.DefaultParentId.HasValue)
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryIsChild);
+                }
+
+                if (parentCate.IsPersonal)
+                {
+                    personalCategoryEntity.ParentId = param.ParentId;
+                    personalCategoryEntity.DefaultParentId = null;
+                }
+                personalCategoryEntity.DefaultParentId = param.ParentId;
+                personalCategoryEntity.ParentId = null;
 
                 await _unitOfWork.GetRepository<PersonalCategory>().InsertAsync(personalCategoryEntity);
                 await _unitOfWork.SaveAsync();
