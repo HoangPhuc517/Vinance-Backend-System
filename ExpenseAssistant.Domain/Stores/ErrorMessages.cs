@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Domain.Stores
+﻿using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+
+namespace ExpenseAssistant.Domain.Stores
 {
 	public static class ErrorMessages
 	{
@@ -71,6 +73,10 @@
         public const string ErrorMessageDuplicateCategoryName = "Tên danh mục đã tồn tại.";
 		public const string ErrorMessageCannotUpdateCategoryNotCreatedByYou = "Không thể update category không phải bạn tạo.";
         public const string ErrorMessageInvalidCategory = "Danh mục không hợp lệ.";
+		public const string CannotUpdateDueToExistingChild = "Không thể thêm danh mục cha vì danh mục này có danh mục con.";
+		public const string ParentCategoryNotFound = "Danh mục cha không tồn tại.";
+		public const string ParentHasChild = "Danh mục cha đã có con.";
+		public const string ParentCategoryIsChild = "Danh mục cha là danh mục con.";
         #endregion
 
         #region Report Error

@@ -6,6 +6,7 @@
         public string Name { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
         public string? Icon { get; set; }
-        public bool HasChildren { get; set; }
+        public bool IsPersonal { get; set; } = false;
+        public List<CategoryIsParentResponse> Children { get; set; } = new List<CategoryIsParentResponse>();
     }
 }

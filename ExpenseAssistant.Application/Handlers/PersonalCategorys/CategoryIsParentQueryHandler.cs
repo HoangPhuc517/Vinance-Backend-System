@@ -5,17 +5,20 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
     public class CategoryIsParentQueryHandler : IRequestHandler<CategoryIsParentQuery, List<CategoryIsParentResponse>>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
         private readonly IUserContextService _userContextService;
         private readonly ILogger<CategoryIsParentQueryHandler> _logger;
 
         public CategoryIsParentQueryHandler(
             IUnitOfWork unitOfWork,
             ILogger<CategoryIsParentQueryHandler> logger,
-            IUserContextService userContextService)
+            IUserContextService userContextService,
+            IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _userContextService = userContextService;
+            _mapper = mapper;
         }
 
         public async Task<List<CategoryIsParentResponse>> Handle(CategoryIsParentQuery request, CancellationToken cancellationToken)
@@ -58,18 +61,11 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                     defaultQuery = defaultQuery.Where(c => c.ParentId == request.CategoryId);
                 }
 
-                var defaultCategories = await defaultQuery
-                    .Select(c => new CategoryIsParentResponse
-                    {
-                        Id = c.Id,
-                        Name = c.Name,
-                        Type = c.Type,
-                        Icon = c.Icon,
-                        HasChildren = c.Children.Any() || c.PersonalCategories.Any()
-                    })
-                    .ToListAsync(cancellationToken);
+                var defaultCategories = await defaultQuery.ToListAsync(cancellationToken);
 
-                categoriesResult.AddRange(defaultCategories);
+                var defCateResult = _mapper.Map<List<CategoryIsParentResponse>>(defaultCategories);
+
+                categoriesResult.AddRange(defCateResult);
 
                 // ========== Personal Categories ==========
                 var personalQuery = _unitOfWork.GetRepository<PersonalCategory>()
@@ -103,18 +99,11 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                         c.DefaultParentId == request.CategoryId);
                 }
 
-                var personalCategories = await personalQuery
-                    .Select(c => new CategoryIsParentResponse
-                    {
-                        Id = c.Id,
-                        Name = c.Name,
-                        Type = c.Type,
-                        Icon = c.Icon,
-                        HasChildren = c.Children.Any()
-                    })
-                    .ToListAsync(cancellationToken);
+                var personalCategories = await personalQuery.ToListAsync(cancellationToken);
 
-                categoriesResult.AddRange(personalCategories);
+                var personalCateResult = _mapper.Map<List<CategoryIsParentResponse>>(personalCategories);
+
+                categoriesResult.AddRange(personalCateResult);
 
                 // ========== Kết quả cuối ==========
                 if (!categoriesResult.Any())
