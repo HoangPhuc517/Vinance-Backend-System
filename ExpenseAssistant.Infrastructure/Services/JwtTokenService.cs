@@ -40,7 +40,7 @@ namespace ExpenseAssistant.Infrastructure.Services
 			return new JwtSecurityTokenHandler().WriteToken(token);
 		}
 
-		public async Task<string> GenerateRefreshToken(User user)
+		public async Task<string> GenerateRefreshToken(User user, bool rememberMe = false)
 		{
 
 			var randomNumber = new byte[64];
@@ -55,8 +55,12 @@ namespace ExpenseAssistant.Infrastructure.Services
 				await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
 			}
 
+			int expirationDays = rememberMe 
+				? _jwtSettings.RememberMeRefreshTokenExpirationDays 
+				: _jwtSettings.RefreshTokenExpirationDays;
+
 			await _userManager.SetAuthenticationTokenAsync(user, "Default", "RefreshToken", refreshToken);
-			await _userManager.SetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime", DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationDays).ToString("O"));
+			await _userManager.SetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime", DateTime.UtcNow.AddDays(expirationDays).ToString("O"));
 
 			return refreshToken;
 		}

@@ -38,7 +38,7 @@ namespace ExpenseAssistant.Application.Handlers.Account
 				throw new InvalidOperationException(ErrorMessages.ErrorMessageUserIsUnactive);
 			}
 
-			var result = await _signInManager.PasswordSignInAsync(user, request.LoginRequest.Password, request.LoginRequest.RememberMe, true);
+			var result = await _signInManager.PasswordSignInAsync(user, request.LoginRequest.Password, false, true);
 
 			if (result.Succeeded)
 			{
@@ -48,7 +48,7 @@ namespace ExpenseAssistant.Application.Handlers.Account
 				}
 
 				string token = await _jwtTokenService.GenerateJwtToken(user);
-				string refreshToken = await _jwtTokenService.GenerateRefreshToken(user);
+				string refreshToken = await _jwtTokenService.GenerateRefreshToken(user, request.LoginRequest.RememberMe);
 				await _userManager.UpdateAsync(user);
 
 				return new AuthenResponse
