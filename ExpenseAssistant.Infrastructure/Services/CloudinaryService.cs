@@ -171,5 +171,116 @@ namespace ExpenseAssistant.Infrastructure.Services
                 await _cloudinary.DestroyAsync(new DeletionParams(item.PublicId));
             }
         }
+
+        public async Task<string> UploadAttachmentAsync(IFormFile file)
+        {
+            using var stream = file.OpenReadStream();
+            if (stream == null || stream.Length == 0)
+                throw new BaseException(StatusCodes.Status400BadRequest, "File stream is empty or invalid");
+
+            const long maxFileSize = 5 * 1024 * 1024;
+            if (file.Length > maxFileSize)
+                throw new BaseException(StatusCodes.Status400BadRequest, "File size exceeds the 5 MB limit");
+
+            var allowedExtensions = new[] { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".csv", ".txt", ".zip" };
+            var extension = Path.GetExtension(file.FileName).ToLower();
+
+            if (!allowedExtensions.Contains(extension))
+            {
+                string supported = string.Join(", ", allowedExtensions);
+                throw new BaseException(
+                    StatusCodes.Status400BadRequest,
+                    $"Unsupported file type '{extension}'. Supported types are: {supported}"
+                );
+            }
+
+            try
+            {
+                var uploadParams = new RawUploadParams()
+                {
+                    File = new FileDescription(file.FileName, stream),
+                    Folder = "Vinance/AttachmentFile",
+                    PublicId = Guid.NewGuid().ToString(),
+                    Type = "upload",          
+                    UseFilename = true,
+                    UniqueFilename = false,
+                    Overwrite = true
+                };
+
+                var uploadResult = await _cloudinary.UploadAsync(uploadParams);
+
+                if (uploadResult?.SecureUrl == null)
+                    throw new BaseException(StatusCodes.Status400BadRequest, "Failed to upload file to Cloudinary");
+
+                return uploadResult.SecureUrl.ToString();
+            }
+            catch (BaseException ex)
+            {
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.Message);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while uploading attachment.");
+                throw;
+            }
+        }
+
+
+        public async Task DeleteFileAsync(string fileUrl)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(fileUrl))
+                    throw new BaseException(StatusCodes.Status400BadRequest, "File URL cannot be empty");
+
+                var publicId = ExtractPublicIdFromUrl(fileUrl);
+
+                var deletionParams = new DeletionParams(publicId)
+                {
+                    ResourceType = ResourceType.Raw
+                };
+
+                var result = await _cloudinary.DestroyAsync(deletionParams);
+
+                if (result.Result != "ok")
+                    throw new BaseException(StatusCodes.Status400BadRequest, $"Failed to delete file: {result.Result}");
+
+                _logger.LogInformation("Deleted Cloudinary file successfully: {PublicId}", publicId);
+            }
+            catch (BaseException ex)
+            {
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while deleting file.");
+                throw;
+            }
+        }
+
+
+        private string ExtractPublicIdFromUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                throw new ArgumentException("Invalid Cloudinary URL");
+
+            var parts = url.Split(new[] { "/upload/" }, StringSplitOptions.None);
+            if (parts.Length < 2)
+                throw new ArgumentException("URL is not a valid Cloudinary file path");
+
+            var path = parts[1];
+
+            var regex = new Regex(@"^v\d+/");
+            path = regex.Replace(path, string.Empty);
+
+            //var lastDot = path.LastIndexOf('.');
+            //if (lastDot > 0)
+            //    path = path[..lastDot];
+
+            return path;
+        }
+
     }
 }

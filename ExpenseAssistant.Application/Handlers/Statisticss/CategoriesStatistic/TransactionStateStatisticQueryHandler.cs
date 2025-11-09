@@ -1,7 +1,7 @@
 ﻿using ExpenseAssistant.Application.Utils.Interface;
 using ExpenseAssistant.Application.Utils.StaticFunction;
 
-namespace ExpenseAssistant.Application.Handlers.Statistic.Categories
+namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 {
     public class TransactionStateStatisticQueryHandler
         : IRequestHandler<TransactionStateStatisticQuery, TransactionStateResponse>
@@ -38,7 +38,7 @@ namespace ExpenseAssistant.Application.Handlers.Statistic.Categories
                 var startDate = DateTimeHelper.ParseToUtc(request.Request.StartDate);
                 var endDate = DateTimeHelper.ParseToUtc(request.Request.EndDate);
 
-                if ((startDate != null && endDate != null && startDate > endDate) || (startDate == null && endDate == null))
+                if (startDate != null && endDate != null && startDate > endDate || startDate == null && endDate == null)
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidDateRange);
 
                 

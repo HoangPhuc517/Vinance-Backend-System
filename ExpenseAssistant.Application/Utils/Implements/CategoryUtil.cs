@@ -1,6 +1,6 @@
 ﻿using ExpenseAssistant.Application.Utils.Interface;
 
-namespace ExpenseAssistant.Infrastructure.Services
+namespace ExpenseAssistant.Application.Utils.Implements
 {
 	public class CategoryUtil : ICategoryUtil
     {
@@ -30,7 +30,8 @@ namespace ExpenseAssistant.Infrastructure.Services
                     Name = defaultCategory.Name,
                     Type = defaultCategory.Type.ToString(),
                     Icon = defaultCategory.Icon,
-                    ParentId = defaultCategory.ParentId
+                    ParentId = defaultCategory.ParentId,
+                    IsPersonal = false
                 };
             }
 
@@ -50,7 +51,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                     Icon = personalCategory.Icon,
                     ParentId = personalCategory.ParentId,
                     DefaultParentId = personalCategory.DefaultParentId,
-                    UserId = personalCategory.UserId
+                    IsPersonal = true
                 };
             }
 
@@ -76,7 +77,8 @@ namespace ExpenseAssistant.Infrastructure.Services
                                                              Name = c.Name,
                                                              Type = c.Type.ToString(),
                                                              Icon = c.Icon,
-                                                             ParentId = c.ParentId
+                                                             ParentId = c.ParentId,
+                                                             IsPersonal = false
                                                          }
                                                      })
                                                      .ToListAsync();
@@ -97,7 +99,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                                                               Icon = c.Icon,
                                                               ParentId = c.ParentId,
                                                               DefaultParentId = c.DefaultParentId,
-                                                              UserId = c.UserId
+                                                              IsPersonal = true
                                                           }
                                                       })
                                                       .ToListAsync();
@@ -120,8 +122,9 @@ namespace ExpenseAssistant.Infrastructure.Services
                                                             Name = c.Name,
                                                             Type = c.Type.ToString(),
                                                             Icon = c.Icon,
-                                                            ParentId = c.ParentId
-                                                        })
+                                                            ParentId = c.ParentId,
+                                                            IsPersonal = false
+                                                     })
                                                      .ToListAsync();
 
             var personalCategories = await _unitOfWork.GetRepository<PersonalCategory>()
@@ -136,7 +139,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                                                               Icon = c.Icon,
                                                               ParentId = c.ParentId,
                                                               DefaultParentId = c.DefaultParentId,
-                                                              UserId = c.UserId
+                                                              IsPersonal = true
                                                           })
                                                       .ToListAsync();
 

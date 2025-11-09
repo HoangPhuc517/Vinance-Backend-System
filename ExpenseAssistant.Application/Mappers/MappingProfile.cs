@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Auth;
-using ExpenseAssistant.Application.DTOs.Requests.Blog;
-using ExpenseAssistant.Application.DTOs.Responses.Blog;
+﻿using ExpenseAssistant.Application.DTOs.Responses.Reports;
 using System.Text.Json;
 
 namespace ExpenseAssistant.Application.Mappers
@@ -60,15 +58,28 @@ namespace ExpenseAssistant.Application.Mappers
             #region Category Mappings
             CreateMap<CreateDefaultCategoryRequest, DefaultCategory>()
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
+
 			CreateMap<DefaultCategory, DefaultCategoryResponse>();
+
 			CreateMap<BasePaginatedList<DefaultCategory>, BasePaginatedList<DefaultCategoryResponse>>();
+
 			CreateMap<CreatePersonalCategoryRequest, PersonalCategory>()
 				.ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.Type.ToString()));
-            CreateMap<DefaultCategory, CategoryInfo>();
-			#endregion
 
-			#region SavingGoals Mappings
-			CreateMap<SavingType, SavingTypeDetail>();
+            CreateMap<DefaultCategory, CategoryInfo>();
+
+            CreateMap<DefaultCategory, CategoryIsParentResponse>()
+                .ForMember(dest => dest.Children, opt => opt.MapFrom(src =>
+                    src.Children.Select(c => (object)c)
+                        .Concat(src.PersonalCategories.Select(pc => (object)pc))
+                ));
+
+            CreateMap<PersonalCategory, CategoryIsParentResponse>()
+                .ForMember(dest => dest.IsPersonal, opt => opt.MapFrom(src => true));
+            #endregion
+
+            #region SavingGoals Mappings
+            CreateMap<SavingType, SavingTypeDetail>();
             CreateMap<SavingGoal, GetOwnSavingGoalResponse>()
                 .ForMember(dest => dest.SavingType, opt => opt.MapFrom(src => src.SavingType));
 
@@ -119,6 +130,15 @@ namespace ExpenseAssistant.Application.Mappers
                 .ForMember(dest => dest.Category, opt => opt.Ignore());
             CreateMap<Blog, GetListBlogResponse>();
             CreateMap<BasePaginatedList<Blog>, BasePaginatedList<GetListBlogResponse>>();
+            #endregion
+
+            #region Report Mappings
+            CreateMap<ReportTypeRequest, ReportType>();
+            CreateMap<ReportType, ReportTypeResponse>();
+            CreateMap<ReportRequest, Report>();
+            CreateMap<Report, ReportResponse>()
+                .ForMember(dest => dest.DateTime, opt => opt.MapFrom(src => src.LastUpdatedTime));
+            CreateMap<User, UserReportResponse>();
             #endregion
         }
     }

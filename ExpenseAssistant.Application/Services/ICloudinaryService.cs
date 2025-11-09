@@ -6,5 +6,7 @@
         Task<List<string>> UploadListImageAsync(List<IFormFile> files);
         Task<Dictionary<string, string>> ReplaceImageUrls(string html, string json);
         Task DeleteTempImages();
+        Task<string> UploadAttachmentAsync(IFormFile file);
+        Task DeleteFileAsync(string fileUrl);
     }
 }

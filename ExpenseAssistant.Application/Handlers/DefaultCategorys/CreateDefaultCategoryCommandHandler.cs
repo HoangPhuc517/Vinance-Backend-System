@@ -13,16 +13,36 @@
         {
             try
             {
+                var param = request.createDefaultCategoryRequest;
+
                 var duplicateCategory = await _unitOfWork.GetRepository<DefaultCategory>()
-                    .Entities
-                    .AsNoTracking()
-                    .AnyAsync(c => c.Name == request.createDefaultCategoryRequest.Name 
-                                && c.DeletedTime.HasValue,
-                                cancellationToken);
+                                                         .Entities
+                                                         .AsNoTracking()
+                                                         .AnyAsync(c => c.Name == param.Name 
+                                                                     && c.DeletedTime.HasValue,
+                                                                     cancellationToken);
 
                 if (duplicateCategory) throw new BaseException(StatusCodes.Status400BadRequest, "Tên danh mục đã tồn tại");
 
-                var defaultCategory = _mapper.Map<DefaultCategory>(request.createDefaultCategoryRequest);
+                if (param.ParentId != null)
+                {
+                    var parentCategory = await _unitOfWork.GetRepository<DefaultCategory>()
+                                                          .Entities
+                                                          .AsNoTracking()
+                                                          .FirstOrDefaultAsync(c => c.Id == param.ParentId
+                                                                                   && !c.DeletedTime.HasValue,
+                                                                                   cancellationToken);
+                    if (parentCategory == null)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryNotFound);
+                    }
+                    if (parentCategory.ParentId != null)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryIsChild);
+                    }
+                }
+
+                var defaultCategory = _mapper.Map<DefaultCategory>(param);
                 await _unitOfWork.GetRepository<DefaultCategory>().InsertAsync(defaultCategory);
                 await _unitOfWork.SaveAsync();
                 return defaultCategory.Id;

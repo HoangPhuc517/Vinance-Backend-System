@@ -3,7 +3,6 @@ using ExpenseAssistant.Application.DTOs.Responses.Blog;
 using ExpenseAssistant.Application.Queries.Blog;
 using ExpenseAssistant.Domain.Entities;
 using ExpenseAssistant.Domain.Enums.Blog;
-using ExpenseAssistant.Infrastructure.Services;
 using System.Globalization;
 using System.Linq.Expressions;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;

@@ -10,6 +10,6 @@
         public Guid? ParentId { get; set; }
 
         public Guid? DefaultParentId { get; set; }
-        public Guid? UserId { get; set; }
+        public bool IsPersonal { get; set; }
     }
 }
