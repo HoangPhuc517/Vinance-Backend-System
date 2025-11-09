@@ -1,9 +1,8 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
-using ExpenseAssistant.Application.Utils.Interface;
+﻿using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Infrastructure.Services
 {
-    public class CategoryUtil : ICategoryUtil
+	public class CategoryUtil : ICategoryUtil
     {
         private readonly IUnitOfWork _unitOfWork;
 

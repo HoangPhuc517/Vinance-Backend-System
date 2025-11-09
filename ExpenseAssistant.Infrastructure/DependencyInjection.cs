@@ -1,6 +1,7 @@
 ﻿using ExpenseAssistant.Application.Utils.Interface;
 using ExpenseAssistant.Infrastructure.Serialization;
 using ExpenseAssistant.Infrastructure.Services;
+using Net.payOS;
 using System.Text.Json;
 
 namespace ExpenseAssistant.Infrastructure
@@ -10,6 +11,7 @@ namespace ExpenseAssistant.Infrastructure
 		public static IServiceCollection AddInfrastructureDI(this IServiceCollection services)
 		{
 			services.AddHttpContextAccessor();
+			services.AddMemoryCache();
 			services.AddDbContext<DatabaseContext>((provider, options) =>
 			{
 				options.UseNpgsql(provider.GetRequiredService<IOptionsSnapshot<ConnectionStringOptions>>().Value.DefaultConnection);
@@ -30,7 +32,24 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IOcrService, OcrService>();
             services.AddHttpClient<ISePayService, SePayService>();
 			services.AddScoped<ICloudinaryService, CloudinaryService>();
-            services.AddJsonSerializerOptions();
+
+			services.AddSingleton(sp =>
+			{
+				var settings = sp.GetRequiredService<IOptions<PayOSOptions>>().Value;
+				if (string.IsNullOrEmpty(settings.ClientId) ||
+					string.IsNullOrEmpty(settings.ApiKey) ||
+					string.IsNullOrEmpty(settings.ChecksumKey))
+				{
+					throw new InvalidOperationException("PayOS configuration is missing or incomplete");
+				}
+				return new PayOS(settings.ClientId, settings.ApiKey, settings.ChecksumKey);
+			});
+
+			services.AddScoped<IPayOSService, PayOSService>();
+
+			services.AddHttpClient<IMomoService, MomoService>();
+
+			services.AddJsonSerializerOptions();
 
 			return services;
 		}
