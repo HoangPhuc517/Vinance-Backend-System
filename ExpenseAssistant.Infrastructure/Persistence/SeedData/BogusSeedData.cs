@@ -134,7 +134,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                     .RuleFor(a => a.RedirectUrl, f => f.Internet.Url())
                     .RuleFor(a => a.StartDate, f => ToUtc(f.Date.Past(1)))
                     .RuleFor(a => a.EndDate, f => ToUtc(f.Date.Future(1)))
-                    .RuleFor(a => a.IsActive, f => f.Random.Bool(0.7f))
+                    .RuleFor(a => a.Status, f => f.PickRandom(new[] { "Active", "NotStarted", "Stopped" }))
                     .RuleFor(a => a.ClickCount, f => f.Random.Int(0, 1000))
                     .RuleFor(a => a.CreatedBy, "System")
                     .RuleFor(a => a.CreatedTime, f => ToUtc(f.Date.Past(1)))

@@ -149,6 +149,14 @@
                 .ForMember(dest => dest.DateTime, opt => opt.MapFrom(src => src.LastUpdatedTime));
             CreateMap<User, UserReportResponse>();
             #endregion
+
+            #region Advertise Mappings
+            CreateMap<CreateAdvertiseRequest, Advertise>()
+                .ForMember(dest => dest.ImageUrl, opt => opt.Ignore());
+            CreateMap<Advertise, GetAdvertiseListResponse>();
+            CreateMap<BasePaginatedList<Advertise>, BasePaginatedList<GetAdvertiseListResponse>>();
+            CreateMap<Advertise, ShowAdsForUserResponse>();
+            #endregion
         }
     }
 }

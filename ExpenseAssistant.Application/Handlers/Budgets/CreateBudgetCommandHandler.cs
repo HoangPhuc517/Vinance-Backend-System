@@ -28,7 +28,7 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
 
             if (budget.StartDate > today)
             {
-                budget.Status = BudgetStatus.NotStarted.ToString();
+                budget.Status = AdvertiseStatus.NotStarted.ToString();
             }
 
             budget.UserId = userId.Value;
