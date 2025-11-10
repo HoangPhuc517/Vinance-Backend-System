@@ -11,13 +11,15 @@ namespace ExpenseAssistant.Application.Handlers.Expense
         private readonly IMapper _mapper;
         private readonly ICategoryUtil _categoryLookupService;
         private readonly IUserContextService _userContextService;
+        private readonly ILogger<UpdateExpenseCommandHandler> _logger;
 
-        public UpdateExpenseCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService)
+        public UpdateExpenseCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService, ILogger<UpdateExpenseCommandHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _categoryLookupService = categoryLookupService;
             _userContextService = userContextService;
+            _logger = logger;
         }
 
         public async Task<bool> Handle(UpdateExpenseCommand request, CancellationToken cancellationToken)
@@ -67,8 +69,14 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 return true;
 
             }
-            catch
+            catch (BaseException ex)
             {
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while UPDATING expense.");
                 throw;
             }
         }

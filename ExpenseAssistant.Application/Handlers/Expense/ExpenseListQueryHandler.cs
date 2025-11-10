@@ -1,10 +1,6 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Expense;
-using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Application.Utils.StaticFunction;
-
-namespace ExpenseAssistant.Application.Handlers.Expense
+﻿namespace ExpenseAssistant.Application.Handlers.Expense
 {
-    public class ExpenseListQueryHandler : IRequestHandler<ExpenseListQuery, BasePaginatedList<ExpenseResponse>>
+    public class ExpenseListQueryHandler : IRequestHandler<ExpenseListQuery, BasePaginatedList<ExpenseListResponse>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
@@ -21,7 +17,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             _logger = logger;
         }
 
-        public async Task<BasePaginatedList<ExpenseResponse>> Handle(ExpenseListQuery expenseListQuery, CancellationToken cancellationToken)
+        public async Task<BasePaginatedList<ExpenseListResponse>> Handle(ExpenseListQuery expenseListQuery, CancellationToken cancellationToken)
         {
             try
             {
@@ -89,12 +85,18 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     }
                 }
 
+                var result = _mapper.Map<BasePaginatedList<ExpenseListResponse>>(expensePaginatedList);
 
-                return expensePaginatedList;
+                return result;
             }
-            catch
+            catch (BaseException ex)
             {
-                _logger.LogError("Error occurred while getting expense list");
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while GETTING expense list.");
                 throw;
             }
         }

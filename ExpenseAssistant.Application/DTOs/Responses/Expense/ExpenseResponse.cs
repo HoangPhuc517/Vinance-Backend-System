@@ -17,4 +17,10 @@
         public string? Icon { get; set; }
         public string? Type { get; set; }
     }
+
+    public class ExpenseListResponse
+    {
+        public DateTimeOffset TransactionDate { get; set; }
+        public IList<ExpenseResponse> Expenses { get; set; } = new List<ExpenseResponse>();
+    }
 }
