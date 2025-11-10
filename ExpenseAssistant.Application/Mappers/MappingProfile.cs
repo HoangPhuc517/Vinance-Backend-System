@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Reports;
-using System.Text.Json;
-
-namespace ExpenseAssistant.Application.Mappers
+﻿namespace ExpenseAssistant.Application.Mappers
 {
     public class MappingProfile : Profile
 	{
@@ -17,7 +14,8 @@ namespace ExpenseAssistant.Application.Mappers
             #endregion
 
             #region Transaction Mappings
-            CreateMap<CreateExpenseRequest, Transaction>();
+            CreateMap<CreateExpenseRequest, Transaction>()
+                .ForMember(dest => dest.TransactionDate, opt => opt.MapFrom(t => t.TransactionDate.ToUniversalTime()));
 
             CreateMap<Transaction, ExpenseResponse>()
                 .ForMember(dest => dest.Category,
@@ -34,6 +32,17 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<UpdateExpenseRequest, Transaction>();
 
             CreateMap<BasePaginatedList<Transaction>, BasePaginatedList<ExpenseResponse>>();
+
+            CreateMap<List<ExpenseResponse>, List<ExpenseListResponse>>()
+                .ConvertUsing((src, dest, context) =>
+                    src.GroupBy(t => t.TransactionDate.ToOffset(TimeSpan.FromHours(7)).Date)
+                    .OrderByDescending(g => g.Key)
+                    .Select(g => new ExpenseListResponse
+                    {
+                        TransactionDate = g.Key,
+                        Expenses = context.Mapper.Map<IList<ExpenseResponse>>(g.OrderByDescending(x => x.TransactionDate))
+                    })
+                    .ToList());
 
             #endregion
 

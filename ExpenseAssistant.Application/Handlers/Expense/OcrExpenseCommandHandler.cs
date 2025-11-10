@@ -35,8 +35,14 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 return ocrResult;
             }
-            catch
+            catch (BaseException ex)
             {
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while PROCESSING OCR for expense.");
                 throw;
             }
         }
