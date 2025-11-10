@@ -3,10 +3,12 @@
     public class DeleteExpenseCommadHandler : IRequestHandler<DeleteExpenseCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<DeleteExpenseCommadHandler> _logger;
 
-        public DeleteExpenseCommadHandler(IUnitOfWork unitOfWork)
+        public DeleteExpenseCommadHandler(IUnitOfWork unitOfWork, ILogger<DeleteExpenseCommadHandler> logger)
         {
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
 
         public async Task<bool> Handle(DeleteExpenseCommand request, CancellationToken cancellationToken)
@@ -25,8 +27,14 @@
                 await _unitOfWork.SaveAsync();
                 return true;
             }
-            catch
+            catch (BaseException ex)
             {
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while DELETING expense.");
                 throw;
             }
         }

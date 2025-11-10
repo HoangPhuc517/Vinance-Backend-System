@@ -16,4 +16,9 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Commands\Subscriptions\" />
+    <Folder Include="Handlers\Subscriptions\" />
+  </ItemGroup>
+
 </Project>

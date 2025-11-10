@@ -444,7 +444,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                         .RuleFor(r => r.Id, f => Guid.NewGuid())
                         .RuleFor(r => r.Title, f => f.Lorem.Sentence(3))
                         .RuleFor(r => r.Content, f => f.Lorem.Paragraphs(2))
-                        .RuleFor(r => r.Attachment, f => f.Random.Bool(0.3f) ? System.Text.Encoding.UTF8.GetBytes(f.System.FileName()) : null)
+                        .RuleFor(r => r.Attachment, f => f.Random.Bool(0.3f) ? f.Internet.Url() : null)
                         .RuleFor(r => r.Reply, f => f.Random.Bool(0.6f) ? f.Lorem.Paragraph() : null)
                         .RuleFor(r => r.ReplyDate, (f, r) => r.Reply != null ? ToUtc(f.Date.Recent(10)) : null)
                         .RuleFor(r => r.Status, f => f.PickRandom(new[] { "Pending", "In Progress", "Resolved", "Closed" }))

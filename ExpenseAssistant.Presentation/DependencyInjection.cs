@@ -14,6 +14,8 @@
 			services.Configure<SePayOptions>(configuration.GetSection(SePayOptions.SectionName));
             services.Configure<OcrOptions>(configuration.GetSection(OcrOptions.SectionName));
 			services.Configure<CloudinaryOptions>(configuration.GetSection(CloudinaryOptions.SectionName));
+			services.Configure<PayOSOptions>(configuration.GetSection(PayOSOptions.SectionName));
+			services.Configure<MomoOptions>(configuration.GetSection(MomoOptions.SectionName));
 
             // Bind options from .env
             services.Configure<SendGridOptions>(options =>
@@ -147,7 +149,6 @@
 						context.Response.StatusCode = StatusCodes.Status401Unauthorized;
 						context.Response.ContentType = "application/json";
 
-						// Let ResponseWrapperMiddleware handle the wrapping
 						var errorMessage = ErrorMessages.ErrorMessageUnauthorized;
 						await context.Response.WriteAsync(JsonSerializer.Serialize(new { message = errorMessage }));
 					},
@@ -157,7 +158,6 @@
 						context.Response.StatusCode = StatusCodes.Status403Forbidden;
 						context.Response.ContentType = "application/json";
 
-						// Let ResponseWrapperMiddleware handle the wrapping
 						var errorMessage = ErrorMessages.ErrorMessageNoPermission;
 						await context.Response.WriteAsync(JsonSerializer.Serialize(new { message = errorMessage }));
 					}

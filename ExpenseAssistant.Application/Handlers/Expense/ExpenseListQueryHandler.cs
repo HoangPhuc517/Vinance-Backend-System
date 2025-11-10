@@ -1,25 +1,23 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Expense;
-using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Application.Utils.StaticFunction;
-
-namespace ExpenseAssistant.Application.Handlers.Expense
+﻿namespace ExpenseAssistant.Application.Handlers.Expense
 {
-    public class ExpenseListQueryHandler : IRequestHandler<ExpenseListQuery, BasePaginatedList<ExpenseResponse>>
+    public class ExpenseListQueryHandler : IRequestHandler<ExpenseListQuery, BasePaginatedList<ExpenseListResponse>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IUserContextService _userContextService;
         private readonly ICategoryUtil _categoryLookupService;
+        private readonly ILogger<ExpenseListQueryHandler> _logger;
 
-        public ExpenseListQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService)
+        public ExpenseListQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService, ILogger<ExpenseListQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _categoryLookupService = categoryLookupService;
             _userContextService = userContextService;
+            _logger = logger;
         }
 
-        public async Task<BasePaginatedList<ExpenseResponse>> Handle(ExpenseListQuery expenseListQuery, CancellationToken cancellationToken)
+        public async Task<BasePaginatedList<ExpenseListResponse>> Handle(ExpenseListQuery expenseListQuery, CancellationToken cancellationToken)
         {
             try
             {
@@ -87,11 +85,18 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     }
                 }
 
+                var result = _mapper.Map<BasePaginatedList<ExpenseListResponse>>(expensePaginatedList);
 
-                return expensePaginatedList;
+                return result;
             }
-            catch
+            catch (BaseException ex)
             {
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while GETTING expense list.");
                 throw;
             }
         }

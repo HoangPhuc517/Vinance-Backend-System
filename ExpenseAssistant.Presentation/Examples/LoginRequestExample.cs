@@ -9,9 +9,9 @@ namespace ExpenseAssistant.Presentation.Examples
 		{
 			return new LoginRequest
 			{
-				Email = "user@example.com",
-				Password = "P@ssw0rd!",
-				RememberMe = true
+				Email = "minh.tran2@example.com",
+				Password = "String@123",
+				RememberMe = false
 			};
 		}
 	}

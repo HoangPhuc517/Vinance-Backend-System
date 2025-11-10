@@ -739,7 +739,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Budgets_UserId",
                 table: "Budgets",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Currencies_Name",
@@ -775,7 +775,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Events_UserId",
                 table: "Events",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Invoices_TransactionId",
@@ -801,7 +801,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Memberships_UserId",
                 table: "Memberships",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PersonalCategories_DefaultParentId",
@@ -821,7 +821,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_PersonalCategories_UserId",
                 table: "PersonalCategories",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Reports_CreatedTime",
@@ -841,7 +841,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Reports_UserId",
                 table: "Reports",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ReportTypes_Name",
@@ -882,7 +882,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_SavingGoals_UserId",
                 table: "SavingGoals",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SavingTypes_Name",
@@ -938,12 +938,12 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Transactions_UserId",
                 table: "Transactions",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserClaims_UserId",
                 table: "UserClaims",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserDevices_DeviceToken",
@@ -958,17 +958,17 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_UserDevices_UserId",
                 table: "UserDevices",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserLogins_UserId",
                 table: "UserLogins",
-                column: "UserId");
+                column: "IsPersonal");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserProfiles_UserId",
                 table: "UserProfiles",
-                column: "UserId",
+                column: "IsPersonal",
                 unique: true);
 
             migrationBuilder.CreateIndex(

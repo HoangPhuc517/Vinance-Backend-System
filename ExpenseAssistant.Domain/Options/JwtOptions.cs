@@ -14,5 +14,6 @@ namespace ExpenseAssistant.Domain.Options
 		public string Secret { get; set; } = null!;
 		public int AccessTokenExpirationMinutes { get; set; }
 		public int RefreshTokenExpirationDays { get; set; }
+		public int RememberMeRefreshTokenExpirationDays { get; set; }
 	}
 }

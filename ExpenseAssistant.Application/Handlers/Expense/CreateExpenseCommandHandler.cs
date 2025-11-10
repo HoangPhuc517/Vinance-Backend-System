@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Entities;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -29,6 +28,8 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             _unitOfWork.BeginTransaction();
             try
             {
+                var param = request.createExpenseRequest;  
+
                 var userId = _userContextService.GetUserId();
                 if (userId == null || userId == Guid.Empty)
                 {
@@ -36,16 +37,15 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 }
 
                 var CatePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
-                if (!CatePerList.Any(c => c.Id == request.createExpenseRequest.CategoryId))
+                if (!CatePerList.Any(c => c.Id == param.CategoryId))
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
                 }
 
-                var expense = _mapper.Map<Transaction>(request.createExpenseRequest);
+                var expense = _mapper.Map<Transaction>(param);
                 expense.UserId = userId.Value;
-                expense.TransactionDate = expense.TransactionDate.ToUniversalTime();
 
-                var file = request.createExpenseRequest.Invoice;
+                var file = param.Invoice;
 
                 if (file != null && file.Length > 0)
                 {
@@ -72,10 +72,16 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 return expense.Id;
             }
-            catch
+            catch (BaseException ex)
             {
                 _unitOfWork.RollBack();
-                _logger.LogError("CreateExpense: An error occurred while creating an expense.");
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.RollBack();
+                _logger.LogError(ex, "An error occurred while CREATTING expense.");
                 throw;
             }
         }
