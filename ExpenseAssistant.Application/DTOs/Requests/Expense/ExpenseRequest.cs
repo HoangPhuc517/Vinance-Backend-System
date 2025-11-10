@@ -13,6 +13,6 @@
         public Guid? CategoryId { get; set; } = null;
         public int PageNumber { get; set; } = 1;
         public int PageSize { get; set; } = 10;
-        public bool? orderByDate { get; set; } = true;  
+        public bool? orderByDate { get; set; } = false;  
     }
 }

@@ -93,7 +93,7 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                         if (category.Type == CategoryType.Income.ToString())
                             periodData.Income += t.Amount;
-                        else
+                        else if (category.Type == CategoryType.Expense.ToString() || category.Type == CategoryType.Saving.ToString())
                             periodData.Expense += t.Amount;
                     }
 
@@ -105,9 +105,14 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                 return response;
             }
+            catch (BaseException ex)
+            {
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error in OverviewStatisticQueryHandler: {Message}", ex.Message);
+                _logger.LogError(ex, "An error occurred while GETTING overview statistics.");
                 throw;
             }
         }

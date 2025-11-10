@@ -15,7 +15,8 @@
 
             #region Transaction Mappings
             CreateMap<CreateExpenseRequest, Transaction>()
-                .ForMember(dest => dest.TransactionDate, opt => opt.MapFrom(t => t.TransactionDate.ToUniversalTime()));
+                .ForMember(dest => dest.TransactionDate, opt => opt.MapFrom(t => t.TransactionDate.ToUniversalTime()))
+                .ForMember(dest => dest.Invoice, opt => opt.Ignore());
 
             CreateMap<Transaction, ExpenseResponse>()
                 .ForMember(dest => dest.Category,

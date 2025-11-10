@@ -33,6 +33,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IOcrService, OcrService>();
             services.AddHttpClient<ISePayService, SePayService>();
 			services.AddScoped<ICloudinaryService, CloudinaryService>();
+			services.AddScoped<IBalanceUtil, BalanceUtil>();
 
 			services.AddSingleton(sp =>
 			{

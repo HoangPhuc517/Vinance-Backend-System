@@ -36,6 +36,9 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
 
                 var result = new HomeStatisticResponse();
 
+                var now = DateTime.Now;
+                var dayNumber = DateTime.DaysInMonth(now.Year, now.Month);
+
                 result.TotalBalance = await _unitOfWork.GetRepository<User>()
                     .Entities
                     .AsNoTracking()
@@ -54,16 +57,26 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
 
                 result.SavingGoals = _mapper.Map<List<SavingGoalRender>>(savingList);
 
-                var now = DateTime.Now;
-                var dayNumber = DateTime.DaysInMonth(now.Year, now.Month);
+                foreach (var saving in result.SavingGoals)
+                {
+                    decimal savingToday = 0;
+                    savingToday = await _unitOfWork.GetRepository<Transaction>()
+                                              .Entities
+                                              .AsNoTracking()
+                                              .Where(t => t.SavingGoalId == saving.Id
+                                                       && t.TransactionDate.Date == now.Date)
+                                              .SumAsync(t => t.Amount, cancellationToken);
+                    saving.SavingToday = savingToday;
+                }
 
                 var transactionList = await _unitOfWork.GetRepository<Transaction>()
                     .Entities
                     .AsNoTracking()
                     .Where(t => t.UserId == userId
-                             && !t.DeletedTime.HasValue
+                             && t.TransactionDate.Day <= now.Day
                              && t.TransactionDate.Month == now.Month
-                             && t.TransactionDate.Year == now.Year)
+                             && t.TransactionDate.Year == now.Year
+                             && !t.DeletedTime.HasValue )
                     .ToListAsync(cancellationToken);
 
                 var expenses = _mapper.Map<List<ExpenseResponse>>(transactionList);
@@ -92,7 +105,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
                     .Where(e => e.Category.Type == CategoryType.Income.ToString())
                     .Sum(e => e.Amount);
                 result.ExpenseThisMonth = expenses
-                    .Where(e => e.Category.Type != CategoryType.Income.ToString())
+                    .Where(e => e.Category.Type == CategoryType.Expense.ToString()
+                             || e.Category.Type == CategoryType.Saving.ToString())
                     .Sum(e => e.Amount);
 
                 result.CategoriesTops = expenses
