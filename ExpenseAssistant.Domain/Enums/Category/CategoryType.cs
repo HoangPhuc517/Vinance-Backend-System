@@ -1,10 +1,54 @@
-﻿namespace ExpenseAssistant.Domain.Enums.Category
+﻿using ExpenseAssistant.Domain.Enums.Category.Functions;
+
+namespace ExpenseAssistant.Domain.Enums.Category
 {
     public enum CategoryType
     {
+        /// <summary>
+        /// Tiền vào (Income)
+        /// </summary>
+        [FlowDirection(FlowDirection.Income)]
         Income,
+
+        /// <summary>
+        /// Tiền ra (Expense)
+        /// </summary>
+        [FlowDirection(FlowDirection.Expense)]
         Expense,
-        Debt,
-        Saving
+
+        /// <summary>
+        /// Tiết kiệm (Expense)
+        /// </summary>
+        [FlowDirection(FlowDirection.Expense)]
+        Saving,
+
+
+        //---------------------------------------
+
+
+        /// <summary>
+        /// Cho vay (Expense)
+        /// </summary>
+        [FlowDirection(FlowDirection.Expense)]
+        Lend,
+
+        /// <summary>
+        /// Trả nợ (Expense)
+        /// </summary>
+        [FlowDirection(FlowDirection.Expense)]
+        Repay,
+
+        /// <summary>
+        /// Thu nợ (Income)
+        /// </summary>
+        [FlowDirection(FlowDirection.Income)]
+        DebtCollection,
+
+        /// <summary>
+        /// Mượn nợ (Income)
+        /// </summary>
+        [FlowDirection(FlowDirection.Income)]
+        Borrow,
+
     }
 }

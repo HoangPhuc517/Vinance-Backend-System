@@ -102,14 +102,15 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                 return response;
             }
-            catch (BaseException)
+            catch (BaseException ex)
             {
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
                 throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred while handling TransactionCategoryStatisticQuery");
-                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
+                _logger.LogError(ex, "An error occurred while GETTING transaction category statistics.");
+                throw;
             }
         }
     }

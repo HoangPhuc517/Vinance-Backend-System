@@ -21,9 +21,13 @@
 
     public class SavingGoalRender
     {
+        public Guid Id { get; set; }
         public decimal TargetAmount { get; set; }
         public decimal AmountAvailable { get; set; } = 0;
         public string? Note { get; set; }
+        public DateTimeOffset StartDate { get; set; }
+        public DateTimeOffset EndDate { get; set; }
+        public decimal SavingToday { get; set; } = 0;
         public SavingTypeRender SavingType { get; set; } = new SavingTypeRender();
     }
 

@@ -1,8 +1,8 @@
 ﻿namespace ExpenseAssistant.Presentation.Controllers
 {
-    [Route("api/expense")]
+    [Route("api/transaction")]
     [ApiController]
-    public class ExpenseController(ISender sender) : ControllerBase
+    public class TransactionController(ISender sender) : ControllerBase
     {
 
         [HttpPost("create")]

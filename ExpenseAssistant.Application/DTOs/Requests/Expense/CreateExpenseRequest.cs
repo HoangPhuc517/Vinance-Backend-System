@@ -19,8 +19,8 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
         [AllowedImage]
         public IFormFile? Invoice { get; set; }
 
-        [Required(ErrorMessage = "Loại chi tiêu là bắt buộc.")]
-        public bool IsEvent { get; set; } = false;
+        public Guid? EventId { get; set; }
+        public Guid? SavingGoalId { get; set; }
 
         [Required(ErrorMessage = "Danh mục chi tiêu là bắt buộc.")]
         public Guid CategoryId { get; set; }
