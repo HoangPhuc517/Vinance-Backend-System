@@ -120,6 +120,14 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Blog, GetListBlogResponse>();
             CreateMap<BasePaginatedList<Blog>, BasePaginatedList<GetListBlogResponse>>();
             #endregion
+
+            #region Advertise Mappings
+            CreateMap<CreateAdvertiseRequest, Advertise>()
+                .ForMember(dest => dest.ImageUrl, opt => opt.Ignore());
+            CreateMap<Advertise, GetAdvertiseListResponse>();
+            CreateMap<BasePaginatedList<Advertise>, BasePaginatedList<GetAdvertiseListResponse>>();
+            CreateMap<Advertise, ShowAdsForUserResponse>();
+            #endregion
         }
     }
 }
