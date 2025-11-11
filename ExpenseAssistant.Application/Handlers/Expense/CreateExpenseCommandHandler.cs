@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Domain.Enums.Category.Functions;
 using ExpenseAssistant.Domain.Enums.Event;
 using ExpenseAssistant.Domain.Enums.SavingGoal;
 
@@ -46,6 +47,14 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageOnlyEventOrSaving);
                 }
 
+                var catePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
+
+                var cateOfTran = catePerList.FirstOrDefault(c => c.Id == param.CategoryId);
+                if (cateOfTran is null)
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
+                }
+
                 if (param.EventId.HasValue)
                 {
                     var eventEntity = await _unitOfWork.GetRepository<Event>()
@@ -77,16 +86,13 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                         throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageSavingInValid);
                     }
 
+                    if (cateOfTran.Type != CategoryType.Saving.ToString())
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCategoryNotSavingType);
+                    }
+
                     savingGoalEntity.AmountAvailable += param.Amount;
                     await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(savingGoalEntity);
-                }
-
-                var catePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
-
-                var cateOfTran = catePerList.FirstOrDefault(c => c.Id == param.CategoryId);
-                if (cateOfTran is null)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
                 }
 
                 var expense = _mapper.Map<Transaction>(param);
@@ -110,16 +116,11 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     await _unitOfWork.GetRepository<Invoice>().InsertAsync(invoice);
                 }
 
+                var balanceAction = cateOfTran.Type.GetFlowDirection() == FlowDirection.Income
+                                                                        ? BalanceEnum.Plus
+                                                                        : BalanceEnum.Minus;
 
-                if (cateOfTran.Type == CategoryType.Expense.ToString() ||
-                    cateOfTran.Type == CategoryType.Expense.ToString())
-                {
-                    await _balanceUtil.AdjustBalanceAsync(userId.Value, param.Amount, BalanceEnum.Minus);
-                }
-                else if (cateOfTran.Type == CategoryType.Income.ToString())
-                {
-                    await _balanceUtil.AdjustBalanceAsync(userId.Value, param.Amount, BalanceEnum.Plus);
-                }
+                await _balanceUtil.AdjustBalanceAsync(userId.Value, param.Amount, balanceAction);
 
                 await _unitOfWork.GetRepository<Transaction>().InsertAsync(expense);
                 

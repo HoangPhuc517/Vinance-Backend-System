@@ -40,25 +40,28 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 
                 personalCategoryEntity.UserId = userId.Value;
 
-                var parentCate = personalCategory.FirstOrDefault(c => c.Id == param.ParentId);
-
-                if (parentCate == null)
+                if (param.ParentId != null)
                 {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryNotFound);
-                }
+                    var parentCate = personalCategory.FirstOrDefault(c => c.Id == param.ParentId);
 
-                if (parentCate.ParentId.HasValue || parentCate.DefaultParentId.HasValue)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryIsChild);
-                }
+                    if (parentCate == null)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryNotFound);
+                    }
 
-                if (parentCate.IsPersonal)
-                {
-                    personalCategoryEntity.ParentId = param.ParentId;
-                    personalCategoryEntity.DefaultParentId = null;
+                    if (parentCate.ParentId.HasValue || parentCate.DefaultParentId.HasValue)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryIsChild);
+                    }
+
+                    if (parentCate.IsPersonal)
+                    {
+                        personalCategoryEntity.ParentId = param.ParentId;
+                        personalCategoryEntity.DefaultParentId = null;
+                    }
+                    personalCategoryEntity.DefaultParentId = param.ParentId;
+                    personalCategoryEntity.ParentId = null;
                 }
-                personalCategoryEntity.DefaultParentId = param.ParentId;
-                personalCategoryEntity.ParentId = null;
 
                 await _unitOfWork.GetRepository<PersonalCategory>().InsertAsync(personalCategoryEntity);
                 await _unitOfWork.SaveAsync();
