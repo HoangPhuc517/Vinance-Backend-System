@@ -1,8 +1,10 @@
-﻿namespace ExpenseAssistant.Presentation.Controllers
+﻿using ExpenseAssistant.Infrastructure.Services;
+
+namespace ExpenseAssistant.Presentation.Controllers
 {
-    [Route("api/expense")]
+    [Route("api/transaction")]
     [ApiController]
-    public class ExpenseController(ISender sender) : ControllerBase
+    public class ExpenseController(ISender sender, IWhisperService whisperService) : ControllerBase
     {
 
         [HttpPost("create")]
@@ -61,5 +63,28 @@
             var result = await sender.Send(query);
             return result;
         }
-    }
+
+		[HttpPost("transcribe")]
+		[Consumes("multipart/form-data")]
+		public async Task<IActionResult> SpeechToText(IFormFile audio)
+		{
+			if (audio == null || audio.Length == 0)
+			{
+				throw new BaseException(StatusCodes.Status400BadRequest, "Audio file is required.");
+			}
+
+			var responseText = await whisperService.TranscribeAsync(audio);
+
+			return Ok(new { text = responseText });
+		}
+
+		[HttpPost("parse-text")]
+		public async Task<string> TextToJson([FromForm] TextToJsonRequest request)
+		{
+			var command = new TextToTransactionCommand(request);
+
+			var result = await sender.Send(command);
+			return result;
+		}
+	}
 }

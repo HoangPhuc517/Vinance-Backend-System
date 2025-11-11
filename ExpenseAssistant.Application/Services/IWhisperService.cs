@@ -2,6 +2,6 @@
 {
 	public interface IWhisperService
 	{
-		Task<string> TranscribeAsync(string filePath);
+		Task<string> TranscribeAsync(IFormFile audio);
 	}
 }

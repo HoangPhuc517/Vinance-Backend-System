@@ -1,43 +1,34 @@
-﻿
-using ExpenseAssistant.Application.DTOs.Requests.AI;
+﻿using ExpenseAssistant.Application.DTOs.Requests.AI;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
-    [ApiController]
+	[ApiController]
 	[Route("api/ai")]
-	public class AIController(ISender sender) : ControllerBase
+	public class AIController(ISender sender, IWhisperService whisperService) : ControllerBase
 	{
-
-		[HttpPost("speech-to-text")]
+		[HttpPost("voice-to-text")]
 		[Consumes("multipart/form-data")]
-		public async Task<string> SpeechToText([FromForm] AudioUploadRequest model)
+		public async Task<IActionResult> SpeechToText(IFormFile audio)
 		{
-			if (model.AudioFile == null || model.AudioFile.Length == 0)
+			if (audio == null || audio.Length == 0)
 			{
 				throw new BaseException(StatusCodes.Status400BadRequest, "Audio file is required.");
 			}
 
-			var filePath = Path.Combine(Path.GetTempPath(), model.AudioFile.FileName);
-			using (var stream = new FileStream(filePath, FileMode.Create))
-			{
-				await model.AudioFile.CopyToAsync(stream);
-			}
-
-			var command = new TranscribeFileCommand(filePath);
-
-			var result = await sender.Send(command);
-			return result;
+			var responseText = await whisperService.TranscribeAsync(audio);
+			
+			return Ok(new { text = responseText });
 		}
-
 
 		[HttpPost("text-to-json")]
-		public async Task<string> TextToJson(string promp)
+		public async Task<string> TextToJson([FromForm] TextToJsonRequest request)
 		{
-
-			var command = new SpecificCategoryCommand(promp);
+			var command = new TextToTransactionCommand(request);
 
 			var result = await sender.Send(command);
 			return result;
 		}
+
 	}
+
 }
