@@ -203,7 +203,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -214,7 +214,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasIndex("StartDate");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Budgets", (string)null);
                 });
@@ -365,7 +365,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -374,7 +374,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasIndex("StartDate");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Events", (string)null);
                 });
@@ -467,7 +467,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<Guid>("SubscriptionId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -478,7 +478,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasIndex("SubscriptionId");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Memberships", (string)null);
                 });
@@ -527,7 +527,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -538,7 +538,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasIndex("Type");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("PersonalCategories", (string)null);
                 });
@@ -549,7 +549,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("AttachmentFile")
+                    b.Property<string>("Attachment")
                         .HasColumnType("text");
 
                     b.Property<string>("Content")
@@ -594,7 +594,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -605,12 +605,12 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasIndex("Status");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Reports", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportTypes", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportType", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -701,7 +701,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<decimal>("TargetAmount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -714,7 +714,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasIndex("Status");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("SavingGoals", (string)null);
                 });
@@ -921,7 +921,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("TransactionDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -934,7 +934,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasIndex("TransactionDate");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Transactions", (string)null);
                 });
@@ -1085,7 +1085,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("LastUpdatedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -1094,7 +1094,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasIndex("IsActive");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("UserDevices", (string)null);
                 });
@@ -1144,12 +1144,12 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<decimal>("Salary")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IsPersonal")
+                    b.HasIndex("UserId")
                         .IsUnique();
 
                     b.ToTable("UserProfiles", (string)null);
@@ -1220,12 +1220,12 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<string>("ClaimValue")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("UserClaims", (string)null);
                 });
@@ -1241,25 +1241,25 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("LoginProvider", "ProviderKey");
 
-                    b.HasIndex("IsPersonal");
+                    b.HasIndex("UserId");
 
                     b.ToTable("UserLogins", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
                 {
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("RoleId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("IsPersonal", "RoleId");
+                    b.HasKey("UserId", "RoleId");
 
                     b.HasIndex("RoleId");
 
@@ -1268,7 +1268,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
-                    b.Property<Guid>("IsPersonal")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("LoginProvider")
@@ -1280,7 +1280,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<string>("Value")
                         .HasColumnType("text");
 
-                    b.HasKey("IsPersonal", "LoginProvider", "Name");
+                    b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("UserTokens", (string)null);
                 });
@@ -1300,7 +1300,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 {
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Budgets")
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1321,7 +1321,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 {
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Events")
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1349,7 +1349,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Memberships")
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1372,7 +1372,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("PersonalCategories")
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1385,7 +1385,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Report", b =>
                 {
-                    b.HasOne("ExpenseAssistant.Domain.Entities.ReportTypes", "ReportTypes")
+                    b.HasOne("ExpenseAssistant.Domain.Entities.ReportType", "ReportType")
                         .WithMany("Reports")
                         .HasForeignKey("ReportTypeId")
                         .OnDelete(DeleteBehavior.SetNull)
@@ -1393,11 +1393,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Reports")
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ReportTypes");
+                    b.Navigation("ReportType");
 
                     b.Navigation("User");
                 });
@@ -1412,7 +1412,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("SavingGoals")
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1435,7 +1435,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("Transactions")
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1450,7 +1450,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 {
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithMany("UserDevices")
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1461,7 +1461,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 {
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
                         .WithOne("Profile")
-                        .HasForeignKey("ExpenseAssistant.Domain.Entities.UserProfile", "IsPersonal")
+                        .HasForeignKey("ExpenseAssistant.Domain.Entities.UserProfile", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1481,7 +1481,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 {
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", null)
                         .WithMany()
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1490,7 +1490,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 {
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", null)
                         .WithMany()
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1505,7 +1505,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", null)
                         .WithMany()
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1514,7 +1514,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 {
                     b.HasOne("ExpenseAssistant.Domain.Entities.User", null)
                         .WithMany()
-                        .HasForeignKey("IsPersonal")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1538,7 +1538,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("Children");
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportTypes", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.ReportType", b =>
                 {
                     b.Navigation("Reports");
                 });

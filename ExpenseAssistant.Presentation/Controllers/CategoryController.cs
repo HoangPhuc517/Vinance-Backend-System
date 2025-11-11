@@ -49,7 +49,7 @@ namespace ExpenseAssistant.Presentation.Controllers
             return result;
         }
 
-        [HttpGet("personal")]
+        [HttpGet("parent")]
         public async Task<List<CategoryLookupResponse>> GetPersonalCategories(string? searchName, CategoryType? type)
         {
             var query = new CategoriesByUserIdCurrentQuery(searchName, type);
@@ -57,7 +57,7 @@ namespace ExpenseAssistant.Presentation.Controllers
             return result;
         }
 
-        [HttpGet("personal/is-parent")]
+        [HttpGet()]
         public async Task<List<CategoryIsParentResponse>> GetPersonalParentCategories(Guid? categoryParentId, CategoryType? type, string? searchName)
         {
             var query = new CategoryIsParentQuery(categoryParentId, type, searchName);
