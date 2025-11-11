@@ -10,6 +10,13 @@
 
             return attribute?.Direction ?? FlowDirection.Expense;
         }
-    }
 
+    public static FlowDirection GetFlowDirection(this string categoryTypeString)
+        {
+            if (Enum.TryParse<CategoryType>(categoryTypeString, true, out var categoryType))
+                return categoryType.GetFlowDirection();
+
+            return FlowDirection.Expense;
+        }
+    }
 }
