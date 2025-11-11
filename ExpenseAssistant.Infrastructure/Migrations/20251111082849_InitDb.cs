@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace ExpenseAssistant.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class fixdata : Migration
+    public partial class InitDb : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -23,7 +23,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     RedirectUrl = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     StartDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     EndDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    Status = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     ClickCount = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     CreatedBy = table.Column<string>(type: "text", nullable: true),
                     CreatedTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -191,6 +191,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     FacebookId = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
                     GoogleId = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
+                    Balance = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     CreatedTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     LastUpdatedTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     DeletedTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
@@ -407,7 +408,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Title = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     Content = table.Column<string>(type: "text", nullable: false),
-                    Attachment = table.Column<byte[]>(type: "bytea", nullable: true),
+                    Attachment = table.Column<string>(type: "text", nullable: true),
                     Reply = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     ReplyDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     Status = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
@@ -739,7 +740,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Budgets_UserId",
                 table: "Budgets",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Currencies_Name",
@@ -775,7 +776,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Events_UserId",
                 table: "Events",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Invoices_TransactionId",
@@ -801,7 +802,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Memberships_UserId",
                 table: "Memberships",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PersonalCategories_DefaultParentId",
@@ -821,7 +822,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_PersonalCategories_UserId",
                 table: "PersonalCategories",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Reports_CreatedTime",
@@ -841,7 +842,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Reports_UserId",
                 table: "Reports",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ReportTypes_Name",
@@ -882,7 +883,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_SavingGoals_UserId",
                 table: "SavingGoals",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SavingTypes_Name",
@@ -938,12 +939,12 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Transactions_UserId",
                 table: "Transactions",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserClaims_UserId",
                 table: "UserClaims",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserDevices_DeviceToken",
@@ -958,17 +959,17 @@ namespace ExpenseAssistant.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_UserDevices_UserId",
                 table: "UserDevices",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserLogins_UserId",
                 table: "UserLogins",
-                column: "IsPersonal");
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserProfiles_UserId",
                 table: "UserProfiles",
-                column: "IsPersonal",
+                column: "UserId",
                 unique: true);
 
             migrationBuilder.CreateIndex(

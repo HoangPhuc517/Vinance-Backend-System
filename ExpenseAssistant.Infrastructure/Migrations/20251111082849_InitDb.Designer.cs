@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace ExpenseAssistant.Infrastructure.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20251110115106_add_advertise_status")]
-    partial class add_advertise_status
+    [Migration("20251111082849_InitDb")]
+    partial class InitDb
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -552,8 +552,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<byte[]>("Attachment")
-                        .HasColumnType("bytea");
+                    b.Property<string>("Attachment")
+                        .HasColumnType("text");
 
                     b.Property<string>("Content")
                         .IsRequired()
