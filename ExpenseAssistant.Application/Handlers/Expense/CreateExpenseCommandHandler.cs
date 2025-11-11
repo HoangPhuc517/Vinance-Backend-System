@@ -1,5 +1,7 @@
 ﻿using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Entities;
+using ExpenseAssistant.Domain.Enums.Category.Functions;
+using ExpenseAssistant.Domain.Enums.Event;
+using ExpenseAssistant.Domain.Enums.SavingGoal;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -10,18 +12,21 @@ namespace ExpenseAssistant.Application.Handlers.Expense
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICategoryUtil _categoryLookupService;
+        private readonly IBalanceUtil _balanceUtil;
 
         public CreateExpenseCommandHandler(ILogger<CreateExpenseCommandHandler> logger,
             IUserContextService userContextService,
             IMapper mapper,
             IUnitOfWork unitOfWork,
-            ICategoryUtil categoryLookupService)
+            ICategoryUtil categoryLookupService,
+            IBalanceUtil balanceUtil)
         {
             _logger = logger;
             _userContextService = userContextService;
             _mapper = mapper;
             _unitOfWork = unitOfWork;
             _categoryLookupService = categoryLookupService;
+            _balanceUtil = balanceUtil;
         }
 
         public async Task<Guid> Handle(CreateExpenseCommand request, CancellationToken cancellationToken)
@@ -29,23 +34,71 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             _unitOfWork.BeginTransaction();
             try
             {
+                var param = request.createExpenseRequest;  
+
                 var userId = _userContextService.GetUserId();
                 if (userId == null || userId == Guid.Empty)
                 {
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
-                var CatePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
-                if (!CatePerList.Any(c => c.Id == request.createExpenseRequest.CategoryId))
+                if (param.EventId.HasValue && param.SavingGoalId.HasValue)
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageOnlyEventOrSaving);
+                }
+
+                var catePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
+
+                var cateOfTran = catePerList.FirstOrDefault(c => c.Id == param.CategoryId);
+                if (cateOfTran is null)
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
                 }
 
-                var expense = _mapper.Map<Transaction>(request.createExpenseRequest);
-                expense.UserId = userId.Value;
-                expense.TransactionDate = expense.TransactionDate.ToUniversalTime();
+                if (param.EventId.HasValue)
+                {
+                    var eventEntity = await _unitOfWork.GetRepository<Event>()
+                                                       .Entities
+                                                       .FirstOrDefaultAsync(e => e.Id == param.EventId.Value 
+                                                                              && e.UserId == userId
+                                                                              && e.Status == EventStatus.Active.ToString()
+                                                                              && !e.DeletedTime.HasValue, 
+                                                                           cancellationToken);
+                    if (eventEntity is null || 
+                        param.TransactionDate < eventEntity.StartDate || 
+                        param.TransactionDate > eventEntity.EndDate)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventInValid);
+                    }
+                }
 
-                var file = request.createExpenseRequest.Invoice;
+                if (param.SavingGoalId.HasValue)
+                {
+                    var savingGoalEntity = await _unitOfWork.GetRepository<SavingGoal>()
+                                                            .Entities
+                                                            .FirstOrDefaultAsync(s => s.Id == param.SavingGoalId.Value
+                                                                                   && s.UserId == userId
+                                                                                   && s.Status == SavingGoalStatus.Active.ToString()
+                                                                                   && !s.DeletedTime.HasValue,
+                                                                                cancellationToken);
+                    if (savingGoalEntity is null)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageSavingInValid);
+                    }
+
+                    if (cateOfTran.Type != CategoryType.Saving.ToString())
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCategoryNotSavingType);
+                    }
+
+                    savingGoalEntity.AmountAvailable += param.Amount;
+                    await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(savingGoalEntity);
+                }
+
+                var expense = _mapper.Map<Transaction>(param);
+                expense.UserId = userId.Value;
+
+                var file = param.Invoice;
 
                 if (file != null && file.Length > 0)
                 {
@@ -63,6 +116,12 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     await _unitOfWork.GetRepository<Invoice>().InsertAsync(invoice);
                 }
 
+                var balanceAction = cateOfTran.Type.GetFlowDirection() == FlowDirection.Income
+                                                                        ? BalanceEnum.Plus
+                                                                        : BalanceEnum.Minus;
+
+                await _balanceUtil.AdjustBalanceAsync(userId.Value, param.Amount, balanceAction);
+
                 await _unitOfWork.GetRepository<Transaction>().InsertAsync(expense);
                 
                 await _unitOfWork.SaveAsync();
@@ -72,10 +131,16 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 return expense.Id;
             }
-            catch
+            catch (BaseException ex)
             {
                 _unitOfWork.RollBack();
-                _logger.LogError("CreateExpense: An error occurred while creating an expense.");
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.RollBack();
+                _logger.LogError(ex, "An error occurred while CREATTING expense.");
                 throw;
             }
         }

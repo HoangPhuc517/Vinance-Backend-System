@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Domain.Bases;
+using ExpenseAssistant.Domain.Enums.Advertise;
 
 namespace ExpenseAssistant.Domain.Entities
 {
@@ -10,7 +11,7 @@ namespace ExpenseAssistant.Domain.Entities
         public string RedirectUrl { get; set; } = null!;
         public DateTimeOffset StartDate { get; set; }
         public DateTimeOffset EndDate { get; set; }
-        public bool IsActive { get; set; }
+        public string Status { get; set; } = AdvertiseStatus.Active.ToString();
         public int ClickCount { get; set; } = 0;
     }
 }

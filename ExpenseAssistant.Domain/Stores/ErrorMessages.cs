@@ -79,6 +79,13 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ParentCategoryIsChild = "Danh mục cha là danh mục con.";
         #endregion
 
+        #region Transaction Error
+		public const string ErrorMessageOnlyEventOrSaving = "Chỉ có thể thêm giao dịch cho sự kiện hoặc tiết kiệm.";
+		public const string ErrorMessageEventInValid = "Sự kiện không hợp lệ HOẶC ngày giao dịch không trong thời gian sự kiện.";
+		public const string ErrorMessageSavingInValid = "Tiết kiệm không hợp lệ.";
+		public const string ErrorMessageCategoryNotSavingType = "Danh mục không phải là danh mục tiết kiệm.";
+        #endregion
+
         #region Report Error
         public const string ErrorMessageAlreadyReportTypeName = "Tên Report Typy đã tồn tại.";
         public const string ErrorMessageCannotUpdateReport = "Chỉ có thể cập nhật các báo cáo đang ở trạng thái 'Pending'.";

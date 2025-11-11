@@ -20,15 +20,22 @@
             try
             {
                 var param = request.GetReportRequest;
-                Guid? userId = param.UserId;
-
-                if (!param.IsAdmin)
+                var role = _userContextService.GetRoles().FirstOrDefault();
+                if (role == null)
                 {
-                    userId = _userContextService.GetUserId();
-                    if (userId == null)
-                    {
-                        throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
-                    }
+                    throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+                }
+
+                if (role != RoleEnum.Admin.ToString() && param.UserId.HasValue)
+                {
+                    throw new BaseException(StatusCodes.Status403Forbidden, ErrorMessages.ErrorMessageNoPermission);
+                }
+
+                var userId = _userContextService.GetUserId();
+
+                if (role == RoleEnum.Admin.ToString())
+                {
+                    userId = param.UserId;
                 }
 
                 var repo = _unitOfWork.GetRepository<Report>();

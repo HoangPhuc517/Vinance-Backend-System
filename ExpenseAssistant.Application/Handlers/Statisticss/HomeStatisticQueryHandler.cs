@@ -36,6 +36,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
 
                 var result = new HomeStatisticResponse();
 
+                var now = DateTime.Now;
+
                 result.TotalBalance = await _unitOfWork.GetRepository<User>()
                     .Entities
                     .AsNoTracking()
@@ -54,16 +56,28 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
 
                 result.SavingGoals = _mapper.Map<List<SavingGoalRender>>(savingList);
 
-                var now = DateTime.Now;
-                var dayNumber = DateTime.DaysInMonth(now.Year, now.Month);
+                var nowOffset = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
+
+                foreach (var saving in result.SavingGoals)
+                {
+                    decimal savingToday = 0;
+                    savingToday = await _unitOfWork.GetRepository<Transaction>()
+                                              .Entities
+                                              .AsNoTracking()
+                                              .Where(t => t.SavingGoalId == saving.Id
+                                                       && t.TransactionDate.Date == nowOffset.Date)
+                                              .SumAsync(t => t.Amount, cancellationToken);
+                    saving.SavingToday = savingToday;
+                }
 
                 var transactionList = await _unitOfWork.GetRepository<Transaction>()
                     .Entities
                     .AsNoTracking()
                     .Where(t => t.UserId == userId
-                             && !t.DeletedTime.HasValue
-                             && t.TransactionDate.Month == now.Month
-                             && t.TransactionDate.Year == now.Year)
+                             && t.TransactionDate.Day <= nowOffset.Day
+                             && t.TransactionDate.Month == nowOffset.Month
+                             && t.TransactionDate.Year == nowOffset.Year
+                             && !t.DeletedTime.HasValue )
                     .ToListAsync(cancellationToken);
 
                 var expenses = _mapper.Map<List<ExpenseResponse>>(transactionList);
@@ -92,7 +106,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
                     .Where(e => e.Category.Type == CategoryType.Income.ToString())
                     .Sum(e => e.Amount);
                 result.ExpenseThisMonth = expenses
-                    .Where(e => e.Category.Type != CategoryType.Income.ToString())
+                    .Where(e => e.Category.Type == CategoryType.Expense.ToString()
+                             || e.Category.Type == CategoryType.Saving.ToString())
                     .Sum(e => e.Amount);
 
                 result.CategoriesTops = expenses
@@ -114,7 +129,7 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
                     .Take(3)
                     .ToList();
 
-                for (int i = 1; i <= dayNumber; i++)
+                for (int i = 1; i <= now.Day; i++)
                 {
                     var DateI = new DateTimeOffset(now.Year, now.Month, i, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
                     var periodOfDate = new PeriodOfDate
@@ -127,7 +142,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
                             .Sum(e => e.Amount),
                         Expense = expenses
                             .Where(e => e.TransactionDate.Date == DateI.Date 
-                                     && e.Category.Type != CategoryType.Income.ToString())
+                                     && (e.Category.Type == CategoryType.Expense.ToString()
+                                      || e.Category.Type == CategoryType.Saving.ToString()))
                             .Sum(e => e.Amount),
                     };
                     result.Chart.Add(periodOfDate);
@@ -135,9 +151,14 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
 
                 return result;
             }
-            catch
+            catch (BaseException ex)
             {
-                _logger.LogError("Error occurred while processing HomeStatisticQuery.");
+                _logger.LogWarning( ex, "MESSAGE: {Message}", ex.Message);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError( ex, "An error occurred while processing HomeStatisticQuery.");
                 throw;
             }
         }

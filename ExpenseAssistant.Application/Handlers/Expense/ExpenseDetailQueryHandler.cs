@@ -8,11 +8,13 @@ namespace ExpenseAssistant.Application.Handlers.Expense
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly ICategoryUtil _categoryLookupService;
-        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService)
+        private readonly ILogger<ExpenseDetailQueryHandler> _logger;
+        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, ILogger<ExpenseDetailQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _categoryLookupService = categoryLookupService;
+            _logger = logger;
         }
         public async Task<ExpenseDetailResponse> Handle(ExpenseDetailQuery request, CancellationToken cancellationToken)
         {
@@ -45,8 +47,14 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 return expenseDetailResponse;
             }
-            catch
+            catch (BaseException ex)
             {
+                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error occurred while GETTING expense detail.");
                 throw;
             }
         }

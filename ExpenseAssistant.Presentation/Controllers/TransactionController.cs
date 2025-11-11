@@ -4,10 +4,11 @@ namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/transaction")]
     [ApiController]
-    public class ExpenseController(ISender sender, IWhisperService whisperService) : ControllerBase
-    {
 
-        [HttpPost("create")]
+    public class TransactionController(ISender sender, IWhisperService whisperService) : ControllerBase
+	{
+
+		[HttpPost("create")]
         [SwaggerRequestExample(typeof(CreateExpenseRequest), typeof(CreateExpenseExample))]
         public async Task<ActionResult<Guid>> CreateExpense([FromForm] CreateExpenseRequest model)
         {
@@ -49,7 +50,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<BasePaginatedList<ExpenseResponse>>> GetExpenseList([FromQuery] ExpenseRequest request)
+        public async Task<ActionResult<BasePaginatedList<ExpenseListResponse>>> GetExpenseList([FromQuery] ExpenseRequest request)
         {
             var query = new ExpenseListQuery(request);
             var result = await sender.Send(query);

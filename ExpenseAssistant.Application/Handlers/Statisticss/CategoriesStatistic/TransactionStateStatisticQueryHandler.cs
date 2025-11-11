@@ -63,6 +63,13 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                 var categories = await _categoryUtil.GetCategoriesAsync(categoryIds, userId);
 
+                if (request.Request.State != State.Income)
+                {
+                    categories = categories.Where(c => c.Value.Type == CategoryType.Expense.ToString()
+                                                    || c.Value.Type == CategoryType.Saving.ToString())
+                                           .ToDictionary(k => k.Key, v => v.Value);
+                }
+
                 categories = categories.Where(c => c.Value.Type == request.Request.State.ToString())
                                        .ToDictionary(k => k.Key, v => v.Value);
 
@@ -76,6 +83,9 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                         .Where(t => t.CategoryId == categoryPair.Key)
                         .Sum(t => t.Amount);
 
+                    var transactionCount = transactions.Where(t => t.CategoryId == categoryPair.Key)
+                                                       .Count();
+
                     response.CategoryTotal.Add(new CategoryTotal
                     {
                         Id = categoryPair.Value.Id,
@@ -85,6 +95,7 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     });
 
                     response.Total += totalAmount;
+                    response.TransactionCount += transactionCount;
                 }
 
                 response.AveragePerDay = totalDays > 0 ? Math.Round(response.Total / (decimal)totalDays , 1) 

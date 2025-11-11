@@ -17,7 +17,6 @@ global using ExpenseAssistant.Infrastructure;
 global using ExpenseAssistant.Domain.Entities;
 global using Microsoft.AspNetCore.Authentication;
 global using ExpenseAssistant.Presentation.Examples;
-global using ExpenseAssistant.Application.Commands.AI;
 global using ExpenseAssistant.Presentation.MiddleWares;
 global using ExpenseAssistant.Application.DTOs.Requests.Expense;
 global using ExpenseAssistant.Application.DTOs.Responses.Expense;
@@ -62,5 +61,6 @@ global using ExpenseAssistant.Application.DTOs.Responses.ReportTypes;
 global using ExpenseAssistant.Application.Queries.ReportTypes;
 global using ExpenseAssistant.Application.DTOs.Responses.Reports;
 global using ExpenseAssistant.Application.Queries.Reports;
+global using ExpenseAssistant.Application.Queries.AdminStatistic;
 
 
