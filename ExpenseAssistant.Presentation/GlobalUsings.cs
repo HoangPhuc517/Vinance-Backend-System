@@ -62,5 +62,6 @@ global using ExpenseAssistant.Application.DTOs.Responses.ReportTypes;
 global using ExpenseAssistant.Application.Queries.ReportTypes;
 global using ExpenseAssistant.Application.DTOs.Responses.Reports;
 global using ExpenseAssistant.Application.Queries.Reports;
+global using ExpenseAssistant.Application.Queries.AdminStatistic;
 
 
