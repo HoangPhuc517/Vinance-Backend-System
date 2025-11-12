@@ -124,10 +124,40 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
                     .Take(3) 
                     .ToList();
 
-                result.ExpenseResponses = expenses
-                    .OrderByDescending(e => e.TransactionDate)
-                    .Take(3)
-                    .ToList();
+                var tranTopEntity = await _unitOfWork.GetRepository<Transaction>()
+                                         .Entities
+                                         .AsNoTracking()
+                                         .Where(t => t.TransactionDate.Date <= nowOffset.Date
+                                                  && t.UserId == userId
+                                                  && !t.DeletedTime.HasValue)
+                                         .OrderByDescending(t => t.TransactionDate)
+                                         .Take(3)
+                                         .ToListAsync(cancellationToken);
+
+                var tranTop = _mapper.Map<List<ExpenseResponse>>(tranTopEntity);
+
+                var listCateIdOfTranTop = tranTopEntity.Select(t => t.CategoryId).ToList();
+
+                var cateOfTranTop = await _categoryUtil.GetCategoriesAsync(listCateIdOfTranTop, userId);
+
+                foreach (var t in tranTop)
+                {
+                    if (cateOfTranTop.TryGetValue(t.Category.Id, out var category))
+                    {
+                        t.Category.Name = category.Name;
+                        t.Category.Icon = category.Icon;
+                        t.Category.Type = category.Type;
+                    }
+                    else
+                    {
+                        t.Category.Name = "Không xác định";
+                        t.Category.Icon = null;
+                        t.Category.Type = null;
+                    }
+                }
+
+
+                result.ExpenseResponses = tranTop;
 
                 for (int i = 1; i <= now.Day; i++)
                 {

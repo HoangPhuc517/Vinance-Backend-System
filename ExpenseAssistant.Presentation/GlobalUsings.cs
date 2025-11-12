@@ -66,5 +66,7 @@ global using ExpenseAssistant.Application.DTOs.Responses.Category;
 global using ExpenseAssistant.Application.Queries.PersonalCategorys;
 global using ExpenseAssistant.Domain.Enums.Category;
 global using ExpenseAssistant.Application.Queries.AdminStatistic;
-
+global using ExpenseAssistant.Application.Queries.Account;
+global using ExpenseAssistant.Application.DTOs.Requests;
+global using ExpenseAssistant.Application.DTOs.Responses.Account;
 

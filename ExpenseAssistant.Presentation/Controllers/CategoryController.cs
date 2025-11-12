@@ -4,6 +4,7 @@
     [ApiController]
     public class CategoryController(ISender sender) : ControllerBase
     {
+        [Authorize(Roles = "Admin")]
         [HttpPost("default")]
         public async Task<ActionResult<Guid>> CreateDefaultCategory([FromForm] CreateDefaultCategoryRequest createDefaultCategoryRequest)
         {
@@ -11,6 +12,7 @@
             var result = await sender.Send(command);
             return result;
         }
+
 
         [HttpPatch("default{id}")]
         public async Task<ActionResult<bool>> UpdateDefaultCategory(Guid id, [FromForm] UpdateCategoryRequest updateRequest)
@@ -20,6 +22,7 @@
             return result;
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("default/{id}")]
         public async Task<ActionResult<bool>> DeleteDefaultCategory(Guid id)
         {
