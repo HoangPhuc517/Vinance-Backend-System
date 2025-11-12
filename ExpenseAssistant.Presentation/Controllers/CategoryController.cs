@@ -1,14 +1,10 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Category;
-using ExpenseAssistant.Application.DTOs.Responses.Category;
-using ExpenseAssistant.Application.Queries.PersonalCategorys;
-using ExpenseAssistant.Domain.Enums.Category;
-
-namespace ExpenseAssistant.Presentation.Controllers
+﻿namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/category")]
     [ApiController]
     public class CategoryController(ISender sender) : ControllerBase
     {
+        [Authorize(Roles = "Admin")]
         [HttpPost("default")]
         public async Task<ActionResult<Guid>> CreateDefaultCategory([FromForm] CreateDefaultCategoryRequest createDefaultCategoryRequest)
         {
@@ -16,6 +12,7 @@ namespace ExpenseAssistant.Presentation.Controllers
             var result = await sender.Send(command);
             return result;
         }
+
 
         [HttpPatch("default{id}")]
         public async Task<ActionResult<bool>> UpdateDefaultCategory(Guid id, [FromForm] UpdateCategoryRequest updateRequest)
@@ -25,6 +22,7 @@ namespace ExpenseAssistant.Presentation.Controllers
             return result;
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("default/{id}")]
         public async Task<ActionResult<bool>> DeleteDefaultCategory(Guid id)
         {
@@ -49,16 +47,16 @@ namespace ExpenseAssistant.Presentation.Controllers
             return result;
         }
 
-        [HttpGet("parent")]
-        public async Task<List<CategoryLookupResponse>> GetPersonalCategories(string? searchName, CategoryType? type)
-        {
-            var query = new CategoriesByUserIdCurrentQuery(searchName, type);
-            var result = await sender.Send(query);
-            return result;
-        }
+        //[HttpGet("parent")]
+        //public async Task<List<CategoryLookupResponse>> GetPersonalCategories(string? searchName, CategoryType? type)
+        //{
+        //    var query = new CategoriesByUserIdCurrentQuery(searchName, type);
+        //    var result = await sender.Send(query);
+        //    return result;
+        //}
 
         [HttpGet()]
-        public async Task<List<CategoryIsParentResponse>> GetPersonalParentCategories(Guid? categoryParentId, CategoryType? type, string? searchName)
+        public async Task<List<CategoryIsParentResponse>> GetPersonalParentCategories(Guid? categoryParentId, GetCateType? type, string? searchName)
         {
             var query = new CategoryIsParentQuery(categoryParentId, type, searchName);
             var result = await sender.Send(query);

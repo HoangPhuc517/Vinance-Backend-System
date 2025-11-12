@@ -1,11 +1,4 @@
-﻿using AutoMapper;
-using ExpenseAssistant.Domain.Bases;
-using ExpenseAssistant.Domain.Interfaces.UnitOfWork;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
-using System.Net;
-
-namespace ExpenseAssistant.Application.Handlers.Account
+﻿namespace ExpenseAssistant.Application.Handlers.Account
 {
 	public class RegisterCommandHandler : IRequestHandler<RegisterCommand, string>
 	{

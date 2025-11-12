@@ -35,7 +35,7 @@ namespace ExpenseAssistant.Infrastructure.Services
 
                 var categoriesJson = JsonSerializer.Serialize(categoriesRequest);
 
-                // 1️⃣ Chuẩn bị multipart form
+                // 1️. Chuẩn bị multipart form
                 using var ms = new MemoryStream();
                 await invoiceFile.CopyToAsync(ms);
                 ms.Position = 0;
@@ -46,7 +46,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                 form.Add(fileContent, "image", invoiceFile.FileName);
                 form.Add(new StringContent(categoriesJson), "categories");
 
-                // 2️⃣ Gửi request đến Flask OCR server
+                // 2️. Gửi request đến Flask OCR server
                 var response = await _httpClient.PostAsync(_ocrOptions.OCRUrl, form);
                 var result = await response.Content.ReadAsStringAsync();
 
@@ -56,7 +56,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                     throw new BaseException((int)response.StatusCode, result);
                 }
 
-                // 3️⃣ Parse JSON kết quả từ Flask
+                // 3️. Parse JSON kết quả từ Flask
                 using var jsonDoc = JsonDocument.Parse(result);
                 var root = jsonDoc.RootElement;
 
@@ -66,7 +66,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                 var dateStr = root.GetPropertyOrNull("TransactionDate");
                 var categoryIdStr = root.GetPropertyOrNull("categoryId");
 
-                // 4️⃣ Khởi tạo kết quả (đã có default sẵn)
+                // 4️. Khởi tạo kết quả (đã có default sẵn)
                 var expenseOcrResponse = new ExpenseOcrResponse();
 
                 // Gán giá trị hợp lệ
@@ -82,7 +82,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                 if (DateTimeOffset.TryParse(dateStr, out var transactionDate))
                     expenseOcrResponse.TransactionDate = transactionDate.Date;
 
-                // 5️⃣ Ánh xạ Category nếu có
+                // 5️. Ánh xạ Category nếu có
                 var cate = categories.FirstOrDefault(c => c.Id.ToString() == categoryIdStr);
                 if (cate != null)
                 {
@@ -102,7 +102,7 @@ namespace ExpenseAssistant.Infrastructure.Services
         }
     }
 
-    // 🔹 Extension hỗ trợ đọc JSON an toàn
+    //  Extension hỗ trợ đọc JSON an toàn
     public static class JsonElementExtensions
     {
         public static string? GetPropertyOrNull(this JsonElement element, string propertyName)
