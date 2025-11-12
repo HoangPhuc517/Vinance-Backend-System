@@ -1,142 +1,62 @@
-﻿
+﻿using System.Net.Http.Headers;
+
 namespace ExpenseAssistant.Infrastructure.Services
 {
 	public class WhisperService : IWhisperService
 	{
-		private readonly string _modelPath;
-		private static readonly object _lockObject = new object();
-		private static WhisperFactory? _cachedFactory;
+		private readonly WhisperOptions _options;
 
 		public WhisperService(IOptions<WhisperOptions> options)
 		{
-			_modelPath = options.Value.ModelPath;
+			_options = options.Value;
 		}
 
-		public async Task<string> TranscribeAsync(string filePath)
+		public async Task<string> TranscribeAsync(IFormFile audio)
 		{
-			if (string.IsNullOrWhiteSpace(filePath))
-				throw new BaseException(StatusCodes.Status400BadRequest,"File path cannot be null or empty");
+			using var httpClient = new HttpClient();
+			httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _options.Secret);
 
-			if (!File.Exists(filePath))
-				throw new BaseException(StatusCodes.Status404NotFound, $"Audio file not found: {filePath}");
+			using var stream = audio.OpenReadStream();
+			var content = new StreamContent(stream);
+			content.Headers.ContentType = new MediaTypeHeaderValue(audio.ContentType);
 
-			if (!File.Exists(_modelPath))
-				throw new BaseException(StatusCodes.Status404NotFound, $"Whisper model file not found: {_modelPath}");
+			var response = await httpClient.PostAsync(_options.ModelPath, content);
+			var responseText = await response.Content.ReadAsStringAsync();
 
+			string text = responseText;
 			try
 			{
-				var factory = GetOrCreateFactory();
-				using var processor = factory.CreateBuilder()
-					.WithLanguage("vi")
-					.Build();
+				var trimmed = responseText.Trim();
 
-				var sb = new StringBuilder();
-
-				await using var fileStream = File.OpenRead(filePath);
-				
-				await foreach (var result in processor.ProcessAsync(fileStream))
+				// Trường hợp 1: Response là JSON string đã được escape (bắt đầu bằng ")
+				if (trimmed.StartsWith("\"") && trimmed.EndsWith("\""))
 				{
-					sb.Append(result.Text);
-				}
-
-				var transcription = sb.ToString().Trim();
-				
-				return transcription;
-			}
-			catch (Exception ex)
-			{
-				
-				if (ex.Message.Contains("RIFF header") || ex.Message.Contains("Invalid"))
-				{
-					return await TranscribeWithAlternativeMethod(filePath);
-				}
-				
-				throw;
-			}
-		}
-
-		private async Task<string> TranscribeWithAlternativeMethod(string filePath)
-		{
-			try
-			{
-				var convertedFilePath = await ConvertTo16kHzAsync(filePath);
-				var shouldDeleteTempFile = convertedFilePath != filePath;
-
-				try
-				{
-					var factory = GetOrCreateFactory();
-					using var processor = factory.CreateBuilder()
-						.WithLanguage("vi")
-						.Build();
-
-					var sb = new StringBuilder();
-
-					await using var fileStream = File.OpenRead(convertedFilePath);
-					await foreach (var result in processor.ProcessAsync(fileStream))
+					// Deserialize JSON string để lấy JSON object bên trong
+					var deserialized = JsonSerializer.Deserialize<string>(trimmed);
+					if (deserialized != null)
 					{
-						sb.Append(result.Text);
+						trimmed = deserialized;
 					}
-
-					var transcription = sb.ToString().Trim();
-					return transcription;
 				}
-				finally
+
+				// Trường hợp 2: Response là JSON object (bắt đầu bằng {)
+				if (trimmed.StartsWith("{") && trimmed.EndsWith("}"))
 				{
-					if (shouldDeleteTempFile && File.Exists(convertedFilePath))
+					using var doc = JsonDocument.Parse(trimmed);
+					var root = doc.RootElement;
+					if (root.TryGetProperty("text", out var textElement))
 					{
-							File.Delete(convertedFilePath);
+						text = textElement.GetString() ?? responseText;
 					}
 				}
 			}
-			catch (Exception ex)
+			catch
 			{
-				throw new BaseException(StatusCodes.Status400BadRequest, $"Unable to transcribe audio file. {ex.Message}");
+				text = responseText;
 			}
+
+			return text;
 		}
 
-		private async Task<string> ConvertTo16kHzAsync(string inputPath)
-		{
-			try
-			{
-
-				using var reader = new AudioFileReader(inputPath);
-				
-				if (reader.WaveFormat.SampleRate == 16000)
-				{
-					return inputPath;
-				}
-
-				var outputPath = Path.Combine(Path.GetTempPath(), $"whisper_temp_{Guid.NewGuid()}.wav");
-				
-				var resampler = new MediaFoundationResampler(reader, new WaveFormat(16000, 1));
-				WaveFileWriter.CreateWaveFile(outputPath, resampler);
-				
-				return outputPath;
-			}
-			catch (Exception ex)
-			{
-				return inputPath;
-			}
-		}
-
-		private WhisperFactory GetOrCreateFactory()
-		{
-			if (_cachedFactory == null)
-			{
-				lock (_lockObject)
-				{
-					if (_cachedFactory == null)
-					{
-						_cachedFactory = WhisperFactory.FromPath(_modelPath);
-					}
-				}
-			}
-			return _cachedFactory;
-		}
-
-		public void Dispose()
-		{
-			_cachedFactory?.Dispose();
-		}
 	}
 }
