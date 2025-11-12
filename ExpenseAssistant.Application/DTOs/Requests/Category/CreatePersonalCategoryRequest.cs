@@ -7,7 +7,7 @@
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Category type is required.")]
-        public CategoryType Type { get; set; }
+        public FlowCate Type { get; set; }
 
         [MaxLength(500, ErrorMessage = "Icon URL cannot exceed 500 characters.")]
         public string? Icon { get; set; }
