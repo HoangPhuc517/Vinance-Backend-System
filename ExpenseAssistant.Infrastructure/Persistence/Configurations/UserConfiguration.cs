@@ -29,6 +29,9 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .HasColumnType("decimal(18,2)")
                 .IsRequired();
 
+            builder.Property(u => u.LastAccessTime)
+                .IsRequired(false);
+
             builder.Property(u => u.CreatedTime)
                 .IsRequired();
 

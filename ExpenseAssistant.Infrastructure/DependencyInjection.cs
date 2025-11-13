@@ -1,5 +1,9 @@
-﻿using ExpenseAssistant.Application.Utils.Implements;
+﻿using Coravel;
+using ExpenseAssistant.Application.Background;
+using ExpenseAssistant.Application.Utils.Implements;
 using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Infrastructure.Background;
+using ExpenseAssistant.Infrastructure.Background.Jobs;
 using ExpenseAssistant.Infrastructure.Serialization;
 using ExpenseAssistant.Infrastructure.Services;
 using Net.payOS;
@@ -34,8 +38,15 @@ namespace ExpenseAssistant.Infrastructure
             services.AddHttpClient<ISePayService, SePayService>();
 			services.AddScoped<ICloudinaryService, CloudinaryService>();
 			services.AddScoped<IBalanceUtil, BalanceUtil>();
+			services.AddScoped<IBudgetUtil, BudgetUtil>();
+			services.AddScoped<IAdvertiseUtil, AdvertiseUtil>();
+			services.AddScoped<IEventUtil, EventUtil>();
+            services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
+			services.AddScoped<IFirebaseService, FirebaseService>();
+			services.AddScoped<IEventPublisher, EventPublisher>();
+            services.AddHostedService<BackgroundWorker>();
 
-			services.AddSingleton(sp =>
+            services.AddSingleton(sp =>
 			{
 				var settings = sp.GetRequiredService<IOptions<PayOSOptions>>().Value;
 				if (string.IsNullOrEmpty(settings.ClientId) ||
@@ -53,6 +64,8 @@ namespace ExpenseAssistant.Infrastructure
 
 			services.AddJsonSerializerOptions();
 
+			services.AddCoravelScheduler();
+
 			return services;
 		}
 
@@ -68,6 +81,14 @@ namespace ExpenseAssistant.Infrastructure
             };
 
             services.AddSingleton(jsonOptions);
+        }
+
+		public static void AddCoravelScheduler(this IServiceCollection services)
+        {
+            services.AddScheduler();
+            services.AddTransient<CheckBudgetTimeJob>();
+            services.AddTransient<CheckAdvertiseTimeJob>();
+            services.AddTransient<CheckEventTimeJob>();
         }
     }
 }

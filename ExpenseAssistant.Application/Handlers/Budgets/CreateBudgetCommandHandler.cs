@@ -35,7 +35,6 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
 
             var existingBudget = await UnitOfWork.GetRepository<Budget>()
                 .Entities
-                .AsNoTracking()
                 .FirstOrDefaultAsync(s =>
                     s.UserId == userId &&
                     s.CategoryId == budget.CategoryId &&
@@ -49,6 +48,7 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             {
                 if (existingBudget != null && request.ForceReplace)
                 {
+                    existingBudget.Note = budget.Note;
                     existingBudget.Amount = budget.Amount;
                     existingBudget.AmountUsed = await UnitOfWork.GetRepository<Transaction>()
                         .Entities
@@ -60,8 +60,8 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                             s.TransactionDate <= budget.EndDate)
                         .SumAsync(s => s.Amount, cancellationToken: cancellationToken);
                     existingBudget.UpdateModifiedProperties(null, userId.ToString());
+                    budget.Id = existingBudget.Id;
 
-                    await UnitOfWork.GetRepository<Budget>().UpdateAsync(existingBudget);
                     await UnitOfWork.SaveAsync();
                 }
                 else

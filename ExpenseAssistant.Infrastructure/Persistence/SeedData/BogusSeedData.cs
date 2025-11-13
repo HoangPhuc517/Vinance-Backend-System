@@ -36,7 +36,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 
         public static void SeedAllBogusEntities(DatabaseContext context)
         {
-            SeedCurrencies(context);
             SeedSystemConfigs(context);
             SeedAdvertises(context);
             SeedSubscriptions(context);
@@ -51,37 +50,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
             SeedReports(context);
             SeedBlogs(context);
             SeedInvoices(context);
-        }
-
-        private static void SeedCurrencies(DatabaseContext context)
-        {
-            if (TableExists(context, "Currencies") && !context.Currencies.Any())
-            {
-                var currencyNames = new[]
-                {
-                    "VND", "USD", "EUR", "JPY", "GBP", "AUD", "CAD", "CHF", "CNY", "KRW"
-                };
-
-                var currencies = new List<Currency>();
-                for (int i = 0; i < currencyNames.Length; i++)
-                {
-                    var faker = new Faker();
-                    currencies.Add(new Currency
-                    {
-                        Id = Guid.NewGuid(),
-                        Name = currencyNames[i],
-                        ExchangeRate = faker.Random.Decimal(0.01m, 500.0m),
-                        IsActive = faker.Random.Bool(0.8f),
-                        CreatedBy = "System",
-                        CreatedTime = ToUtc(faker.Date.Past(2)),
-                        LastUpdatedTime = ToUtc(faker.Date.Recent(30)),
-                        LastUpdatedBy = "System"
-                    });
-                }
-
-                context.Currencies.AddRange(currencies);
-                context.SaveChanges();
-            }
         }
 
         private static void SeedSystemConfigs(DatabaseContext context)

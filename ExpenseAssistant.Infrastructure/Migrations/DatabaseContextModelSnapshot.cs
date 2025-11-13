@@ -219,11 +219,14 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.ToTable("Budgets", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Currency", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Debt", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
@@ -237,14 +240,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("DeletedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<decimal>("ExchangeRate")
-                        .HasPrecision(18, 6)
-                        .HasColumnType("numeric(18,6)");
+                    b.Property<DateTimeOffset?>("EstimateDate")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true);
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("LastUpdatedBy")
                         .HasColumnType("text");
@@ -252,17 +252,25 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("LastUpdatedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Owner")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Remain")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
+                    b.HasIndex("UserId");
 
-                    b.ToTable("Currencies", (string)null);
+                    b.ToTable("Debt");
                 });
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
@@ -481,6 +489,72 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Memberships", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.PeriodicTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DayOfWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("DeletedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LastUpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("LastUpdatedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("NumberOfPeriods")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("NumberOfRepetitions")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("TransactionDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TypeOfPeriod")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PeriodicTransaction");
                 });
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.PersonalCategory", b =>
@@ -896,6 +970,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("CreatedTime")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("DebtId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("DeletedBy")
                         .HasColumnType("text");
 
@@ -927,6 +1004,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("DebtId");
 
                     b.HasIndex("EventId");
 
@@ -989,6 +1068,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
+
+                    b.Property<DateTimeOffset?>("LastAccessTime")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("LastUpdatedTime")
                         .HasColumnType("timestamp with time zone");
@@ -1307,6 +1389,17 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Debt", b =>
+                {
+                    b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
+                        .WithMany("Debts")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
                 {
                     b.HasOne("ExpenseAssistant.Domain.Entities.DefaultCategory", "Parent")
@@ -1354,6 +1447,17 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Subscription");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.PeriodicTransaction", b =>
+                {
+                    b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
+                        .WithMany("PeriodicTransactions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
@@ -1423,6 +1527,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Transaction", b =>
                 {
+                    b.HasOne("ExpenseAssistant.Domain.Entities.Debt", "Debt")
+                        .WithMany("Transactions")
+                        .HasForeignKey("DebtId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("ExpenseAssistant.Domain.Entities.Event", "Event")
                         .WithMany("Transactions")
                         .HasForeignKey("EventId")
@@ -1438,6 +1547,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Debt");
 
                     b.Navigation("Event");
 
@@ -1519,6 +1630,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Debt", b =>
+                {
+                    b.Navigation("Transactions");
+                });
+
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
                 {
                     b.Navigation("Blogs");
@@ -1567,9 +1683,13 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 {
                     b.Navigation("Budgets");
 
+                    b.Navigation("Debts");
+
                     b.Navigation("Events");
 
                     b.Navigation("Memberships");
+
+                    b.Navigation("PeriodicTransactions");
 
                     b.Navigation("PersonalCategories");
 

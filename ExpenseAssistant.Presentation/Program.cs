@@ -1,5 +1,9 @@
 ﻿
+using Coravel;
+using Coravel.Scheduling.Schedule;
+using Coravel.Scheduling.Schedule.Interfaces;
 using DotNetEnv;
+using ExpenseAssistant.Infrastructure.Background.Jobs;
 using ExpenseAssistant.Infrastructure.Serialization;
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
@@ -14,10 +18,10 @@ Env.Load();
 
 // Add services to the container.
 builder.Services.AddControllers()
-				.AddJsonOptions(options =>
-					{
-						options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-						options.JsonSerializerOptions.Converters.Add(new DateTimeOffsetJsonConverter());
+                .AddJsonOptions(options =>
+                    {
+                        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                        options.JsonSerializerOptions.Converters.Add(new DateTimeOffsetJsonConverter());
                     });
 
 builder.Services.AddHttpClient();
@@ -49,27 +53,46 @@ CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 var app = builder.Build();
 
 
-	app.UseSwagger();
-	app.UseSwaggerUI(c =>
-	{
-        c.DisplayRequestDuration();
-	});
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.DisplayRequestDuration();
+});
 
 using (var scope = app.Services.CreateScope())
 {
-	var services = scope.ServiceProvider;
-	try
-	{
-		var context = services.GetRequiredService<DatabaseContext>();
-		context.Database.Migrate();
-		SeedDataHelper.SeedAllEntities(context);
-	}
-	catch (Exception ex)
-	{
-		var logger = services.GetRequiredService<ILogger<Program>>();
-		logger.LogError(ex, "An error occurred while migrating or seeding the database.");
-	}
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<DatabaseContext>();
+        context.Database.Migrate();
+        SeedDataHelper.SeedAllEntities(context);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred while migrating or seeding the database.");
+    }
 }
+
+app.Services.UseScheduler(scheduler =>
+{
+    scheduler
+        .Schedule<CheckBudgetTimeJob>()
+        .EveryMinute()
+        .PreventOverlapping(nameof(CheckBudgetTimeJob));
+
+    scheduler
+        .Schedule<CheckAdvertiseTimeJob>()
+        .EveryMinute()
+        .PreventOverlapping(nameof(CheckAdvertiseTimeJob));
+
+    scheduler
+        .Schedule<CheckEventTimeJob>()
+        .EveryMinute()
+        .PreventOverlapping(nameof(CheckEventTimeJob));
+})
+.LogScheduledTaskProgress();
 
 
 app.UseDefaultFiles();

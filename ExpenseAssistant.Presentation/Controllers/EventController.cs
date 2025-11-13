@@ -2,6 +2,7 @@
 {
     [Route("api/event")]
     [ApiController]
+    [Authorize]
     public class EventController(ISender sender) : ControllerBase
     {
         [HttpPost]

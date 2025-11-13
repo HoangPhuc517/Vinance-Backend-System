@@ -1,0 +1,109 @@
+﻿using ExpenseAssistant.Domain.Enums.Budget;
+using ExpenseAssistant.Domain.Events;
+
+namespace ExpenseAssistant.Application.Utils.Implements
+{
+    public class BudgetUtil(ILogger<BudgetUtil> logger, IUnitOfWork unitOfWork) : IBudgetUtil
+    {
+        private ILogger<BudgetUtil> Logger => logger;
+        private IUnitOfWork UnitOfWork => unitOfWork;
+
+        public async Task<(List<string> UserDeviceToken, List<string> Messages)> CheckBudgetAsync(TransactionCreatedEvent transaction)
+        {
+            var budget = await UnitOfWork.GetRepository<Budget>()
+                .Entities
+                .Where(b =>
+                    b.UserId == transaction.UserId &&
+                    b.CategoryId == transaction.CategoryId &&
+                    b.StartDate <= transaction.TransactionDate &&
+                    b.EndDate >= transaction.TransactionDate &&
+                    !b.DeletedTime.HasValue)
+                .ToListAsync();
+
+            var notifications = new List<string>();
+            var users = new List<string>();
+            try
+            {
+                foreach (var b in budget)
+                {
+                    b.AmountUsed += transaction.Amount;
+                    var message = GenerateBudgetNotificationMessage(b.AmountUsed, b.Amount);
+                    if (!string.IsNullOrEmpty(message))
+                    {
+                        notifications.Add(message);
+                    }
+                }
+
+                if (notifications.Count > 0)
+                {
+                    users = await UnitOfWork.GetRepository<User>()
+                                .Entities
+                                .Include(u => u.UserDevices)
+                                .Where(u => u.Id == transaction.UserId && !u.DeletedTime.HasValue && u.IsActive)
+                                .SelectMany(u => u.UserDevices.Select(d => d.DeviceToken))
+                                .ToListAsync();
+                }
+                await UnitOfWork.SaveAsync();
+
+                return (users, notifications);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Failed to get Check and Update Budget. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
+            }
+        }
+
+        public async Task CheckAndUpdateStatus()
+        {
+            try
+            {
+                var now = DateTime.UtcNow;
+                var endBudgets = await UnitOfWork.GetRepository<Budget>()
+                    .Entities
+                    .Where(b => b.EndDate < now && !b.DeletedTime.HasValue)
+                    .ToListAsync();
+
+                foreach (var budget in endBudgets)
+                {
+                    budget.Status = BudgetStatus.Completed.ToString();
+                }
+
+                var startBudgets = await UnitOfWork.GetRepository<Budget>()
+                    .Entities
+                    .Where(b => b.StartDate <= now && b.EndDate >= now && !b.DeletedTime.HasValue)
+                    .ToListAsync();
+
+                foreach (var budget in startBudgets)
+                {
+                    budget.Status = BudgetStatus.Active.ToString();
+                }
+
+                await UnitOfWork.SaveAsync();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Failed to Check and Update Budget Status. {Message}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
+            }
+        }
+
+        private string GenerateBudgetNotificationMessage(decimal amoutUsed, decimal amout)
+        {
+            if (amoutUsed >= amout)
+            {
+                return "Bạn đã chi tiêu vượt quá ngân sách.";
+            }
+            else if (amoutUsed >= amout * 0.9m)
+            {
+                return "Bạn sắp chi tiêu vượt quá ngân sách rồi!";
+            }
+            else if (amoutUsed >= amout * 0.5m)
+            {
+                return "Bạn đã chi tiêu được nửa ngân sách.";
+            }
+
+            return string.Empty;
+        }
+    }
+}
