@@ -84,23 +84,82 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
             }
         }
 
+        //private static void SeedSystemConfigs(DatabaseContext context)
+        //{
+        //    if (TableExists(context, "SystemConfigurations") && !context.SystemConfigs.Any())
+        //    {
+        //        var configData = new[]
+        //        {
+        //            new { Key = "app_version", Value = "1.0.0", ValueType = "string", Category = "app" },
+        //            new { Key = "maintenance_mode", Value = "false", ValueType = "boolean", Category = "app" },
+        //            new { Key = "max_file_size", Value = "10485760", ValueType = "number", Category = "security" },
+        //            new { Key = "email_smtp_host", Value = "smtp.gmail.com", ValueType = "email", Category = "email" },
+        //            new { Key = "payment_gateway_url", Value = "https://payment.example.com", ValueType = "url", Category = "payment" },
+        //            new { Key = "backup_retention_days", Value = "30", ValueType = "number", Category = "backup" },
+        //            new { Key = "session_timeout", Value = "3600", ValueType = "number", Category = "session" },
+        //            new { Key = "max_login_attempts", Value = "5", ValueType = "number", Category = "security" },
+        //            new { Key = "password_min_length", Value = "8", ValueType = "number", Category = "security" },
+        //            new { Key = "api_rate_limit", Value = "1000", ValueType = "number", Category = "api" }
+        //        };
+
+        //        var faker = new Faker();
+        //        var systemConfigs = configData.Select(config => new SystemConfig
+        //        {
+        //            Id = Guid.NewGuid(),
+        //            Key = config.Key,
+        //            Value = config.Value,
+        //            ValueType = config.ValueType,
+        //            Category = config.Category,
+        //            Description = faker.Lorem.Sentence(),
+        //            CreatedBy = "System",
+        //            CreatedTime = ToUtc(faker.Date.Past(2)),
+        //            LastUpdatedTime = ToUtc(faker.Date.Recent(30)),
+        //            LastUpdatedBy = "System"
+        //        }).ToList();
+
+        //        context.SystemConfigs.AddRange(systemConfigs);
+        //        context.SaveChanges();
+        //    }
+        //}
         private static void SeedSystemConfigs(DatabaseContext context)
         {
             if (TableExists(context, "SystemConfigurations") && !context.SystemConfigs.Any())
             {
                 var configData = new[]
                 {
-                    new { Key = "app_version", Value = "1.0.0", ValueType = "string", Category = "app" },
-                    new { Key = "maintenance_mode", Value = "false", ValueType = "boolean", Category = "app" },
-                    new { Key = "max_file_size", Value = "10485760", ValueType = "number", Category = "security" },
-                    new { Key = "email_smtp_host", Value = "smtp.gmail.com", ValueType = "email", Category = "email" },
-                    new { Key = "payment_gateway_url", Value = "https://payment.example.com", ValueType = "url", Category = "payment" },
-                    new { Key = "backup_retention_days", Value = "30", ValueType = "number", Category = "backup" },
-                    new { Key = "session_timeout", Value = "3600", ValueType = "number", Category = "session" },
-                    new { Key = "max_login_attempts", Value = "5", ValueType = "number", Category = "security" },
-                    new { Key = "password_min_length", Value = "8", ValueType = "number", Category = "security" },
-                    new { Key = "api_rate_limit", Value = "1000", ValueType = "number", Category = "api" }
-                };
+            new
+            {
+                Key = "LockoutEnabled",
+                Value = "true",
+                ValueType = "bool",
+                Category = "Security",
+                Description = "Bật khóa tài khoản"
+            },
+            new
+            {
+                Key = "MaxFailedAttempts",
+                Value = "5",
+                ValueType = "int",
+                Category = "Security",
+                Description = "Số lần nhập sai tối đa"
+            },
+            new
+            {
+                Key = "LockoutMinutes",
+                Value = "5",
+                ValueType = "int",
+                Category = "Security",
+                Description = "Thời gian khóa tài khoản (phút)"
+            },
+            new
+            {
+                Key = "SystemMaintenanceMode",
+                Value = "false",
+                ValueType = "bool",
+                Category = "System",
+                Description = "Chế độ bảo trì"
+            }
+        };
 
                 var faker = new Faker();
                 var systemConfigs = configData.Select(config => new SystemConfig
@@ -110,10 +169,10 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                     Value = config.Value,
                     ValueType = config.ValueType,
                     Category = config.Category,
-                    Description = faker.Lorem.Sentence(),
+                    Description = config.Description,
                     CreatedBy = "System",
-                    CreatedTime = ToUtc(faker.Date.Past(2)),
-                    LastUpdatedTime = ToUtc(faker.Date.Recent(30)),
+                    CreatedTime = ToUtc(faker.Date.Past(1)),
+                    LastUpdatedTime = DateTimeOffset.UtcNow,
                     LastUpdatedBy = "System"
                 }).ToList();
 
@@ -121,6 +180,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                 context.SaveChanges();
             }
         }
+
 
         private static void SeedAdvertises(DatabaseContext context)
         {

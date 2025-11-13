@@ -102,7 +102,7 @@ namespace ExpenseAssistant.Infrastructure.Services
         }
     }
 
-    //  Extension hỗ trợ đọc JSON an toàn
+    // Extension hỗ trợ đọc JSON an toàn
     public static class JsonElementExtensions
     {
         public static string? GetPropertyOrNull(this JsonElement element, string propertyName)

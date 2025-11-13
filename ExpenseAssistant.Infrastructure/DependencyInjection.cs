@@ -34,8 +34,9 @@ namespace ExpenseAssistant.Infrastructure
             services.AddHttpClient<ISePayService, SePayService>();
 			services.AddScoped<ICloudinaryService, CloudinaryService>();
 			services.AddScoped<IBalanceUtil, BalanceUtil>();
+			services.AddScoped<IConfigSystemUtil, ConfigSystemUtil>();
 
-			services.AddSingleton(sp =>
+            services.AddSingleton(sp =>
 			{
 				var settings = sp.GetRequiredService<IOptions<PayOSOptions>>().Value;
 				if (string.IsNullOrEmpty(settings.ClientId) ||

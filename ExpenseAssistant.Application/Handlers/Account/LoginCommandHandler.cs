@@ -1,7 +1,4 @@
-﻿
-using ExpenseAssistant.Application.DTOs.Responses.Auth;
-
-namespace ExpenseAssistant.Application.Handlers.Account
+﻿namespace ExpenseAssistant.Application.Handlers.Account
 {
     public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthenResponse>
 	{
@@ -9,19 +6,28 @@ namespace ExpenseAssistant.Application.Handlers.Account
 		private readonly SignInManager<User> _signInManager;
 		private readonly IJwtTokenService _jwtTokenService;
 		private readonly ISMSService _smsService;
+        private readonly IConfigSystemUtil _configSystem;
 
-		public LoginCommandHandler(UserManager<User> userManager, SignInManager<User> signInManager, IJwtTokenService jwtTokenService, ISMSService smsService)
+        public LoginCommandHandler(UserManager<User> userManager, SignInManager<User> signInManager, IJwtTokenService jwtTokenService, ISMSService smsService, IConfigSystemUtil configSystem)
 		{
 			_userManager = userManager;
 			_signInManager = signInManager;
 			_jwtTokenService = jwtTokenService;
 			_smsService = smsService;
-		}
+            _configSystem = configSystem;
+        }
 
 		public async Task<AuthenResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
 		{
 
-			User? user = await _userManager.FindByEmailAsync(request.LoginRequest.Email) ?? throw new KeyNotFoundException(ErrorMessages.ErrorMessageIncorrectEmail);
+            var lockoutEnabled = await _configSystem.GetAsync<bool>("LockoutEnabled", true);
+            var maxFailed = await _configSystem.GetAsync<int>("MaxFailedAttempts", 5);
+            var lockoutMinutes = await _configSystem.GetAsync<int>("LockoutMinutes", 5);
+
+            _userManager.Options.Lockout.MaxFailedAccessAttempts = maxFailed;
+            _userManager.Options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockoutMinutes);
+
+            User? user = await _userManager.FindByEmailAsync(request.LoginRequest.Email) ?? throw new KeyNotFoundException(ErrorMessages.ErrorMessageIncorrectEmail);
 
 			if (!user.EmailConfirmed)
 			{
@@ -87,8 +93,8 @@ namespace ExpenseAssistant.Application.Handlers.Account
 			}
 			else
 			{
-				var remainingAttempts = 5 - user.AccessFailedCount;
-				throw new UnauthorizedAccessException(
+                var remainingAttempts = maxFailed - user.AccessFailedCount;
+                throw new UnauthorizedAccessException(
 					$"Mật khẩu không đúng. Bạn còn {remainingAttempts} lần thử lại.");
 			}
 		}

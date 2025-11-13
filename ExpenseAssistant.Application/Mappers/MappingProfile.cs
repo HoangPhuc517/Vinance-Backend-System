@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.DTOs.Requests.Account;
+using ExpenseAssistant.Application.DTOs.Requests.SystemConfigs;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -174,6 +175,11 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Advertise, GetAdvertiseListResponse>();
             CreateMap<BasePaginatedList<Advertise>, BasePaginatedList<GetAdvertiseListResponse>>();
             CreateMap<Advertise, ShowAdsForUserResponse>();
+            #endregion
+
+            #region SystemConfig Mappings
+            CreateMap<SystemConfigRequest, SystemConfig>();
+            CreateMap<SystemConfig, SystemConfigResponse>();
             #endregion
         }
     }
