@@ -33,7 +33,12 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
 			   .HasForeignKey(t => t.SavingGoalId)
 			   .OnDelete(DeleteBehavior.SetNull);
 
-			builder.Property(t => t.CategoryId)
+            builder.HasOne(d => d.Debt)
+               .WithMany(t => t.Transactions)
+               .HasForeignKey(t => t.DebtId)
+               .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Property(t => t.CategoryId)
                 .IsRequired();
 
             builder.HasIndex(t => t.UserId);

@@ -36,7 +36,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 
         public static void SeedAllBogusEntities(DatabaseContext context)
         {
-            SeedCurrencies(context);
             SeedSystemConfigs(context);
             SeedAdvertises(context);
             SeedSubscriptions(context);
@@ -53,74 +52,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
             SeedInvoices(context);
         }
 
-        private static void SeedCurrencies(DatabaseContext context)
-        {
-            if (TableExists(context, "Currencies") && !context.Currencies.Any())
-            {
-                var currencyNames = new[]
-                {
-                    "VND", "USD", "EUR", "JPY", "GBP", "AUD", "CAD", "CHF", "CNY", "KRW"
-                };
-
-                var currencies = new List<Currency>();
-                for (int i = 0; i < currencyNames.Length; i++)
-                {
-                    var faker = new Faker();
-                    currencies.Add(new Currency
-                    {
-                        Id = Guid.NewGuid(),
-                        Name = currencyNames[i],
-                        ExchangeRate = faker.Random.Decimal(0.01m, 500.0m),
-                        IsActive = faker.Random.Bool(0.8f),
-                        CreatedBy = "System",
-                        CreatedTime = ToUtc(faker.Date.Past(2)),
-                        LastUpdatedTime = ToUtc(faker.Date.Recent(30)),
-                        LastUpdatedBy = "System"
-                    });
-                }
-
-                context.Currencies.AddRange(currencies);
-                context.SaveChanges();
-            }
-        }
-
-        //private static void SeedSystemConfigs(DatabaseContext context)
-        //{
-        //    if (TableExists(context, "SystemConfigurations") && !context.SystemConfigs.Any())
-        //    {
-        //        var configData = new[]
-        //        {
-        //            new { Key = "app_version", Value = "1.0.0", ValueType = "string", Category = "app" },
-        //            new { Key = "maintenance_mode", Value = "false", ValueType = "boolean", Category = "app" },
-        //            new { Key = "max_file_size", Value = "10485760", ValueType = "number", Category = "security" },
-        //            new { Key = "email_smtp_host", Value = "smtp.gmail.com", ValueType = "email", Category = "email" },
-        //            new { Key = "payment_gateway_url", Value = "https://payment.example.com", ValueType = "url", Category = "payment" },
-        //            new { Key = "backup_retention_days", Value = "30", ValueType = "number", Category = "backup" },
-        //            new { Key = "session_timeout", Value = "3600", ValueType = "number", Category = "session" },
-        //            new { Key = "max_login_attempts", Value = "5", ValueType = "number", Category = "security" },
-        //            new { Key = "password_min_length", Value = "8", ValueType = "number", Category = "security" },
-        //            new { Key = "api_rate_limit", Value = "1000", ValueType = "number", Category = "api" }
-        //        };
-
-        //        var faker = new Faker();
-        //        var systemConfigs = configData.Select(config => new SystemConfig
-        //        {
-        //            Id = Guid.NewGuid(),
-        //            Key = config.Key,
-        //            Value = config.Value,
-        //            ValueType = config.ValueType,
-        //            Category = config.Category,
-        //            Description = faker.Lorem.Sentence(),
-        //            CreatedBy = "System",
-        //            CreatedTime = ToUtc(faker.Date.Past(2)),
-        //            LastUpdatedTime = ToUtc(faker.Date.Recent(30)),
-        //            LastUpdatedBy = "System"
-        //        }).ToList();
-
-        //        context.SystemConfigs.AddRange(systemConfigs);
-        //        context.SaveChanges();
-        //    }
-        //}
         private static void SeedSystemConfigs(DatabaseContext context)
         {
             if (TableExists(context, "SystemConfigurations") && !context.SystemConfigs.Any())

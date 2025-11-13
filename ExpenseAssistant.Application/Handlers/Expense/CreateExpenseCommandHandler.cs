@@ -1,7 +1,9 @@
-﻿using ExpenseAssistant.Application.Utils.Interface;
+﻿using ExpenseAssistant.Application.Background;
+using ExpenseAssistant.Application.Utils.Interface;
 using ExpenseAssistant.Domain.Enums.Category.Functions;
 using ExpenseAssistant.Domain.Enums.Event;
 using ExpenseAssistant.Domain.Enums.SavingGoal;
+using ExpenseAssistant.Domain.Events;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -13,13 +15,15 @@ namespace ExpenseAssistant.Application.Handlers.Expense
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICategoryUtil _categoryLookupService;
         private readonly IBalanceUtil _balanceUtil;
+        private readonly IEventPublisher _eventPublisher;
 
         public CreateExpenseCommandHandler(ILogger<CreateExpenseCommandHandler> logger,
             IUserContextService userContextService,
             IMapper mapper,
             IUnitOfWork unitOfWork,
             ICategoryUtil categoryLookupService,
-            IBalanceUtil balanceUtil)
+            IBalanceUtil balanceUtil,
+            IEventPublisher eventPublisher)
         {
             _logger = logger;
             _userContextService = userContextService;
@@ -27,6 +31,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             _unitOfWork = unitOfWork;
             _categoryLookupService = categoryLookupService;
             _balanceUtil = balanceUtil;
+            _eventPublisher = eventPublisher;
         }
 
         public async Task<Guid> Handle(CreateExpenseCommand request, CancellationToken cancellationToken)
@@ -123,11 +128,16 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 await _balanceUtil.AdjustBalanceAsync(userId.Value, param.Amount, balanceAction);
 
                 await _unitOfWork.GetRepository<Transaction>().InsertAsync(expense);
-                
+
+                expense.MarkCreated();
+                var domainEvents = expense.DomainEvents.ToList();
+                expense.ClearDomainEvents();
+
                 await _unitOfWork.SaveAsync();
 
                 _unitOfWork.CommitTransaction();
 
+                _eventPublisher.PublishInBackground(domainEvents);
 
                 return expense.Id;
             }

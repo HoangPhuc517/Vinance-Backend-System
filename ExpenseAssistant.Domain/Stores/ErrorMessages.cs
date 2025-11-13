@@ -95,7 +95,7 @@ namespace ExpenseAssistant.Domain.Stores
         #endregion
 
         #region Server Error
-        public const string ErrorMessageInternalServerError = "Lỗi ở phái Server.";
+        public const string ErrorMessageInternalServerError = "Lỗi ở phía Server.";
         #endregion
     }
 }

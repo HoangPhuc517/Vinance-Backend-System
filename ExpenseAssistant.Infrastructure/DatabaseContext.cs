@@ -23,7 +23,6 @@ namespace ExpenseAssistant.Infrastructure
 		public virtual DbSet<Report> Reports { get; set; }
 		public virtual DbSet<Advertise> Advertises { get; set; }
         public virtual DbSet<Blog> Blogs { get; set; }
-        public virtual DbSet<Currency> Currencies { get; set; }
         public virtual DbSet<Invoice> Invoices { get; set; }
         public virtual DbSet<SystemConfig> SystemConfigs { get; set; }
         #endregion
@@ -60,7 +59,6 @@ namespace ExpenseAssistant.Infrastructure
 			modelBuilder.ApplyConfiguration(new DefaultCategoryConfiguration());
 			modelBuilder.ApplyConfiguration(new AdvertiseConfiguration());
 			modelBuilder.ApplyConfiguration(new BlogConfiguration());
-			modelBuilder.ApplyConfiguration(new CurrencyConfiguration());
 			modelBuilder.ApplyConfiguration(new InvoiceConfiguration());
 			modelBuilder.ApplyConfiguration(new SystemConfiguration());
 			#endregion

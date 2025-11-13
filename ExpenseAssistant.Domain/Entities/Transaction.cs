@@ -1,4 +1,5 @@
 using ExpenseAssistant.Domain.Bases;
+using ExpenseAssistant.Domain.Events;
 
 namespace ExpenseAssistant.Domain.Entities
 {
@@ -12,10 +13,18 @@ namespace ExpenseAssistant.Domain.Entities
 		public Guid CategoryId { get; set; }
 		public Guid? SavingGoalId { get; set; }
 		public Guid? EventId { get; set; }
+		public Guid? DebtId { get; set; }
 
-		public User User { get; set; } = null!;
+        public User User { get; set; } = null!;
 		public SavingGoal? SavingGoal { get; set; }
 		public Event? Event { get; set; }
 		public Invoice? Invoice { get; set; }
-	}
+		public Debt? Debt { get; set; }
+
+        public void MarkCreated()
+        {
+            AddDomainEvent(new TransactionCreatedEvent(this.CategoryId, this.UserId, this.Amount, this.TransactionDate));
+        }
+    }
+
 }
