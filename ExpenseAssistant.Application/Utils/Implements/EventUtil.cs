@@ -29,7 +29,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
 
                 var startEvents = await _unitOfWork.GetRepository<Event>()
                     .Entities
-                    .Where(b => b.StartDate <= now && b.EndDate >= now && !b.DeletedTime.HasValue)
+                    .Where(b => b.StartDate <= now && b.EndDate >= now && !b.DeletedTime.HasValue && b.Status != EventStatus.Completed.ToString())
                     .ToListAsync();
 
                 foreach (var userEvent in startEvents)
