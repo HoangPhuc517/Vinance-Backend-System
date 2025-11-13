@@ -46,7 +46,11 @@ namespace ExpenseAssistant.Presentation.Controllers
         public async Task<IActionResult> SetMaintenance([FromQuery] bool enabled)
         {
             await _configService.SetAsync("SystemMaintenanceMode", enabled.ToString().ToLower());
-            return Ok(enabled ? "Hệ thống đang bảo trì" : "Đã mở lại hệ thống");
+            return Ok(new
+            {
+                success = true,
+                message = enabled ? "Hệ thống đang bảo trì" : "Đã mở lại hệ thống"
+            });
         }
     }
 }
