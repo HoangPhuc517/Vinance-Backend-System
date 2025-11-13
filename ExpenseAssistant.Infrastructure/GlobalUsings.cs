@@ -35,4 +35,5 @@ global using ExpenseAssistant.Domain.Stores;
 global using System.Net;
 global using Whisper.net;
 global using NAudio.Wave;
+global using Coravel.Invocable;
 

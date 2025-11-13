@@ -10,6 +10,7 @@ namespace ExpenseAssistant.Domain.Entities
 		public string? GoogleId { get; set; }
 		public bool IsActive { get; set; }
 		public decimal Balance { get; set; } = 0;
+		public DateTimeOffset? LastAccessTime { get; set; }
         public DateTimeOffset CreatedTime { get; set; }
 		public DateTimeOffset LastUpdatedTime { get; set; }
 		public DateTimeOffset? DeletedTime { get; set; }
@@ -23,5 +24,7 @@ namespace ExpenseAssistant.Domain.Entities
 		public ICollection<Budget> Budgets { get; set; } = new List<Budget>();
 		public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 		public ICollection<UserDevice> UserDevices { get; set; } = new List<UserDevice>();
-	}
+        public ICollection<PeriodicTransaction> PeriodicTransactions { get; set; } = new List<PeriodicTransaction>();
+        public ICollection<Debt> Debts { get; set; } = new List<Debt>();
+    }
 }

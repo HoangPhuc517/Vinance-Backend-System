@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Domain.Bases
+﻿using ExpenseAssistant.Domain.Events;
+
+namespace ExpenseAssistant.Domain.Bases
 {
 	public abstract class BaseEntity
 	{
@@ -46,5 +48,16 @@
 
 			LastUpdatedBy = lastModifiedBy;
 		}
-	}
+
+        // Domain Events cho việc xử lý nghiệp vụ khi có thay đổi trạng thái entity
+        private readonly List<IDomainEvent> _domainEvents = new();
+        public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
+
+        protected void AddDomainEvent(IDomainEvent domainEvent)
+        {
+            _domainEvents.Add(domainEvent);
+        }
+
+        public void ClearDomainEvents() => _domainEvents.Clear();
+    }
 }
