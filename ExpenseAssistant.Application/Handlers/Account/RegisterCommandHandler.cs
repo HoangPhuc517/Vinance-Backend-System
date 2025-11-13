@@ -8,8 +8,9 @@
 		private readonly RoleManager<IdentityRole<Guid>> _roleManager;
 		private readonly IMapper _mapper;
 		private readonly IUnitOfWork _unitOfWork;
+        private readonly IConfigSystemUtil _configSystem;
 
-		public RegisterCommandHandler(IEmailService emailService, ILogger<RegisterCommandHandler> logger, UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, IMapper mapper, IUnitOfWork unitOfWork)
+        public RegisterCommandHandler(IEmailService emailService, ILogger<RegisterCommandHandler> logger, UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, IMapper mapper, IUnitOfWork unitOfWork, IConfigSystemUtil configSystem)
 		{
 			_emailService = emailService;
 			_logger = logger;
@@ -17,6 +18,7 @@
 			_roleManager = roleManager;
 			_mapper = mapper;
 			_unitOfWork = unitOfWork;
+			_configSystem = configSystem;
 		}
 
 		public async Task<string> Handle(RegisterCommand request, CancellationToken cancellationToken)
@@ -39,16 +41,24 @@
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				User? newUser = _mapper.Map<User>(request.RegisterRequest);
+                var lockoutEnabled = await _configSystem.GetAsync<bool>("LockoutEnabled", true);
+                var maxFailed = await _configSystem.GetAsync<int>("MaxFailedAttempts", 5);
+                var lockoutMinutes = await _configSystem.GetAsync<int>("LockoutMinutes", 5);
+
+                _userManager.Options.Lockout.MaxFailedAccessAttempts = maxFailed;
+                _userManager.Options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockoutMinutes);
+
+
+                User? newUser = _mapper.Map<User>(request.RegisterRequest);
 
 				newUser.IsActive = true;
 				newUser.CreatedTime = DateTimeOffset.UtcNow; 
 				newUser.LastUpdatedTime = newUser.CreatedTime;
 				newUser.UserName = request.RegisterRequest.Email;
 				newUser.AvatarUrl = null;
-				newUser.LockoutEnabled = true;
+                newUser.LockoutEnabled = lockoutEnabled;
 
-				IdentityResult? result = await _userManager.CreateAsync(newUser, request.RegisterRequest.Password);
+                IdentityResult? result = await _userManager.CreateAsync(newUser, request.RegisterRequest.Password);
 				if (result.Succeeded)
 				{
 

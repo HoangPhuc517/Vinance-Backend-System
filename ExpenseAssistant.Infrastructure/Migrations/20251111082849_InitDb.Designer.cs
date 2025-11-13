@@ -824,7 +824,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.ToTable("Subscriptions", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SystemConfig", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SystemConfigs", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
