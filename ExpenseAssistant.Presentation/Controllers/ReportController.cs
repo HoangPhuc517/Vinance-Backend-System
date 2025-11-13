@@ -43,6 +43,7 @@
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPatch("reply")]
         public async Task<ActionResult> ReplyReporAsync([FromForm]ReplyReportRequest request)
         {
@@ -51,6 +52,7 @@
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("type")]
         public async Task<Guid> CreateReportTypeAsync(ReportTypeRequest reportType)
         {
@@ -59,6 +61,7 @@
             return result;
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("type/{id}")]
         public async Task<ActionResult> UpdateReportTypeAsync(Guid id, ReportTypeRequest reportType)
         {
@@ -67,6 +70,7 @@
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("type/{id}")]
         public async Task<ActionResult> DeleteReportTypeAsync(Guid id)
         {
@@ -74,6 +78,7 @@
             await sender.Send(command);
             return NoContent();
         }
+
 
         [HttpGet("type")]
         public async Task<ActionResult<BasePaginatedList<ReportTypeResponse>>> DeleteReportTypeAsync([FromQuery] GetReportTypeRequest request)

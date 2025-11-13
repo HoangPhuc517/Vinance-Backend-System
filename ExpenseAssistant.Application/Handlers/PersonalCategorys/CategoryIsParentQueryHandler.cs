@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.Utils.Interface;
-
-namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
+﻿namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
     public class CategoryIsParentQueryHandler : IRequestHandler<CategoryIsParentQuery, List<CategoryIsParentResponse>>
     {
@@ -41,7 +39,14 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                 // Lọc theo Type nếu có
                 if (request.CategoryType != null)
                 {
-                    defaultQuery = defaultQuery.Where(c => c.Type == request.CategoryType.ToString());
+                    if (request.CategoryType == GetCateType.Detbt)
+                    {
+                        defaultQuery = defaultQuery.Where(c => c.Type == CategoryType.Borrow.ToString()
+                                                              || c.Type == CategoryType.Lend.ToString()
+                                                              || c.Type == CategoryType.Repay.ToString()
+                                                              || c.Type == CategoryType.DebtCollection.ToString());
+                    }
+                    else defaultQuery = defaultQuery.Where(c => c.Type == request.CategoryType.ToString());
                 }
 
                 // Lọc theo SearchName nếu có
@@ -77,7 +82,15 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                 // Lọc theo Type nếu có
                 if (request.CategoryType != null)
                 {
-                    personalQuery = personalQuery.Where(c => c.Type == request.CategoryType.ToString());
+                    if (request.CategoryType == GetCateType.Detbt)
+                    {
+                        personalQuery = personalQuery.Where(c => c.Type == CategoryType.Borrow.ToString() 
+                                                              || c.Type == CategoryType.Lend.ToString()
+                                                              || c.Type == CategoryType.Repay.ToString()
+                                                              || c.Type == CategoryType.DebtCollection.ToString());
+                    }
+
+                    else personalQuery = personalQuery.Where(c => c.Type == request.CategoryType.ToString());
                 }
 
                 // Lọc theo SearchName nếu có

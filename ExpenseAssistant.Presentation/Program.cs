@@ -105,6 +105,8 @@ app.UseCors("AllowSpecificOrigins");
 //	app.UseHttpsRedirection();
 //}
 
+app.UseMiddleware<MaintenanceMiddleware>();
+
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseSession();

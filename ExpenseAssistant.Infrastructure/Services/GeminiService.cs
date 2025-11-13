@@ -1,7 +1,17 @@
-﻿
+﻿using ExpenseAssistant.Domain.Options;
+using ExpenseAssistant.Domain.Bases;
+using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Http;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text;
+using System.Net.Http;
+using ExpenseAssistant.Application.DTOs.Requests.Expense;
+
 namespace ExpenseAssistant.Infrastructure.Services
 {
-	public class GeminiService : IGeminiService
+    public class GeminiService : IGeminiService
 	{
 		private readonly HttpClient _httpClient;
 		private readonly GeminiOptions _geminiOptions;
@@ -12,14 +22,15 @@ namespace ExpenseAssistant.Infrastructure.Services
 			_geminiOptions = geminiOptions.Value;
 		}
 
-		public async Task<string> ClassifyExpensesAsync(string prompt)
+		public async Task<string> ClassifyExpensesAsync(string prompt, string emotion, List<CategoryDefine> categories)
 		{
 
 			var date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
-			var emotion = "hài hước";
+			// Tạo mapping category name -> ID để gửi trong instruction
+			var categoryMapping = string.Join("\n", categories.Select(c => $"- {c.Name} (ID: {c.Id})"));
 
-			string instruction = @"Bạn là 1 chuyên gia phân tích ngôn ngữ tiếng Việt, hiện tại bạn cần phân tích số tiền các phần mà tôi đã dùng thông qua đoạn text đã được tôi xử lý từ Speech to text. Có 1 số lưu ý sau:
+			string instruction = $@"Bạn là 1 chuyên gia phân tích ngôn ngữ tiếng Việt, hiện tại bạn cần phân tích số tiền các phần mà tôi đã dùng thông qua đoạn text đã được tôi xử lý từ Speech to text. Có 1 số lưu ý sau:
 1. ngôn ngữ có thể bị chuyển đổi sai 1 chút
 Ví dụ:
 Gửi, Rữ, Gử là Rưỡi (50)
@@ -28,7 +39,15 @@ Bách Hóa Xanh
 Siêu Thị
 Xem Phim
 Đá Banh
-Cà Phê";
+Cà Phê
+
+2. Danh sách categories và ID tương ứng:
+{categoryMapping}
+
+LƯU Ý QUAN TRỌNG: 
+- Mỗi item trong detail phải có category là object gồm id (UUID) và name (string). ID và name phải khớp chính xác với danh sách categories đã cung cấp.
+- Mỗi item trong detail phải có date (ngày chi tiêu) theo định dạng YYYY-MM-DD HH:mm:ss. Nếu người dùng không nói về ngày cụ thể, sử dụng ngày hiện tại {date}.
+- Field note chứa mô tả về hành động chi tiêu (ví dụ: Đi chợ, mua đồ, xem phim, đá bóng,..)";
 
 
 			var body = new
@@ -52,13 +71,6 @@ Cà Phê";
 						type = "object",
 						properties = new
 						{
-							date = new
-							{
-								type = "string",
-								format = "date-time",
-								description = $"Ngày chi tiêu theo định dạng YYYY-MM-DD HH24:MI:SS, nếu người dùng k nói về ngày nào thì hãy trích xuất ngày hiện tại {date}, ví dụ: người dùng nói hôm qua thì date = date - 1 ngày {DateTime.Now.AddDays(-1)}"
-							},
-
 							total = new
 							{
 								type = "number",
@@ -75,21 +87,43 @@ Cà Phê";
 									{
 										category = new
 										{
+											type = "object",
+											properties = new
+											{
+												id = new
+												{
+													type = "string",
+													format = "uuid",
+													description = "ID (UUID) của category. ID này phải khớp chính xác với ID trong danh sách categories đã cung cấp."
+												},
+												name = new
+												{
+													type = "string",
+													@enum = categories.Select(c => c.Name).ToArray(),
+													description = "Tên category đã chọn từ danh sách categories có sẵn"
+												}
+											},
+											required = new[] { "id", "name" },
+											description = "Category object chứa id và name của category đã chọn"
+										},
+										date = new
+										{
 											type = "string",
-											@enum = new[] { "Ăn uống", "Giải trí", "Chi phí khác", "Tiết kiệm" }
+											format = "date-time",
+											description = $"Ngày chi tiêu của item này theo định dạng YYYY-MM-DD HH:mm:ss. Nếu người dùng không nói về ngày cụ thể, sử dụng ngày hiện tại {date} , ví dụ: người dùng nói hôm qua thì date = date - 1 ngày {DateTime.Now.AddDays(-1)}"
 										},
 										price = new
 										{
 											type = "number",
 											description = "Số tiền chi tiêu ứng với category tính theo VND, ví dụ: 10000"
 										},
-										payfor = new
+										note = new
 										{
 											type = "string",
-											description = "Hành động mà người đó chi tiêu ví dụ: Đi chợ, mua đồ, xem phim, đá bóng,.."
+											description = "Mô tả về hành động chi tiêu ví dụ: Đi chợ, mua đồ, xem phim, đá bóng, ăn sáng, mua shoppe,.."
 										}
 									},
-									required = new[] { "category", "price", "payfor" }
+									required = new[] { "category", "date", "price", "note" }
 								}
 							},
 
@@ -99,7 +133,7 @@ Cà Phê";
 								description = $"Cho lời phản hồi dựa trên thái độ mà người dùng muốn, thái độ là {emotion}, ví dụ: thái độ nghiêm khắc thì \"Trời đất ơi, làm gì mà mua hàng shoope tới 1tr lận vậy ....\""
 							}
 						},
-						required = new[] { "detail", "date", "total", "advice" }
+						required = new[] { "detail", "total", "advice" }
 					}
 				}
 			};

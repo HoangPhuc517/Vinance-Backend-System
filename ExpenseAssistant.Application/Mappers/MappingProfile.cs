@@ -1,4 +1,7 @@
-﻿namespace ExpenseAssistant.Application.Mappers
+﻿using ExpenseAssistant.Application.DTOs.Requests.Account;
+using ExpenseAssistant.Application.DTOs.Requests.SystemConfigs;
+
+namespace ExpenseAssistant.Application.Mappers
 {
     public class MappingProfile : Profile
 	{
@@ -11,6 +14,21 @@
 
             #region User Mappings
             CreateMap<User, RegisterRequest>().ReverseMap();
+            CreateMap<User, AccountResponse>()
+                .ForMember(dest => dest.DOB, opt => opt.MapFrom(src => src.Profile.DOB))
+                .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Profile.Gender))
+                .ForMember(dest => dest.Salary, opt => opt.MapFrom(src => src.Profile.Salary))
+                .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Profile.Location))
+                .ForMember(dest => dest.Job, opt => opt.MapFrom(src => src.Profile.Job))
+                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => !src.DeletedTime.HasValue));
+            CreateMap<UpdateAccountRequest, User>()
+                .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.FullName))
+                .ForPath(dest => dest.Profile.DOB, opt => opt.MapFrom(src => src.DOB))
+                .ForPath(dest => dest.Profile.Gender, opt => opt.MapFrom(src => src.Gender))
+                .ForPath(dest => dest.Profile.Salary, opt => opt.MapFrom(src => src.Salary))
+                .ForPath(dest => dest.Profile.Location, opt => opt.MapFrom(src => src.Location))
+                .ForPath(dest => dest.Profile.Job, opt => opt.MapFrom(src => src.Job));
+
             #endregion
 
             #region Transaction Mappings
@@ -157,6 +175,11 @@
             CreateMap<Advertise, GetAdvertiseListResponse>();
             CreateMap<BasePaginatedList<Advertise>, BasePaginatedList<GetAdvertiseListResponse>>();
             CreateMap<Advertise, ShowAdsForUserResponse>();
+            #endregion
+
+            #region SystemConfig Mappings
+            CreateMap<SystemConfigRequest, SystemConfig>();
+            CreateMap<SystemConfig, SystemConfigResponse>();
             #endregion
         }
     }

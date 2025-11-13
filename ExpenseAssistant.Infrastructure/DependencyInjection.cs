@@ -38,6 +38,7 @@ namespace ExpenseAssistant.Infrastructure
             services.AddHttpClient<ISePayService, SePayService>();
 			services.AddScoped<ICloudinaryService, CloudinaryService>();
 			services.AddScoped<IBalanceUtil, BalanceUtil>();
+			services.AddScoped<IConfigSystemUtil, ConfigSystemUtil>();
 			services.AddScoped<IBudgetUtil, BudgetUtil>();
 			services.AddScoped<IAdvertiseUtil, AdvertiseUtil>();
 			services.AddScoped<IEventUtil, EventUtil>();
