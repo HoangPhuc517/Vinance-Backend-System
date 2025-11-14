@@ -1,5 +1,6 @@
 ﻿namespace ExpenseAssistant.Presentation.Controllers
 {
+    [Authorize]
     [Route("api/statistic")]
     [ApiController]
     public class StatisticController(ISender sender) : ControllerBase

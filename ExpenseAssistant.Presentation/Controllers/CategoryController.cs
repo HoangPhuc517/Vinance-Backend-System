@@ -1,5 +1,6 @@
 ﻿namespace ExpenseAssistant.Presentation.Controllers
 {
+    [Authorize]
     [Route("api/category")]
     [ApiController]
     public class CategoryController(ISender sender) : ControllerBase

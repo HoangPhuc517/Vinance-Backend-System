@@ -64,7 +64,8 @@ namespace ExpenseAssistant.Infrastructure.Services
                 var currency = root.GetPropertyOrNull("Currency");
                 var amountStr = root.GetPropertyOrNull("Amount");
                 var dateStr = root.GetPropertyOrNull("TransactionDate");
-                var categoryIdStr = root.GetPropertyOrNull("categoryId");
+                var categoryIdStr = root.GetPropertyOrNull("CategoryId");
+                var needRescan = root.GetPropertyOrNull("NeedRescan");
 
                 // 4️. Khởi tạo kết quả (đã có default sẵn)
                 var expenseOcrResponse = new ExpenseOcrResponse();
@@ -82,8 +83,13 @@ namespace ExpenseAssistant.Infrastructure.Services
                 if (DateTimeOffset.TryParse(dateStr, out var transactionDate))
                     expenseOcrResponse.TransactionDate = transactionDate.Date;
 
-                // 5️. Ánh xạ Category nếu có
-                var cate = categories.FirstOrDefault(c => c.Id.ToString() == categoryIdStr);
+                if (bool.TryParse(needRescan, out var rescan))
+                {
+                    if (rescan) throw new BaseException(StatusCodes.Status400BadRequest, "Không thể lấy được tổng giá tiền hóa đơn!!!");
+                }
+
+                    // 5️. Ánh xạ Category nếu có
+                    var cate = categories.FirstOrDefault(c => c.Id.ToString() == categoryIdStr);
                 if (cate != null)
                 {
                     expenseOcrResponse.CategoryInfo.Id = cate.Id;

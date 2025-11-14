@@ -60,6 +60,8 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
                 }
 
+                var transactionDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
+
                 if (param.EventId.HasValue)
                 {
                     var eventEntity = await _unitOfWork.GetRepository<Event>()
@@ -69,12 +71,17 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                                                                               && e.Status == EventStatus.Active.ToString()
                                                                               && !e.DeletedTime.HasValue, 
                                                                            cancellationToken);
-                    if (eventEntity is null || 
-                        param.TransactionDate < eventEntity.StartDate || 
-                        param.TransactionDate > eventEntity.EndDate)
+                    if (eventEntity is null ||
+                        transactionDate < eventEntity.StartDate ||
+                        transactionDate > eventEntity.EndDate)
                     {
                         throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventInValid);
                     }
+
+                    eventEntity.Amount += param.Amount;
+
+                    await _unitOfWork.GetRepository<Event>().UpdateAsync(eventEntity);
+
                 }
 
                 if (param.SavingGoalId.HasValue)
@@ -102,6 +109,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var expense = _mapper.Map<Transaction>(param);
                 expense.UserId = userId.Value;
+                expense.TransactionDate = transactionDate.Value;
 
                 var file = param.Invoice;
 

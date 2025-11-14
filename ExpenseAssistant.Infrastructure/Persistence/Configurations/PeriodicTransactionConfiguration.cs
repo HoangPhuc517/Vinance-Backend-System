@@ -24,7 +24,7 @@
             builder.Property(t => t.NumberOfPeriods)
                 .IsRequired();
 
-            builder.Property(t => t.DayOfWeek)
+            builder.Property(t => t.DayOfWeeks)
                 .IsRequired(false);
 
             builder.Property(t => t.EndDate)
@@ -32,6 +32,9 @@
 
             builder.Property(t => t.NumberOfRepetitions)
                 .IsRequired(false);
+
+            builder.Property(t => t.CurrentRepetitionCount)
+                .IsRequired(true);
 
             builder.Property(t => t.IsActive)
                 .IsRequired();

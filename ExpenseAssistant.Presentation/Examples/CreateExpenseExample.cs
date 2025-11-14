@@ -10,7 +10,7 @@ namespace ExpenseAssistant.Presentation.Examples
             {
                 Note = "Hello world, this is the fist note.",
                 Amount = 100000,
-                TransactionDate = DateTimeOffset.UtcNow,
+                TransactionDate = "11/02/2024",
                 CategoryId = Guid.Parse("a3b4c5d6-e7f8-4901-467e-def012345678")
             };
         }

@@ -5,6 +5,7 @@ using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
+    [Authorize(Roles = "Admin")]
     [Route("api/admin")]
     [ApiController]
     public class AdminController : ControllerBase
