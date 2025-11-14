@@ -4,6 +4,8 @@
     {
         public decimal IncomeTotal { get; set; }
         public decimal ExpenseTotal { get; set; }
+        public decimal MaxIncome { get; set; }
+        public decimal MaxExpense { get; set; }
         public List<Period> Periods { get; set; } = new List<Period>();
     }
 

@@ -4,6 +4,7 @@
     {
         public decimal Total { get; set; } = 0;
         public decimal Average { get; set; } = 0;
+        public decimal Max { get; set; }
         public List<PeriodOfTran> Periods { get; set; } = new List<PeriodOfTran>();
     }
 

@@ -28,7 +28,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
             object? parsedValue = ParseValue(config.Value, config.ValueType);
             if (parsedValue is T typed)
             {
-                _cache.Set(CachePrefix + key, typed, TimeSpan.FromMinutes(30));
+                _cache.Set(CachePrefix + key, typed);
                 return typed;
             }
 

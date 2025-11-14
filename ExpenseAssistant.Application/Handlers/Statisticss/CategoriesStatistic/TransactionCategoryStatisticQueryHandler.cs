@@ -51,7 +51,11 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     .ToListAsync(cancellationToken);
 
                 if (!transactionList.Any())
-                    throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+                {
+                    var responseN = new TransactionCategoryStatisticResponse();
+                    return responseN;
+                }
+
 
                 var response = new TransactionCategoryStatisticResponse();
 
@@ -94,7 +98,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     response.Total += total;
                 }
 
-                
+                response.Max = response.Periods.Max(p => p.Total);
+
                 var totalPeriods = response.Periods.Count;
                 response.Average = totalPeriods > 0
                     ? Math.Round(response.Total / totalPeriods, 1)

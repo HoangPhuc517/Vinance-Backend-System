@@ -69,4 +69,8 @@ global using ExpenseAssistant.Application.Queries.AdminStatistic;
 global using ExpenseAssistant.Application.Queries.Account;
 global using ExpenseAssistant.Application.DTOs.Requests;
 global using ExpenseAssistant.Application.DTOs.Responses.Account;
+global using ExpenseAssistant.Application.Commands.PeriodicTransactions;
+global using ExpenseAssistant.Application.DTOs.Requests.PeriodicTransactions;
+global using ExpenseAssistant.Application.DTOs.Responses.PeriodicTransactions;
+global using ExpenseAssistant.Application.Queries.PeriodicTransactions;
 

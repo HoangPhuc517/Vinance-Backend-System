@@ -1,5 +1,6 @@
 ﻿namespace ExpenseAssistant.Presentation.Controllers
 {
+    [Authorize]
     [Route("api/report")]
     [ApiController]
     public class ReportController(ISender sender) : ControllerBase

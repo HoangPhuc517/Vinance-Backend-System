@@ -53,7 +53,11 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
 
                 if (transactions.Count == 0)
-                    throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+                {
+                    var responseNull = new OverviewResponse();
+                    return responseNull;
+                }
+
 
                 var categoryIds = transactions.Select(t => t.CategoryId).Distinct().ToList();
                 var categories = await _categoryLookupService.GetCategoriesAsync(categoryIds, userId);
@@ -102,6 +106,9 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                 response.IncomeTotal = response.Periods.Sum(p => p.Income);
                 response.ExpenseTotal = response.Periods.Sum(p => p.Expense);
+
+                response.MaxIncome = response.Periods.Max(p => p.Income);
+                response.MaxExpense = response.Periods.Max(p => p.Expense);
 
                 return response;
             }
