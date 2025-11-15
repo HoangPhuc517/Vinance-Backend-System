@@ -97,5 +97,9 @@ namespace ExpenseAssistant.Domain.Stores
         #region Server Error
         public const string ErrorMessageInternalServerError = "Lỗi ở phía Server.";
         #endregion
+
+        #region Debt Error
+        public const string ErrorMessageUpdateDebtAmount = "Số tiền không thể nhỏ hơn tổng tiền đã trả!";
+        #endregion
     }
 }

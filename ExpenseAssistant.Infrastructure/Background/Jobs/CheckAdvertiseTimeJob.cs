@@ -13,6 +13,10 @@
 
         public async Task Invoke()
         {
+            var vnNow = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
+
+            if (vnNow.Hour != 0) return;
+
             _logger.LogInformation("Checking advertises...");
             await _advertiseUtil.CheckAndUpdateStatus();
             _logger.LogInformation("Advertise check done.");

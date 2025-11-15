@@ -259,6 +259,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<decimal>("Remain")
                         .HasColumnType("numeric");
 
+                    b.Property<Guid>("TransactionId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("text");
@@ -895,7 +898,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.ToTable("Subscriptions", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SystemConfigs", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SystemConfig", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
