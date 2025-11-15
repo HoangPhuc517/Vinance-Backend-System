@@ -843,5 +843,57 @@
     "LastUpdatedBy": "System",
     "DeletedTime": null,
     "DeletedBy": null
+  },
+  {
+    "Id": "887b548b-6226-4962-930b-2298d69a49b4",
+    "Name": "Cho vay",
+    "Type": "Lend",
+    "Icon": "💸",
+    "ParentId": null,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "afbb9047-c7f4-4b1b-88d4-75e86fab055d",
+    "Name": "Thu nợ",
+    "Type": "DebtCollection",
+    "Icon": "💵",
+    "ParentId": null,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "4d073781-495e-40b8-9670-d816987e254c",
+    "Name": "Mượn nợ",
+    "Type": "Borrow",
+    "Icon": "💰",
+    "ParentId": null,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "e1a8ffda-958c-48cd-970e-c4f33b4a93cb",
+    "Name": "Trả nợ",
+    "Type": "Repay",
+    "Icon": "💳",
+    "ParentId": null,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
   }
 ]

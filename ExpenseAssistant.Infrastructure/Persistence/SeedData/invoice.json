@@ -2,7 +2,7 @@
   {
     "Id": "aaaaaaaa-1111-1111-1111-111111111111",
     "ImageByte": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-    "Type": "Receipt",
+    "Type": "image/jpeg",
     "AESKey": "aes_key_12345678901234567890123456789012",
     "SizeNumberKb": 15.5,
     "TransactionId": "ffffffff-ffff-ffff-ffff-fffffffffff1",
@@ -16,7 +16,7 @@
   {
     "Id": "aaaaaaaa-2222-2222-2222-222222222222",
     "ImageByte": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-    "Type": "Invoice",
+    "Type": "image/jpeg",
     "AESKey": "aes_key_23456789012345678901234567890123",
     "SizeNumberKb": 28.3,
     "TransactionId": "ffffffff-ffff-ffff-ffff-fffffffffff3",
@@ -30,7 +30,7 @@
   {
     "Id": "aaaaaaaa-3333-3333-3333-333333333333",
     "ImageByte": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-    "Type": "Receipt",
+    "Type": "image/jpeg",
     "AESKey": "aes_key_34567890123456789012345678901234",
     "SizeNumberKb": 12.7,
     "TransactionId": "ffffffff-ffff-ffff-ffff-fffffffffff4",
@@ -44,7 +44,7 @@
   {
     "Id": "aaaaaaaa-4444-4444-4444-444444444444",
     "ImageByte": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-    "Type": "Bill",
+    "Type": "image/jpeg",
     "AESKey": "aes_key_45678901234567890123456789012345",
     "SizeNumberKb": 35.2,
     "TransactionId": "ffffffff-ffff-ffff-ffff-fffffffffff6",

@@ -2,7 +2,8 @@
   {
     "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01",
     "Owner": "Nguyễn Văn A",
-    "Type": "Owe",
+    "Type": "Borrow",
+    "TransactionId": "ffffffff-ffff-ffff-ffff-fffffffffff6",
     "Amount": 2000000,
     "Remain": 1500000,
     "EstimateDate": "2024-11-30T00:00:00Z",
@@ -19,6 +20,7 @@
     "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02",
     "Owner": "Trần Thị B",
     "Type": "Lend",
+    "TransactionId": "ffffffff-ffff-ffff-ffff-fffffffffff8",
     "Amount": 5000000,
     "Remain": 5000000,
     "EstimateDate": "2024-12-31T00:00:00Z",
@@ -34,7 +36,8 @@
   {
     "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03",
     "Owner": "Lê Văn C",
-    "Type": "Owe",
+    "Type": "Borrow",
+    "TransactionId": "ffffffff-ffff-ffff-ffff-fffffffffff9",
     "Amount": 1000000,
     "Remain": 0,
     "EstimateDate": "2024-10-20T00:00:00Z",

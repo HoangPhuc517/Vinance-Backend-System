@@ -9,9 +9,10 @@ namespace ExpenseAssistant.Domain.Entities
         public DateTimeOffset TransactionDate { get; set; }
         public string TypeOfPeriod { get; set; } = string.Empty; // Ví dụ: "Daily", "Weekly", "Monthly", "Yearly"
         public int NumberOfPeriods { get; set; } // Số khoảng thời gian giữa các lần lặp, ví dụ: mỗi 2 tuần, mỗi 3 tháng
-        public DayOfWeek? DayOfWeek { get; set; } // Nullable để hỗ trợ các loại chu kỳ không cần ngày trong tuần
+        public List<DayOfWeek> DayOfWeeks { get; set; } = new List<DayOfWeek>(); // Nullable để hỗ trợ các loại chu kỳ không cần ngày trong tuần
         public DateTimeOffset? EndDate { get; set; } // Thời gian kết thúc lặp chu kỳ, Nullable để hỗ trợ chu kỳ lặp vô hạn
         public int? NumberOfRepetitions { get; set; } // Số lần lặp chu kỳ, Nullable để hỗ trợ chu kỳ lặp vô hạn
+        public int CurrentRepetitionCount { get; set; } = 0; // Đếm số lần đã lặp chu kỳ
         public bool IsActive { get; set; }
         public Guid UserId { get; set; }
         public Guid CategoryId { get; set; }

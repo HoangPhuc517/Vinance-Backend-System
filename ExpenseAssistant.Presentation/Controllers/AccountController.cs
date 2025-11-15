@@ -2,6 +2,7 @@
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
+    [Authorize]
     [Route("api/account")]
     [ApiController]
     public class AccountController(ISender sender) : ControllerBase

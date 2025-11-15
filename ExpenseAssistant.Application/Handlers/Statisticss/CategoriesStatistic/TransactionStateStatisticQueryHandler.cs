@@ -52,9 +52,13 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     .ToListAsync(cancellationToken);
 
                 if (!transactions.Any())
-                    throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+                {
+                    var responseN = new TransactionStateResponse();
+                    return responseN;
+                }
 
-                
+
+
                 var categoryIds = transactions
                     .Select(t => t.CategoryId)
                     .Distinct()
@@ -98,8 +102,9 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     response.TransactionCount += transactionCount;
                 }
 
-                response.AveragePerDay = totalDays > 0 ? Math.Round(response.Total / (decimal)totalDays , 1) 
-                                                       : 0;
+                response.AveragePerDay = totalDays > 0 ? Math.Round(response.Total / (decimal)totalDays , 1) : 0;
+
+                response.Max = response.CategoryTotal.Any()? response.CategoryTotal.Max(c => c.AmountTotal): 0;
 
                 return response;
             }

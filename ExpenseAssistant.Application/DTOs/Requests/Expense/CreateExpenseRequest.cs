@@ -12,9 +12,9 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
         public decimal Amount { get; set; }
 
         [Required(ErrorMessage = "Ngày giao dịch là bắt buộc.")]
-        [DataType(DataType.DateTime, ErrorMessage = "Ngày giao dịch không hợp lệ.")]
+        [DataType(DataType.Date)]
         [NotFutureDate]
-        public DateTimeOffset TransactionDate { get; set; }
+        public string TransactionDate { get; set; }
 
         [AllowedImage]
         public IFormFile? Invoice { get; set; }

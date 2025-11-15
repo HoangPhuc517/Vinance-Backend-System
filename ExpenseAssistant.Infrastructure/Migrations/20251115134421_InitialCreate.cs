@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -126,6 +127,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     Price = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     DurationInDays = table.Column<int>(type: "integer", nullable: false),
                     Description = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Features = table.Column<List<string>>(type: "text[]", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
                     CreatedBy = table.Column<string>(type: "text", nullable: true),
                     CreatedTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -287,7 +289,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     Amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     Remain = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     EstimateDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    IsPaid = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
+                    IsPaid = table.Column<bool>(type: "boolean", nullable: false),
+                    TransactionId = table.Column<Guid>(type: "uuid", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedBy = table.Column<string>(type: "text", nullable: true),
                     CreatedTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -376,14 +379,15 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Note = table.Column<string>(type: "text", nullable: false),
-                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    Note = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     TransactionDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    TypeOfPeriod = table.Column<string>(type: "text", nullable: false),
+                    TypeOfPeriod = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     NumberOfPeriods = table.Column<int>(type: "integer", nullable: false),
-                    DayOfWeek = table.Column<int>(type: "integer", nullable: true),
+                    DayOfWeeks = table.Column<int[]>(type: "integer[]", nullable: true),
                     EndDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     NumberOfRepetitions = table.Column<int>(type: "integer", nullable: true),
+                    CurrentRepetitionCount = table.Column<int>(type: "integer", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     UserId = table.Column<Guid>(type: "uuid", nullable: false),
                     CategoryId = table.Column<Guid>(type: "uuid", nullable: false),
@@ -805,6 +809,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 column: "Owner");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Debts_TransactionId",
+                table: "Debts",
+                column: "TransactionId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Debts_Type",
                 table: "Debts",
                 column: "Type");
@@ -869,6 +878,16 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                 name: "IX_Memberships_UserId",
                 table: "Memberships",
                 column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PeriodicTransactions_CategoryId",
+                table: "PeriodicTransactions",
+                column: "CategoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PeriodicTransactions_TransactionDate",
+                table: "PeriodicTransactions",
+                column: "TransactionDate");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PeriodicTransactions_UserId",

@@ -1,5 +1,6 @@
 ﻿using ExpenseAssistant.Application.DTOs.Requests.Account;
 using ExpenseAssistant.Application.DTOs.Requests.SystemConfigs;
+using ExpenseAssistant.Application.DTOs.Responses.Debt;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -33,7 +34,6 @@ namespace ExpenseAssistant.Application.Mappers
 
             #region Transaction Mappings
             CreateMap<CreateExpenseRequest, Transaction>()
-                .ForMember(dest => dest.TransactionDate, opt => opt.MapFrom(t => t.TransactionDate.ToUniversalTime()))
                 .ForMember(dest => dest.Invoice, opt => opt.Ignore());
 
             CreateMap<Transaction, ExpenseResponse>()
@@ -180,6 +180,26 @@ namespace ExpenseAssistant.Application.Mappers
             #region SystemConfig Mappings
             CreateMap<SystemConfigRequest, SystemConfig>();
             CreateMap<SystemConfig, SystemConfigResponse>();
+            #endregion
+
+            #region PreiodisTransaction Mappings
+            CreateMap<PeriodicTransactionRequest, PeriodicTransaction>()
+                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true))
+                .ForMember(dest => dest.TypeOfPeriod, opt => opt.MapFrom(src => src.TypeOfPeriod.ToString()));
+
+            CreateMap<UpdatePeriodicRequest, PeriodicTransaction>()
+                .ForMember(dest => dest.TypeOfPeriod, opt => opt.MapFrom(src => src.TypeOfPeriod.ToString()));
+
+            CreateMap<PeriodicTransaction, PeriodicTransactionResponse>()
+                .ForMember(dest => dest.Category,
+                    opt => opt.MapFrom(src => src.CategoryId != null
+                        ? new CategoryInfo { Id = src.CategoryId }
+                        : new CategoryInfo { Id = Guid.Empty }));
+            #endregion
+
+            #region Debt Mappings
+            CreateMap<Debt, DebtItem>();
+            CreateMap<BasePaginatedList<Debt>, BasePaginatedList<DebtItem>>();
             #endregion
         }
     }
