@@ -1,13 +1,8 @@
 ﻿
 using Coravel;
-using Coravel.Scheduling.Schedule;
-using Coravel.Scheduling.Schedule.Interfaces;
 using DotNetEnv;
 using ExpenseAssistant.Infrastructure.Background.Jobs;
 using ExpenseAssistant.Infrastructure.Serialization;
-using FirebaseAdmin;
-using FirebaseAdmin.Messaging;
-using Google.Apis.Auth.OAuth2;
 using System.Globalization;
 using System.Text.Json.Serialization;
 

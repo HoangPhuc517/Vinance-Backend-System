@@ -1,0 +1,68 @@
+[
+  {
+    "Id": "dddddddd-dddd-dddd-dddd-dddddddddd01",
+    "Name": "Free",
+    "Price": 0,
+    "DurationInDays": 30,
+    "Description": "Gói miễn phí với các tính năng cơ bản",
+    "Features": [
+      "Theo dõi chi tiêu thủ công",
+      "Thiết lập tối đa 2 Ngân sách và 1 Mục tiêu Tiết kiệm",
+      "Phân tích chi tiêu trực quan",
+      "Xuất/Nhập dữ liệu từ/ra CSV",
+      "Hỗ trợ đa tiền tệ",
+      "Đọc Blog và Mẹo Tài chính",
+      "Giao diện mặc định (Chế độ Sáng)"
+    ],
+    "IsActive": true,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "dddddddd-dddd-dddd-dddd-dddddddddd02",
+    "Name": "Basic",
+    "Price": 99000,
+    "DurationInDays": 30,
+    "Description": "Gói cơ bản với nhiều tính năng nâng cao",
+    "Features": [
+      "Tất cả tính năng từ Gói Free",
+      "Quét hóa đơn bằng OCR (tối đa 20 hóa đơn mỗi tháng)",
+      "Nhập bằng giọng nói/chat để ghi giao dịch (không giới hạn)",
+      "Thiết lập tối đa 5 Ngân sách và 3 Mục tiêu Tiết kiệm",
+      "Thông báo đẩy & Cảnh báo khi chi tiêu vượt mức",
+      "Dự báo chi tiêu cơ bản (dựa trên lịch sử 3 tháng)",
+      "Chế độ Tối"
+    ],
+    "IsActive": true,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "dddddddd-dddd-dddd-dddd-dddddddddd03",
+    "Name": "Premium",
+    "Price": 199000,
+    "DurationInDays": 30,
+    "Description": "Gói cao cấp với đầy đủ tính năng",
+    "Features": [
+      "Tất cả tính năng từ Gói Basic",
+      "Quét hóa đơn bằng OCR không giới hạn",
+      "Gợi ý tài chính cá nhân hóa",
+      "Ngân sách & Mục tiêu Tiết kiệm không giới hạn"
+    ],
+    "IsActive": true,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
