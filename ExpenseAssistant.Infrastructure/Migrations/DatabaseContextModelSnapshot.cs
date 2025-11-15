@@ -259,6 +259,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<decimal>("Remain")
                         .HasColumnType("numeric");
 
+                    b.Property<Guid>("TransactionId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("text");

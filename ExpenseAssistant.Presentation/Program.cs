@@ -79,17 +79,17 @@ app.Services.UseScheduler(scheduler =>
 {
     scheduler
         .Schedule<CheckBudgetTimeJob>()
-        .DailyAtHour(0)
+        .Hourly()
         .PreventOverlapping(nameof(CheckBudgetTimeJob));
 
     scheduler
         .Schedule<CheckAdvertiseTimeJob>()
-        .DailyAtHour(0)
+        .Hourly()
         .PreventOverlapping(nameof(CheckAdvertiseTimeJob));
 
     scheduler
         .Schedule<CheckEventTimeJob>()
-        .DailyAtHour(0)
+        .Hourly()
         .PreventOverlapping(nameof(CheckEventTimeJob));
 })
 .LogScheduledTaskProgress();

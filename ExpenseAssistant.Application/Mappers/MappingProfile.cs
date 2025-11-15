@@ -1,5 +1,6 @@
 ﻿using ExpenseAssistant.Application.DTOs.Requests.Account;
 using ExpenseAssistant.Application.DTOs.Requests.SystemConfigs;
+using ExpenseAssistant.Application.DTOs.Responses.Debt;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -194,6 +195,11 @@ namespace ExpenseAssistant.Application.Mappers
                     opt => opt.MapFrom(src => src.CategoryId != null
                         ? new CategoryInfo { Id = src.CategoryId }
                         : new CategoryInfo { Id = Guid.Empty }));
+            #endregion
+
+            #region Debt Mappings
+            CreateMap<Debt, DebtItem>();
+            CreateMap<BasePaginatedList<Debt>, BasePaginatedList<DebtItem>>();
             #endregion
         }
     }
