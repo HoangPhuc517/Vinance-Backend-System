@@ -1,0 +1,51 @@
+[
+  {
+    "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01",
+    "Owner": "Nguyễn Văn A",
+    "Type": "Owe",
+    "Amount": 2000000,
+    "Remain": 1500000,
+    "EstimateDate": "2024-11-30T00:00:00Z",
+    "IsPaid": false,
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-01T00:00:00Z",
+    "LastUpdatedTime": "2024-10-15T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02",
+    "Owner": "Trần Thị B",
+    "Type": "Lend",
+    "Amount": 5000000,
+    "Remain": 5000000,
+    "EstimateDate": "2024-12-31T00:00:00Z",
+    "IsPaid": false,
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-10T00:00:00Z",
+    "LastUpdatedTime": "2024-10-10T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03",
+    "Owner": "Lê Văn C",
+    "Type": "Owe",
+    "Amount": 1000000,
+    "Remain": 0,
+    "EstimateDate": "2024-10-20T00:00:00Z",
+    "IsPaid": true,
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-09-15T00:00:00Z",
+    "LastUpdatedTime": "2024-10-20T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
+

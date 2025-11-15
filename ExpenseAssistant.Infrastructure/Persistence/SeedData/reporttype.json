@@ -1,0 +1,47 @@
+[
+  {
+    "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb01",
+    "Name": "Báo lỗi",
+    "Description": "Báo cáo về lỗi kỹ thuật hoặc bug trong ứng dụng",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02",
+    "Name": "Đề xuất tính năng",
+    "Description": "Đề xuất các tính năng mới cho ứng dụng",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb03",
+    "Name": "Khiếu nại",
+    "Description": "Khiếu nại về dịch vụ hoặc sản phẩm",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb04",
+    "Name": "Hỗ trợ kỹ thuật",
+    "Description": "Yêu cầu hỗ trợ kỹ thuật",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
+

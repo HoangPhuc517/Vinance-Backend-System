@@ -226,7 +226,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
-                        .HasColumnType("numeric");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnType("text");
@@ -244,7 +244,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsPaid")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("LastUpdatedBy")
                         .HasColumnType("text");
@@ -254,23 +256,31 @@ namespace ExpenseAssistant.Infrastructure.Migrations
 
                     b.Property<string>("Owner")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<decimal>("Remain")
-                        .HasColumnType("numeric");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IsPaid");
+
+                    b.HasIndex("Owner");
+
+                    b.HasIndex("Type");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("Debt");
+                    b.ToTable("Debts", (string)null);
                 });
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.DefaultCategory", b =>
@@ -895,7 +905,7 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.ToTable("Subscriptions", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SystemConfigs", b =>
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.SystemConfig", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()

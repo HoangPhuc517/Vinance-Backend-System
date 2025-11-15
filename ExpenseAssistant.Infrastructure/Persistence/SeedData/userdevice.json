@@ -1,0 +1,81 @@
+[
+  {
+    "Id": "dddddddd-1111-1111-1111-111111111111",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "DeviceToken": "fcm_token_android_jane_doe_12345",
+    "DeviceType": "Android",
+    "IsActive": true,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-01T08:00:00Z",
+    "LastUpdatedTime": "2024-10-15T10:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "dddddddd-2222-2222-2222-222222222222",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "DeviceToken": "apns_token_ios_jane_doe_67890",
+    "DeviceType": "iOS",
+    "IsActive": true,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-05T09:00:00Z",
+    "LastUpdatedTime": "2024-10-20T11:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "dddddddd-3333-3333-3333-333333333333",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "DeviceToken": "fcm_token_android_smith_john_abcde",
+    "DeviceType": "Android",
+    "IsActive": true,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-02T07:00:00Z",
+    "LastUpdatedTime": "2024-10-18T14:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "dddddddd-4444-4444-4444-444444444444",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "DeviceToken": "fcm_token_android_hoangphuc_xyz123",
+    "DeviceType": "Android",
+    "IsActive": true,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-03T10:00:00Z",
+    "LastUpdatedTime": "2024-10-16T16:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "dddddddd-5555-5555-5555-555555555555",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "DeviceToken": "fcm_token_android_admin_98765",
+    "DeviceType": "Android",
+    "IsActive": true,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-01T06:00:00Z",
+    "LastUpdatedTime": "2024-10-19T12:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "dddddddd-6666-6666-6666-666666666666",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "DeviceToken": "web_token_admin_webapp_123",
+    "DeviceType": "Web",
+    "IsActive": false,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-09-15T08:00:00Z",
+    "LastUpdatedTime": "2024-09-20T10:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
+

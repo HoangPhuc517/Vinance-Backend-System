@@ -12,6 +12,8 @@ obj/
 
 # Environment variables
 .env
+.env.local
+.env.*.local
 
 # Logs
 *.log
@@ -20,3 +22,15 @@ obj/
 *.userprefs
 
 *.bin
+
+ExpenseAssistant.Presentation/appsettings.json
+ExpenseAssistant.Presentation/appsettings.*.json
+!ExpenseAssistant.Presentation/appsettings.json.example
+!ExpenseAssistant.Presentation/appsettings.*.json.example
+
+# RSA Keys
+*.pem
+*.key
+*.crt
+RSAKeys/
+**/RSAKeys/

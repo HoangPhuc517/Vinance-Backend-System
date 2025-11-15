@@ -1,0 +1,17 @@
+[
+  {
+    "Id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01",
+    "StartDate": "2024-10-01T00:00:00Z",
+    "EndDate": "2024-10-31T23:59:59Z",
+    "IsAutoRenew": false,
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "SubscriptionId": "dddddddd-dddd-dddd-dddd-dddddddddd02",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-01T00:00:00Z",
+    "LastUpdatedTime": "2024-10-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
+

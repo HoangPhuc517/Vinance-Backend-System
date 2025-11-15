@@ -1,7 +1,9 @@
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ExpenseAssistant.Domain.Entities;
 
 namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 {
@@ -11,11 +13,27 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 	{
 		SeedRoles(context);
 		SeedEntity(context, context.Users, "user.json");
-		SeedEntity(context, context.DefaultCategories, "defaultcategory.json");
-
 		SeedUserRoles(context);
-		
-		BogusSeedData.SeedAllBogusEntities(context);
+
+		SeedEntity(context, context.DefaultCategories, "defaultcategory.json");
+		SeedEntity(context, context.PersonalCategories, "personalcategory.json");
+		SeedEntity(context, context.SavingTypes, "savingtype.json");
+		SeedEntity(context, context.ReportTypes, "reporttype.json");
+		SeedEntity(context, context.SystemConfigs, "systemconfig.json");
+		SeedEntity(context, context.Subscriptions, "subscription.json");
+		SeedEntity(context, context.Advertises, "advertise.json");
+		SeedEntity(context, context.UserDevices, "userdevice.json");
+		SeedEntity(context, context.UserProfiles, "userprofile.json");
+		SeedEntity(context, context.Memberships, "membership.json");
+		SeedEntity(context, context.SavingGoals, "savinggoal.json");
+		SeedEntity(context, context.Budgets, "budget.json");
+		SeedEntity(context, context.Debts, "debt.json");
+		SeedEntity(context, context.Events, "event.json");
+		SeedEntity(context, context.Transactions, "transaction.json");
+		SeedEntity(context, context.PeriodicTransactions, "periodictransaction.json");
+		SeedInvoices(context);
+		SeedBlogs(context);
+		SeedEntity(context, context.Reports, "report.json");
 	}
 
 		private static void SeedEntity<T>(DatabaseContext context, DbSet<T> dbSet, string fileName) where T : class
@@ -70,6 +88,99 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 						dbSet.AddRange(userRoles);
 						context.SaveChanges();
 					}
+				}
+			}
+		}
+
+		private static void SeedInvoices(DatabaseContext context)
+		{
+			if (!context.Invoices.Any())
+			{
+				var jsonPath = ResolveSeedFilePath("invoice.json");
+				if (jsonPath != null)
+				{
+					var json = File.ReadAllText(jsonPath);
+					using var document = JsonDocument.Parse(json);
+					var invoices = new List<Invoice>();
+
+					foreach (var element in document.RootElement.EnumerateArray())
+					{
+						var invoice = new Invoice
+						{
+							Id = Guid.Parse(element.GetProperty("Id").GetString()!),
+							ImageByte = Convert.FromBase64String(element.GetProperty("ImageByte").GetString()!),
+							Type = element.GetProperty("Type").GetString()!,
+							AESKey = element.GetProperty("AESKey").GetString()!,
+							SizeNumberKb = element.GetProperty("SizeNumberKb").GetDouble(),
+							TransactionId = Guid.Parse(element.GetProperty("TransactionId").GetString()!),
+							CreatedBy = element.GetProperty("CreatedBy").GetString()!,
+							CreatedTime = element.GetProperty("CreatedTime").GetDateTimeOffset(),
+							LastUpdatedTime = element.GetProperty("LastUpdatedTime").GetDateTimeOffset(),
+							LastUpdatedBy = element.GetProperty("LastUpdatedBy").GetString()!
+						};
+
+						if (element.TryGetProperty("DeletedTime", out var deletedTime) && deletedTime.ValueKind != JsonValueKind.Null)
+						{
+							invoice.DeletedTime = deletedTime.GetDateTimeOffset();
+						}
+
+						if (element.TryGetProperty("DeletedBy", out var deletedBy) && deletedBy.ValueKind != JsonValueKind.Null)
+						{
+							invoice.DeletedBy = deletedBy.GetString();
+						}
+
+						invoices.Add(invoice);
+					}
+
+					context.Invoices.AddRange(invoices);
+					context.SaveChanges();
+				}
+			}
+		}
+
+		private static void SeedBlogs(DatabaseContext context)
+		{
+			if (!context.Blogs.Any())
+			{
+				var jsonPath = ResolveSeedFilePath("blog.json");
+				if (jsonPath != null)
+				{
+					var json = File.ReadAllText(jsonPath);
+					using var document = JsonDocument.Parse(json);
+					var blogs = new List<Blog>();
+
+					foreach (var element in document.RootElement.EnumerateArray())
+					{
+						var blog = new Blog
+						{
+							Id = Guid.Parse(element.GetProperty("Id").GetString()!),
+							Title = element.GetProperty("Title").GetString()!,
+							ContentJson = JsonNode.Parse(element.GetProperty("ContentJson").GetString()!)!.AsObject(),
+							ContentHtml = element.GetProperty("ContentHtml").GetString()!,
+							IsPublished = element.GetProperty("IsPublished").GetBoolean(),
+							ThumbnailUrl = element.GetProperty("ThumbnailUrl").GetString()!,
+							CategoryId = Guid.Parse(element.GetProperty("CategoryId").GetString()!),
+							CreatedBy = element.GetProperty("CreatedBy").GetString()!,
+							CreatedTime = element.GetProperty("CreatedTime").GetDateTimeOffset(),
+							LastUpdatedTime = element.GetProperty("LastUpdatedTime").GetDateTimeOffset(),
+							LastUpdatedBy = element.GetProperty("LastUpdatedBy").GetString()!
+						};
+
+						if (element.TryGetProperty("DeletedTime", out var deletedTime) && deletedTime.ValueKind != JsonValueKind.Null)
+						{
+							blog.DeletedTime = deletedTime.GetDateTimeOffset();
+						}
+
+						if (element.TryGetProperty("DeletedBy", out var deletedBy) && deletedBy.ValueKind != JsonValueKind.Null)
+						{
+							blog.DeletedBy = deletedBy.GetString();
+						}
+
+						blogs.Add(blog);
+					}
+
+					context.Blogs.AddRange(blogs);
+					context.SaveChanges();
 				}
 			}
 		}
