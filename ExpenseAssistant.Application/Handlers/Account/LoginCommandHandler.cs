@@ -7,14 +7,16 @@
 		private readonly IJwtTokenService _jwtTokenService;
 		private readonly ISMSService _smsService;
         private readonly IConfigSystemUtil _configSystem;
+		private readonly IUnitOfWork _unitOfWork;
 
-        public LoginCommandHandler(UserManager<User> userManager, SignInManager<User> signInManager, IJwtTokenService jwtTokenService, ISMSService smsService, IConfigSystemUtil configSystem)
+        public LoginCommandHandler(UserManager<User> userManager, SignInManager<User> signInManager, IJwtTokenService jwtTokenService, ISMSService smsService, IConfigSystemUtil configSystem, IUnitOfWork unitOfWork)
 		{
 			_userManager = userManager;
 			_signInManager = signInManager;
 			_jwtTokenService = jwtTokenService;
 			_smsService = smsService;
             _configSystem = configSystem;
+            _unitOfWork = unitOfWork;
         }
 
 		public async Task<AuthenResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -27,7 +29,17 @@
             _userManager.Options.Lockout.MaxFailedAccessAttempts = maxFailed;
             _userManager.Options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockoutMinutes);
 
-            User? user = await _userManager.FindByEmailAsync(request.LoginRequest.Email) ?? throw new KeyNotFoundException(ErrorMessages.ErrorMessageIncorrectEmail);
+			var userCheck = await _unitOfWork.GetRepository<User>()
+											 .Entities
+											 .FirstOrDefaultAsync(_ => _.NormalizedEmail ==  request.LoginRequest.Email.ToUpper());
+			if (userCheck != null && lockoutEnabled != userCheck.LockoutEnabled)
+			{
+                userCheck.LockoutEnabled = lockoutEnabled;
+                await _userManager.UpdateAsync(userCheck);
+				await _unitOfWork.SaveAsync();
+            }
+
+                User? user = await _userManager.FindByEmailAsync(request.LoginRequest.Email) ?? throw new KeyNotFoundException(ErrorMessages.ErrorMessageIncorrectEmail);
 
 			if (!user.EmailConfirmed)
 			{
@@ -44,7 +56,7 @@
 				throw new InvalidOperationException(ErrorMessages.ErrorMessageUserIsUnactive);
 			}
 
-			var result = await _signInManager.PasswordSignInAsync(user, request.LoginRequest.Password, false, true);
+			var result = await _signInManager.PasswordSignInAsync(user, request.LoginRequest.Password, false, lockoutEnabled);
 
 			if (result.Succeeded)
 			{
@@ -93,9 +105,16 @@
 			}
 			else
 			{
-                var remainingAttempts = maxFailed - user.AccessFailedCount;
-                throw new UnauthorizedAccessException(
-					$"Mật khẩu không đúng. Bạn còn {remainingAttempts} lần thử lại.");
+				if (lockoutEnabled)
+				{
+                    var remainingAttempts = maxFailed - user.AccessFailedCount;
+                    throw new UnauthorizedAccessException(
+                        $"Mật khẩu không đúng. Bạn còn {remainingAttempts} lần thử lại.");
+                }
+
+                throw new UnauthorizedAccessException("Mật khẩu không đúng.");
+
+
 			}
 		}
 

@@ -2,6 +2,7 @@
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
+    [Authorize]
     [Route("api/transaction")]
     [ApiController]
 

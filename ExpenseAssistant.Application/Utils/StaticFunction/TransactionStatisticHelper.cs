@@ -12,8 +12,8 @@
 
             while (current <= end)
             {
-                var dayEnd = current.AddDays(1);
-                var currentEnd = dayEnd > end ? end : dayEnd;
+                var dayEnd = current;
+                var currentEnd = dayEnd >= end ? end : dayEnd;
 
                 yield return (current, currentEnd, index);
                 index++;

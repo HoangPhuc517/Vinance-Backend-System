@@ -512,8 +512,12 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("CreatedTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("DayOfWeek")
+                    b.Property<int>("CurrentRepetitionCount")
                         .HasColumnType("integer");
+
+                    b.Property<int[]>("DayOfWeeks")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
 
                     b.Property<string>("DeletedBy")
                         .HasColumnType("text");

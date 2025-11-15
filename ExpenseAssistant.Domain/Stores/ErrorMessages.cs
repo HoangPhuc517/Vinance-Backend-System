@@ -67,6 +67,7 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageNotFutureDate = "Ngày không được ở tương lai.";
 		public const string ErrorMessageInvalidDateRange = "Khoảng thời gian không hợp lệ.";
 		public const string ErrorMessageInvalidData = "Dữ liệu không hợp lệ.";
+		public const string ErrorMessageConflictData = "Dữ liệu bị xung đột.";
         #endregion
 
         #region Category Error
@@ -96,6 +97,11 @@ namespace ExpenseAssistant.Domain.Stores
 
         #region Server Error
         public const string ErrorMessageInternalServerError = "Lỗi ở phía Server.";
+        #endregion
+
+        #region Server Error
+        public const string ErrorMessageInvalidPeriodicTransactionDate = "Ngày kết thúc không được nhỏ hơn hoặc bằng ngày bắt đầu.";
+		public const string ErrorMessageOnlyEndDateOrNumberOfRepetitions = "Chỉ được nhập ngày kết thúc hoặc số lần lặp lại.";
         #endregion
 
         #region Debt Error
