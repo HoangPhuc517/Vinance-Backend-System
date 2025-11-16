@@ -1,6 +1,6 @@
-namespace ExpenseAssistant.Application.Handlers.Statisticss.RevenueStatistic
+namespace ExpenseAssistant.Application.Handlers.AdminStatistic.RevenueStatistic
 {
-	public class RevenueStatisticQueryHandler : IRequestHandler<RevenueStatisticQuery, RevenueStatisticResponse>
+    public class RevenueStatisticQueryHandler : IRequestHandler<RevenueStatisticQuery, RevenueStatisticResponse>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<RevenueStatisticQueryHandler> _logger;
@@ -68,22 +68,22 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.RevenueStatistic
                 var currentRevenue = currentMemberships.Sum(m => m.Subscription.Price);
                 var previousRevenue = previousMemberships.Sum(m => m.Subscription.Price);
                 var revenueChange = currentRevenue - previousRevenue;
-                var revenueChangePercent = previousRevenue > 0 
-                    ? (revenueChange / previousRevenue) * 100 
-                    : (currentRevenue > 0 ? 100 : 0);
+                var revenueChangePercent = previousRevenue > 0
+                    ? revenueChange / previousRevenue * 100
+                    : currentRevenue > 0 ? 100 : 0;
 
                 var currentSuccessful = currentMemberships.Count;
                 var previousSuccessful = previousMemberships.Count;
                 var successfulChange = currentSuccessful - previousSuccessful;
                 var successfulChangePercent = previousSuccessful > 0
-                    ? ((decimal)successfulChange / previousSuccessful) * 100
-                    : (currentSuccessful > 0 ? 100 : 0);
+                    ? (decimal)successfulChange / previousSuccessful * 100
+                    : currentSuccessful > 0 ? 100 : 0;
 
                 var cardStats = new RevenueCardStats
                 {
                     TotalRevenue = currentRevenue,
-                    TotalRevenueChange = revenueChange >= 0 
-                        ? $"Tăng {revenueChange:N0} so với kỳ trước" 
+                    TotalRevenueChange = revenueChange >= 0
+                        ? $"Tăng {revenueChange:N0} so với kỳ trước"
                         : $"Giảm {Math.Abs(revenueChange):N0} so với kỳ trước",
                     TotalRevenueChangePercent = revenueChangePercent,
 
@@ -117,8 +117,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.RevenueStatistic
                     currentDate = currentDate.AddDays(1);
                 }
 
-                var maxRevenue = dailyRevenues.Any() 
-                    ? dailyRevenues.Max(d => d.Revenue) 
+                var maxRevenue = dailyRevenues.Any()
+                    ? dailyRevenues.Max(d => d.Revenue)
                     : 0m;
 
                 var revenueChart = new RevenueChartData
@@ -146,8 +146,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.RevenueStatistic
                         SubscriptionId = p.SubscriptionId,
                         PackageName = p.Name,
                         Revenue = p.Revenue,
-                        Percentage = totalPackageRevenue > 0 
-                            ? (p.Revenue / totalPackageRevenue) * 100 
+                        Percentage = totalPackageRevenue > 0
+                            ? p.Revenue / totalPackageRevenue * 100
                             : 0
                     }).ToList()
                 };

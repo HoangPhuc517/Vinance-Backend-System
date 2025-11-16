@@ -1,6 +1,7 @@
 ﻿using ExpenseAssistant.Application.DTOs.Requests.Account;
 using ExpenseAssistant.Application.DTOs.Requests.SystemConfigs;
 using ExpenseAssistant.Application.DTOs.Responses.Debt;
+using ExpenseAssistant.Application.DTOs.Responses.Subscription;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -218,6 +219,10 @@ namespace ExpenseAssistant.Application.Mappers
 			CreateMap<Membership, MembershipStatisticResponse>()
                 .ForMember(dest => dest.buyer, opt => opt.MapFrom(src => src.User))
                 .ForMember(dest => dest.plan, opt => opt.MapFrom(src => src.Subscription));
+            #endregion
+
+            #region Subscription Mappings
+            CreateMap<Subscription, SubscriptionResponse>();
             #endregion
         }
     }

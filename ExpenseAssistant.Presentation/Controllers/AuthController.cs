@@ -1,12 +1,14 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Requests;
 using ExpenseAssistant.Application.DTOs.Requests.Auth;
 using ExpenseAssistant.Application.DTOs.Responses.Auth;
+using ExpenseAssistant.Application.Services;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
-    [Route("api/auth")]
+	[Route("api/auth")]
 	[ApiController]
-	public class AuthController(ISender sender) : ControllerBase
+	public class AuthController(ISender sender, IJwtTokenService jwtTokenService, IUserContextService userContextService, UserManager<User> userManager) : ControllerBase
 	{
 		[HttpPost("login")]
 		[SwaggerRequestExample(typeof(LoginRequest), typeof(LoginRequestExample))]
@@ -81,6 +83,37 @@ namespace ExpenseAssistant.Presentation.Controllers
 			var result = await sender.Send(command);
 
 			return result;
+		}
+
+		[AllowAnonymous]
+		[HttpPost("refresh-token")]
+		public async Task<ActionResult<AuthenResponse>> RefreshToken(RefreshTokenRequest request)
+		{
+			var result = await jwtTokenService.RefreshTokenAsync(request.RefreshToken);
+
+			return result;
+		}
+
+		[Authorize]
+		[HttpPost("logout")]
+		public async Task<ActionResult<string>> Logout()
+		{
+			var userId = userContextService.GetUserId();
+			if (userId == null || userId == Guid.Empty)
+			{
+				throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+			}
+
+			var user = await userManager.FindByIdAsync(userId.Value.ToString());
+			if (user == null)
+			{
+				throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.USER_NOT_FOUND);
+			}
+
+			await jwtTokenService.RevokeRefreshTokenAsync(user);
+			await userManager.UpdateAsync(user);
+
+			return Ok(new { message = SuccessMessages.SUCCESS });
 		}
 	}
 }

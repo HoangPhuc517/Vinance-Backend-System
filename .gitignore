@@ -10,6 +10,13 @@
 bin/
 obj/
 
+# Test results
+TestResults/
+**/TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
 # Environment variables
 .env
 .env.local
