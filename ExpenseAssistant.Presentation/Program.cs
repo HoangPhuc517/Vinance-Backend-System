@@ -91,6 +91,16 @@ app.Services.UseScheduler(scheduler =>
         .Schedule<CheckEventTimeJob>()
         .Hourly()
         .PreventOverlapping(nameof(CheckEventTimeJob));
+
+    scheduler
+        .Schedule<CheckPeriodicTransactionJob>()
+        .Hourly()
+        .PreventOverlapping(nameof(CheckPeriodicTransactionJob));
+
+    scheduler
+        .Schedule<CheckUserLastAccessTimeJob>()
+        .Hourly()
+        .PreventOverlapping(nameof(CheckUserLastAccessTimeJob));
 })
 .LogScheduledTaskProgress();
 
