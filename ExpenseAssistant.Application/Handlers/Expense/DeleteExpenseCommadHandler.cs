@@ -4,26 +4,91 @@
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<DeleteExpenseCommadHandler> _logger;
+        private readonly IUserContextService _userContextService;
+        private readonly ICategoryUtil _categoryLookupService;
+        private readonly IBalanceUtil _balanceUtil;
 
-        public DeleteExpenseCommadHandler(IUnitOfWork unitOfWork, ILogger<DeleteExpenseCommadHandler> logger)
+        public DeleteExpenseCommadHandler(
+            IUnitOfWork unitOfWork,
+            ILogger<DeleteExpenseCommadHandler> logger,
+            IUserContextService userContextService,
+            ICategoryUtil categoryLookupService,
+            IBalanceUtil balanceUtil)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _userContextService = userContextService;
+            _categoryLookupService = categoryLookupService;
+            _balanceUtil = balanceUtil;
         }
 
         public async Task<bool> Handle(DeleteExpenseCommand request, CancellationToken cancellationToken)
         {
             try
             {
+                var userId = _userContextService.GetUserId();
+                if (userId == null || userId == Guid.Empty)
+                    throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+
                 var expense = await _unitOfWork.GetRepository<Transaction>()
                                          .Entities
-                                         .FirstOrDefaultAsync(_ => _.Id == request.ExpenseId && 
-                                                                        !_.DeletedTime.HasValue,
-                                                                        cancellationToken);
-                if (expense == null) throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+                                         .FirstOrDefaultAsync(_ => _.Id == request.ExpenseId &&
+                                                                   !_.DeletedTime.HasValue,
+                                                               cancellationToken);
+
+                if (expense == null)
+                    throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+
+                if (expense.UserId != userId)
+                    throw new BaseException(StatusCodes.Status403Forbidden, ErrorMessages.ErrorMessageForbidden);
+
+
+                var amount = expense.Amount;
+
+                if (expense.EventId.HasValue)
+                {
+                    var eventEntity = await _unitOfWork.GetRepository<Event>()
+                        .Entities
+                        .FirstOrDefaultAsync(e => e.Id == expense.EventId.Value
+                                               && e.UserId == userId
+                                               && !e.DeletedTime.HasValue,
+                                           cancellationToken);
+
+                    if (eventEntity != null)
+                    {
+                        eventEntity.Amount -= amount;
+                        await _unitOfWork.GetRepository<Event>().UpdateAsync(eventEntity);
+                    }
+                }
+
+                if (expense.SavingGoalId.HasValue)
+                {
+                    var savingGoalEntity = await _unitOfWork.GetRepository<SavingGoal>()
+                        .Entities
+                        .FirstOrDefaultAsync(s => s.Id == expense.SavingGoalId.Value
+                                               && s.UserId == userId
+                                               && !s.DeletedTime.HasValue,
+                                           cancellationToken);
+
+                    if (savingGoalEntity != null)
+                    {
+                        savingGoalEntity.AmountAvailable -= amount;
+                        await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(savingGoalEntity);
+                    }
+                }
+
+                var cate = await _categoryLookupService.GetCategoryAsync(expense.CategoryId);
+
+                var balanceAction = cate.Type.GetFlowDirection() == FlowDirection.Income
+                                    ? BalanceEnum.Minus
+                                    : BalanceEnum.Plus; 
+
+                await _balanceUtil.AdjustBalanceAsync(userId.Value, amount, balanceAction);
+
 
                 expense.UpdateIsDeleted(true, expense.UserId.ToString());
                 await _unitOfWork.GetRepository<Transaction>().UpdateAsync(expense);
+
                 await _unitOfWork.SaveAsync();
                 return true;
             }

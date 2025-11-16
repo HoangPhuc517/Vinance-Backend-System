@@ -63,6 +63,8 @@ namespace ExpenseAssistant.Application.Mappers
                     })
                     .ToList());
 
+            CreateMap<ExpenseListEntityResponse, ExpenseListResponse>();
+
             #endregion
 
             #region Budget Mappings
