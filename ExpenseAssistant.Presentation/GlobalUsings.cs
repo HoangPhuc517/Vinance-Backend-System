@@ -72,4 +72,5 @@ global using ExpenseAssistant.Application.Commands.PeriodicTransactions;
 global using ExpenseAssistant.Application.DTOs.Requests.PeriodicTransactions;
 global using ExpenseAssistant.Application.DTOs.Responses.PeriodicTransactions;
 global using ExpenseAssistant.Application.Queries.PeriodicTransactions;
+global using ExpenseAssistant.Application.DTOs.Requests.Membership;
 

@@ -3,7 +3,7 @@
 	public class GetSavingTransactionsRequest : BaseGetListRequest
 	{
 		public string? Keyword { get; set; }
-		public DateTimeOffset? FromDate { get; set; }
-		public DateTimeOffset? ToDate { get; set; }
+		public string? FromDate { get; set; }
+		public string? ToDate { get; set; }
 	}
 }

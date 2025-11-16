@@ -483,6 +483,10 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("LastUpdatedTime")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("Source")
+                        .HasMaxLength(50)
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -495,6 +499,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("EndDate");
+
+                    b.HasIndex("Source");
 
                     b.HasIndex("StartDate");
 
