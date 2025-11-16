@@ -23,6 +23,7 @@ namespace ExpenseAssistant.Domain.Interfaces.Repositories
 			string? keyword = null,
 			Expression<Func<T, bool>>? predicate = null,
 			Func<IQueryable<T>, IQueryable<T>>? includes = null,
+			IEnumerable<Expression<Func<T, string?>>>? searchInNavigationProperties = null,
 			int pageIndex = 1,
 			int pageSize = 10,
 			Expression<Func<T, object>>? orderBy = null,

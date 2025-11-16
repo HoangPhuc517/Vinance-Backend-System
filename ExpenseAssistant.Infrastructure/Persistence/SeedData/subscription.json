@@ -1,7 +1,7 @@
 [
   {
     "Id": "dddddddd-dddd-dddd-dddd-dddddddddd01",
-    "Name": "Free",
+    "Name": "Gói Basic",
     "Price": 0,
     "DurationInDays": 30,
     "Description": "Gói miễn phí với các tính năng cơ bản",
@@ -24,7 +24,7 @@
   },
   {
     "Id": "dddddddd-dddd-dddd-dddd-dddddddddd02",
-    "Name": "Basic",
+    "Name": "Gói Premium",
     "Price": 99000,
     "DurationInDays": 30,
     "Description": "Gói cơ bản với nhiều tính năng nâng cao",
@@ -47,7 +47,7 @@
   },
   {
     "Id": "dddddddd-dddd-dddd-dddd-dddddddddd03",
-    "Name": "Premium",
+    "Name": "Gói Pro",
     "Price": 199000,
     "DurationInDays": 30,
     "Description": "Gói cao cấp với đầy đủ tính năng",

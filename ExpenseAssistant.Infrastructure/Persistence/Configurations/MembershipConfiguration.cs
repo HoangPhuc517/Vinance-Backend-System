@@ -18,6 +18,10 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .IsRequired()
                 .HasDefaultValue(false);
 
+            builder.Property(m => m.Source)
+                .IsRequired()
+                .HasMaxLength(50);
+
             builder.HasOne(m => m.User)
                 .WithMany(m => m.Memberships)
                 .HasForeignKey(m => m.UserId)
@@ -32,6 +36,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasIndex(m => m.SubscriptionId);
             builder.HasIndex(m => m.StartDate);
             builder.HasIndex(m => m.EndDate);
+            builder.HasIndex(m => m.Source);
         }
     }
 }

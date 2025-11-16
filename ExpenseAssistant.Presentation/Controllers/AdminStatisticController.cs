@@ -44,5 +44,21 @@
             var result = await sender.Send(query, cancellationToken);
             return Ok(result);
         }
-    }
+
+		[HttpGet("membership")]
+		public async Task<ActionResult<BasePaginatedList<MembershipStatisticResponse>>> GetMembershipStatistic([FromQuery] GetMembershipStatisticRequest request)
+		{
+			var query = new MembershipStatisticQuery(request);
+			var result = await sender.Send(query);
+			return Ok(result);
+		}
+
+		[HttpGet("revenue")]
+		public async Task<ActionResult<RevenueStatisticResponse>> GetRevenueStatistic([FromQuery] RevenueStatisticRequest request)
+		{
+			var query = new RevenueStatisticQuery(request);
+			var result = await sender.Send(query);
+			return Ok(result);
+		}
+	}
 }
