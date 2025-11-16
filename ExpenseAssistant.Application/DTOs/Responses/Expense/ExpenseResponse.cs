@@ -23,4 +23,10 @@
         public DateTimeOffset TransactionDate { get; set; }
         public IList<ExpenseResponse> Expenses { get; set; } = new List<ExpenseResponse>();
     }
+
+    public class ExpenseListEntityResponse
+    {
+        public DateTimeOffset TransactionDate { get; set; }
+        public IList<Transaction> Expenses { get; set; } = new List<Transaction>();
+    }
 }

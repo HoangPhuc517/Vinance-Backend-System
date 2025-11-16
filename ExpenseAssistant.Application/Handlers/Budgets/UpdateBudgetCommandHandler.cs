@@ -27,8 +27,8 @@
                 .FirstOrDefaultAsync(s =>
                     s.UserId == userId &&
                     s.CategoryId == updateBudgetRequest.CategoryId &&
-                    s.StartDate == updateBudgetRequest.StartDate &&
-                    s.EndDate == updateBudgetRequest.EndDate, cancellationToken: cancellationToken);
+                    s.StartDate == updateBudgetRequest.StartDate.ToUniversalTime() &&
+                    s.EndDate == updateBudgetRequest.EndDate.ToUniversalTime(), cancellationToken: cancellationToken);
 
             if (existingBudget != null)
                 throw new BaseException(StatusCodes.Status409Conflict, ErrorMessages.ErrorMessageConflictBudgetInfor);
@@ -36,10 +36,8 @@
             // Update budget properties
             budget.Note = updateBudgetRequest.Note;
             budget.Amount = updateBudgetRequest.Amount;
-            budget.StartDate = new DateTimeOffset(
-                updateBudgetRequest.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
-            budget.EndDate = new DateTimeOffset(
-                updateBudgetRequest.EndDate.Date.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
+            budget.StartDate = new DateTimeOffset(updateBudgetRequest.StartDate.Date).ToUniversalTime();
+            budget.EndDate = new DateTimeOffset(updateBudgetRequest.EndDate.Date.AddDays(1).AddTicks(-1)).ToUniversalTime();
             budget.AmountUsed = await UnitOfWork.GetRepository<Transaction>()
                 .Entities
                 .AsNoTracking()

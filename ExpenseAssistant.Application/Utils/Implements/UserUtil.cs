@@ -1,12 +1,51 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ExpenseAssistant.Application.Utils.Implements
+﻿namespace ExpenseAssistant.Application.Utils.Implements
 {
-    internal class UserUtil
+    public class UserUtil : IUserUtil
     {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<UserUtil> _logger;
+        public UserUtil(IUnitOfWork unitOfWork, ILogger<UserUtil> logger)
+        {
+            _unitOfWork = unitOfWork;
+            _logger = logger;
+        }
+
+        public async Task CheckUserLastAccessTime()
+        {
+            _unitOfWork.BeginTransaction();
+            try
+            {
+                var now = DateTimeOffset.UtcNow;
+                var timeRange = now.AddDays(-90);
+                var users = await _unitOfWork.GetRepository<User>()
+                    .Entities
+                    .Where(u => !u.DeletedTime.HasValue && u.IsActive && u.LastAccessTime == timeRange)
+                    .ToListAsync();
+
+                var periodicTransactionRepo = _unitOfWork.GetRepository<PeriodicTransaction>();
+
+                foreach (var user in users)
+                {
+                    var userPeriodicTransactions = await periodicTransactionRepo
+                        .Entities
+                        .Where(p => p.UserId == user.Id && !p.DeletedTime.HasValue && p.IsActive)
+                        .ToListAsync();
+
+                    foreach (var transaction in userPeriodicTransactions)
+                    {
+                        transaction.IsActive = false;
+                        transaction.UpdateModifiedProperties(null, "System");
+                    }
+                }
+                await _unitOfWork.SaveAsync();
+                _unitOfWork.CommitTransaction();
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.RollBack();
+                _logger.LogError(ex, "Failed to check user last access date. {Message}", ex.Message);
+                throw;
+            }
+        }
     }
 }

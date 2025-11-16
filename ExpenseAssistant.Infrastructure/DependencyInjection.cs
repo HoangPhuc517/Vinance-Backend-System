@@ -42,6 +42,8 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IBudgetUtil, BudgetUtil>();
 			services.AddScoped<IAdvertiseUtil, AdvertiseUtil>();
 			services.AddScoped<IEventUtil, EventUtil>();
+			services.AddScoped<IPeriodicTransationUtil, PeriodicTransationUtil>();
+			services.AddScoped<IUserUtil, UserUtil>();
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
 			services.AddScoped<IFirebaseService, FirebaseService>();
 			services.AddScoped<IEventPublisher, EventPublisher>();
@@ -90,6 +92,8 @@ namespace ExpenseAssistant.Infrastructure
             services.AddTransient<CheckBudgetTimeJob>();
             services.AddTransient<CheckAdvertiseTimeJob>();
             services.AddTransient<CheckEventTimeJob>();
+            services.AddTransient<CheckPeriodicTransactionJob>();
+            services.AddTransient<CheckUserLastAccessTimeJob>();
         }
     }
 }
