@@ -1,11 +1,6 @@
-using ExpenseAssistant.Application.DTOs.Responses.Statistics;
-using ExpenseAssistant.Application.Queries.AdminStatistic;
-using ExpenseAssistant.Application.Utils.StaticFunction;
-using Microsoft.EntityFrameworkCore;
-
 namespace ExpenseAssistant.Application.Handlers.Statisticss.RevenueStatistic
 {
-    public class RevenueStatisticQueryHandler : IRequestHandler<RevenueStatisticQuery, RevenueStatisticResponse>
+	public class RevenueStatisticQueryHandler : IRequestHandler<RevenueStatisticQuery, RevenueStatisticResponse>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<RevenueStatisticQueryHandler> _logger;
