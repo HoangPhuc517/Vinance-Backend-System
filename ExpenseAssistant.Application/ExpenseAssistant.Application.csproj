@@ -19,6 +19,7 @@
   <ItemGroup>
     <Folder Include="Commands\Subscriptions\" />
     <Folder Include="Handlers\Subscriptions\" />
+    <Folder Include="Queries\Subscriptions\" />
   </ItemGroup>
 
 </Project>
