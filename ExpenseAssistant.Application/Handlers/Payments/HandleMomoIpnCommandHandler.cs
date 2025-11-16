@@ -1,6 +1,7 @@
 using ExpenseAssistant.Application.Commands.Payments;
 using ExpenseAssistant.Application.DTOs.Requests.PayOS;
 using ExpenseAssistant.Application.DTOs.Responses.PayOS;
+using ExpenseAssistant.Domain.Enums.Payment;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace ExpenseAssistant.Application.Handlers.Payments
@@ -104,6 +105,7 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 					StartDate = startDate,
 					EndDate = endDate,
 					IsAutoRenew = false,
+					Source = PaymentSource.Momo.ToString(),
 					CreatedTime = DateTimeOffset.UtcNow,
 					LastUpdatedTime = DateTimeOffset.UtcNow
 				};

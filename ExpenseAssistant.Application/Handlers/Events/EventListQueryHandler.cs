@@ -25,7 +25,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
                 var endLocal = DateTime.ParseExact(filter.EndDate, "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture);
                 startDate = new DateTimeOffset(startLocal, TimeSpan.FromHours(7)).ToUniversalTime();
                 endDate = new DateTimeOffset(endLocal.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
-            }
+            }  
 
             var eventRepo = UnitOfWork.GetRepository<Event>();
 

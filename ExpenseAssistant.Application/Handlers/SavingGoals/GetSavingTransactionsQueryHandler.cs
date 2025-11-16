@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
-using ExpenseAssistant.Application.Queries.SavingGoals;
-using Microsoft.AspNetCore.Http;
+﻿using ExpenseAssistant.Application.Queries.SavingGoals;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {
@@ -30,11 +28,14 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 												.FirstOrDefaultAsync(s => s.Id == request.Id && s.UserId == userId) ?? throw new BaseException(StatusCodes.Status404NotFound, "Không tìm thấy phần tiết kiệm này của bạn");
 
 				var filter = request.Filter;
+				var fromDate = DateTimeHelper.ParseToUtc(filter.FromDate);
+				var toDate = DateTimeHelper.ParseToUtc(filter.ToDate);
+				
 				var trans = await _unitOfWork.GetRepository<Transaction>().GetPaginationWithIncludesAsync(
 					keyword: filter.Keyword,
 					predicate: ts => ts.UserId == userId && ts.SavingGoalId == saving.Id &&
-						(!filter.FromDate.HasValue || ts.CreatedTime >= filter.FromDate.Value) &&
-						(!filter.ToDate.HasValue || ts.CreatedTime <= filter.ToDate.Value),
+						(!fromDate.HasValue || ts.CreatedTime >= fromDate.Value) &&
+						(!toDate.HasValue || ts.CreatedTime <= toDate.Value),
 					pageIndex: filter.PageIndex,
 					pageSize: filter.PageSize,
 					orderBy: sg => sg.CreatedTime,

@@ -1,3 +1,6 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+
 namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
 {
 	public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
@@ -21,6 +24,9 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
 
             builder.Property(s => s.Description)
                 .HasMaxLength(500);
+
+            builder.Property(s => s.Features)
+                .IsRequired();
 
             builder.Property(s => s.IsActive)
                 .IsRequired()

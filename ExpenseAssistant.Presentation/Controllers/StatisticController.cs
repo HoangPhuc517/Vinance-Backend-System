@@ -36,5 +36,6 @@
             var result = await sender.Send(query);
             return Ok(result);
         }
+
     }
 }

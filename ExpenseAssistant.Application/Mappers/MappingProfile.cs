@@ -63,6 +63,8 @@ namespace ExpenseAssistant.Application.Mappers
                     })
                     .ToList());
 
+            CreateMap<ExpenseListEntityResponse, ExpenseListResponse>();
+
             #endregion
 
             #region Budget Mappings
@@ -120,13 +122,23 @@ namespace ExpenseAssistant.Application.Mappers
 			.ForMember(dest => dest.TotalSavingAmount,
 				opt => opt.MapFrom(src => src.Amount));
 
-			CreateMap<CreateSavingGoalRequest, SavingGoal>();
+			CreateMap<CreateSavingGoalRequest, SavingGoal>()
+				.ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate.ToUniversalTime()))
+				.ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate.ToUniversalTime()));
             CreateMap<UpdateSavingGoalRequest, SavingGoal>()
 				.ForMember(dest => dest.SavingTypeId, opt => opt.Condition(src => src.SavingTypeId.HasValue))
 				.ForMember(dest => dest.TargetAmount, opt => opt.Condition(src => src.TargetAmount.HasValue))
 				.ForMember(dest => dest.Note, opt => opt.Condition(src => src.Note != null))
-				.ForMember(dest => dest.StartDate, opt => opt.Condition(src => src.StartDate.HasValue))
-				.ForMember(dest => dest.EndDate, opt => opt.Condition(src => src.EndDate.HasValue))
+				.ForMember(dest => dest.StartDate, opt => 
+				{
+					opt.PreCondition(src => src.StartDate.HasValue);
+					opt.MapFrom(src => src.StartDate!.Value.ToUniversalTime());
+				})
+				.ForMember(dest => dest.EndDate, opt => 
+				{
+					opt.PreCondition(src => src.EndDate.HasValue);
+					opt.MapFrom(src => src.EndDate!.Value.ToUniversalTime());
+				})
 				.ForMember(dest => dest.Status, opt => opt.Condition(src => src.Status.HasValue));
 
             CreateMap<Transaction, GetSavingTransactionsResponse>();
@@ -200,6 +212,14 @@ namespace ExpenseAssistant.Application.Mappers
             #region Debt Mappings
             CreateMap<Debt, DebtItem>();
             CreateMap<BasePaginatedList<Debt>, BasePaginatedList<DebtItem>>();
+			#endregion
+
+			#region Membership Statistic Mappings
+			CreateMap<User, Buyer>().ReverseMap();
+			CreateMap<Plan, Subscription>().ReverseMap();
+			CreateMap<Membership, MembershipStatisticResponse>()
+                .ForMember(dest => dest.buyer, opt => opt.MapFrom(src => src.User))
+                .ForMember(dest => dest.plan, opt => opt.MapFrom(src => src.Subscription));
             #endregion
         }
     }

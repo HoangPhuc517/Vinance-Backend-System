@@ -1,0 +1,37 @@
+[
+  {
+    "Id": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeee01",
+    "Title": "Khuyến mãi đặc biệt",
+    "Description": "Giảm 50% cho gói Premium trong tháng này",
+    "ImageUrl": "https://via.placeholder.com/800x400?text=Promotion",
+    "RedirectUrl": "https://vinance.com/promotion",
+    "StartDate": "2024-01-01T00:00:00Z",
+    "EndDate": "2024-12-31T23:59:59Z",
+    "Status": "Active",
+    "ClickCount": 0,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeee02",
+    "Title": "Tính năng mới",
+    "Description": "Khám phá tính năng quản lý ngân sách thông minh",
+    "ImageUrl": "https://via.placeholder.com/800x400?text=New+Feature",
+    "RedirectUrl": "https://vinance.com/features",
+    "StartDate": "2024-01-01T00:00:00Z",
+    "EndDate": "2024-12-31T23:59:59Z",
+    "Status": "Active",
+    "ClickCount": 0,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
+

@@ -39,6 +39,8 @@
             builder.HasIndex(t => t.TransactionId);
             builder.HasIndex(t => t.UserId);
             builder.HasIndex(t => t.Type);
+            builder.HasIndex(t => t.IsPaid);
+            builder.HasIndex(t => t.Owner);
         }
     }
 }

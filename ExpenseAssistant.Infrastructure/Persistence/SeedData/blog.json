@@ -1,0 +1,78 @@
+[
+  {
+    "Id": "bbbbbbbb-1111-1111-1111-111111111111",
+    "Title": "Cách quản lý tài chính cá nhân hiệu quả",
+    "ContentJson": "{\"blocks\":[{\"type\":\"paragraph\",\"data\":{\"text\":\"Quản lý tài chính cá nhân là một kỹ năng quan trọng giúp bạn đạt được các mục tiêu tài chính dài hạn.\"}},{\"type\":\"header\",\"data\":{\"text\":\"Lập ngân sách\",\"level\":2}},{\"type\":\"paragraph\",\"data\":{\"text\":\"Bước đầu tiên là lập ngân sách chi tiết cho từng tháng.\"}}]}",
+    "ContentHtml": "<h1>Cách quản lý tài chính cá nhân hiệu quả</h1><p>Quản lý tài chính cá nhân là một kỹ năng quan trọng giúp bạn đạt được các mục tiêu tài chính dài hạn.</p><h2>Lập ngân sách</h2><p>Bước đầu tiên là lập ngân sách chi tiết cho từng tháng.</p>",
+    "IsPublished": true,
+    "ThumbnailUrl": "https://example.com/images/blog/finance-management.jpg",
+    "CategoryId": "22222222-0001-0001-0001-000000000001",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-01T08:00:00Z",
+    "LastUpdatedTime": "2024-10-15T10:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "bbbbbbbb-2222-2222-2222-222222222222",
+    "Title": "10 mẹo tiết kiệm tiền mỗi ngày",
+    "ContentJson": "{\"blocks\":[{\"type\":\"paragraph\",\"data\":{\"text\":\"Tiết kiệm tiền không phải là điều khó khăn nếu bạn biết cách áp dụng những mẹo nhỏ sau đây.\"}},{\"type\":\"list\",\"data\":{\"items\":[\"Ghi chép mọi khoản chi tiêu\",\"Đặt mục tiêu tiết kiệm cụ thể\",\"Tự nấu ăn thay vì ăn ngoài\"]}}]}",
+    "ContentHtml": "<h1>10 mẹo tiết kiệm tiền mỗi ngày</h1><p>Tiết kiệm tiền không phải là điều khó khăn nếu bạn biết cách áp dụng những mẹo nhỏ sau đây.</p><ul><li>Ghi chép mọi khoản chi tiêu</li><li>Đặt mục tiêu tiết kiệm cụ thể</li><li>Tự nấu ăn thay vì ăn ngoài</li></ul>",
+    "IsPublished": true,
+    "ThumbnailUrl": "https://example.com/images/blog/saving-tips.jpg",
+    "CategoryId": "33333333-0001-0001-0001-000000000001",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-05T09:00:00Z",
+    "LastUpdatedTime": "2024-10-18T14:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "bbbbbbbb-3333-3333-3333-333333333333",
+    "Title": "Đầu tư thông minh cho người mới bắt đầu",
+    "ContentJson": "{\"blocks\":[{\"type\":\"paragraph\",\"data\":{\"text\":\"Đầu tư là cách tốt nhất để tăng trưởng tài sản của bạn theo thời gian.\"}},{\"type\":\"header\",\"data\":{\"text\":\"Các loại đầu tư cơ bản\",\"level\":2}},{\"type\":\"paragraph\",\"data\":{\"text\":\"Có nhiều cách đầu tư khác nhau như cổ phiếu, trái phiếu, bất động sản.\"}}]}",
+    "ContentHtml": "<h1>Đầu tư thông minh cho người mới bắt đầu</h1><p>Đầu tư là cách tốt nhất để tăng trưởng tài sản của bạn theo thời gian.</p><h2>Các loại đầu tư cơ bản</h2><p>Có nhiều cách đầu tư khác nhau như cổ phiếu, trái phiếu, bất động sản.</p>",
+    "IsPublished": true,
+    "ThumbnailUrl": "https://example.com/images/blog/investment-guide.jpg",
+    "CategoryId": "11111111-0003-0003-0003-000000000003",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-10T10:00:00Z",
+    "LastUpdatedTime": "2024-10-20T11:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "bbbbbbbb-4444-4444-4444-444444444444",
+    "Title": "Cách tránh nợ nần và quản lý nợ hiệu quả",
+    "ContentJson": "{\"blocks\":[{\"type\":\"paragraph\",\"data\":{\"text\":\"Nợ nần có thể trở thành gánh nặng nếu không được quản lý đúng cách.\"}},{\"type\":\"header\",\"data\":{\"text\":\"Nguyên tắc quản lý nợ\",\"level\":2}},{\"type\":\"paragraph\",\"data\":{\"text\":\"Luôn ưu tiên trả nợ lãi suất cao trước, và tránh vay mới khi chưa trả hết nợ cũ.\"}}]}",
+    "ContentHtml": "<h1>Cách tránh nợ nần và quản lý nợ hiệu quả</h1><p>Nợ nần có thể trở thành gánh nặng nếu không được quản lý đúng cách.</p><h2>Nguyên tắc quản lý nợ</h2><p>Luôn ưu tiên trả nợ lãi suất cao trước, và tránh vay mới khi chưa trả hết nợ cũ.</p>",
+    "IsPublished": true,
+    "ThumbnailUrl": "https://example.com/images/blog/debt-management.jpg",
+    "CategoryId": "55555555-0001-0001-0001-000000000001",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-12T11:00:00Z",
+    "LastUpdatedTime": "2024-10-22T15:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "bbbbbbbb-5555-5555-5555-555555555555",
+    "Title": "Bài viết nháp - Chưa xuất bản",
+    "ContentJson": "{\"blocks\":[{\"type\":\"paragraph\",\"data\":{\"text\":\"Đây là bài viết nháp, chưa được xuất bản.\"}}]}",
+    "ContentHtml": "<p>Đây là bài viết nháp, chưa được xuất bản.</p>",
+    "IsPublished": false,
+    "ThumbnailUrl": "https://example.com/images/blog/draft.jpg",
+    "CategoryId": "22222222-0002-0002-0002-000000000002",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-20T14:00:00Z",
+    "LastUpdatedTime": "2024-10-20T14:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
+

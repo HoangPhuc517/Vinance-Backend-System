@@ -1,0 +1,51 @@
+[
+  {
+    "Id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01",
+    "Name": "Sinh nhật bạn",
+    "Amount": 500000,
+    "Note": "Quà sinh nhật cho bạn thân",
+    "StartDate": "2024-10-20T00:00:00Z",
+    "EndDate": "2024-10-20T23:59:59Z",
+    "Status": "NotStarted",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-10T00:00:00Z",
+    "LastUpdatedTime": "2024-10-10T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa02",
+    "Name": "Du lịch Đà Lạt",
+    "Amount": 5000000,
+    "Note": "Chuyến du lịch 3 ngày 2 đêm",
+    "StartDate": "2024-11-01T00:00:00Z",
+    "EndDate": "2024-11-03T23:59:59Z",
+    "Status": "NotStarted",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-15T00:00:00Z",
+    "LastUpdatedTime": "2024-10-15T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa03",
+    "Name": "Lễ hội Halloween",
+    "Amount": 300000,
+    "Note": "Chi phí mua đồ trang trí và đồ chơi",
+    "StartDate": "2024-10-31T00:00:00Z",
+    "EndDate": "2024-10-31T23:59:59Z",
+    "Status": "Active",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-25T00:00:00Z",
+    "LastUpdatedTime": "2024-10-25T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
+

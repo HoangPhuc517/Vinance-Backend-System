@@ -1,0 +1,63 @@
+[
+  {
+    "Id": "aaaaaaaa-1111-1111-1111-111111111111",
+    "DOB": "1995-05-15T00:00:00Z",
+    "Gender": "Female",
+    "Salary": 15000000,
+    "Location": "Hồ Chí Minh",
+    "Job": "Software Developer",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-01T08:00:00Z",
+    "LastUpdatedTime": "2024-10-15T10:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "aaaaaaaa-2222-2222-2222-222222222222",
+    "DOB": "1990-08-20T00:00:00Z",
+    "Gender": "Male",
+    "Salary": 20000000,
+    "Location": "Hà Nội",
+    "Job": "Business Analyst",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-02T09:00:00Z",
+    "LastUpdatedTime": "2024-10-18T14:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "aaaaaaaa-3333-3333-3333-333333333333",
+    "DOB": "1998-12-10T00:00:00Z",
+    "Gender": "Male",
+    "Salary": 12000000,
+    "Location": "Đà Nẵng",
+    "Job": "Marketing Specialist",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-03T10:00:00Z",
+    "LastUpdatedTime": "2024-10-16T16:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "aaaaaaaa-4444-4444-4444-444444444444",
+    "DOB": "1985-03-25T00:00:00Z",
+    "Gender": "Male",
+    "Salary": 25000000,
+    "Location": "Hồ Chí Minh",
+    "Job": "System Administrator",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-10-01T06:00:00Z",
+    "LastUpdatedTime": "2024-10-19T12:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
+
