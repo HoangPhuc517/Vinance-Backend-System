@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Domain.Enums.Budget;
-
-namespace ExpenseAssistant.Application.Handlers.Budgets
+﻿namespace ExpenseAssistant.Application.Handlers.Budgets
 {
     public class CreateBudgetCommandHandler(ILogger<CreateBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, IMapper mapper) : IRequestHandler<CreateBudgetCommand, Guid>
     {

@@ -1,0 +1,59 @@
+[
+  {
+    "Id": "cccccccc-cccc-cccc-cccc-cccccccccc01",
+    "Key": "LockoutEnabled",
+    "Value": "true",
+    "ValueType": "bool",
+    "Category": "Security",
+    "Description": "Bật khóa tài khoản",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "cccccccc-cccc-cccc-cccc-cccccccccc02",
+    "Key": "MaxFailedAttempts",
+    "Value": "5",
+    "ValueType": "int",
+    "Category": "Security",
+    "Description": "Số lần nhập sai tối đa",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "cccccccc-cccc-cccc-cccc-cccccccccc03",
+    "Key": "LockoutMinutes",
+    "Value": "5",
+    "ValueType": "int",
+    "Category": "Security",
+    "Description": "Thời gian khóa tài khoản (phút)",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "cccccccc-cccc-cccc-cccc-cccccccccc04",
+    "Key": "SystemMaintenanceMode",
+    "Value": "false",
+    "ValueType": "bool",
+    "Category": "System",
+    "Description": "Chế độ bảo trì",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
+

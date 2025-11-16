@@ -25,13 +25,22 @@
             builder.Property(t => t.EstimateDate)
                 .IsRequired(false);
 
+            builder.Property(t => t.IsPaid)
+                .IsRequired();
+
+            builder.Property(t => t.TransactionId)
+                .IsRequired();
+
             builder.HasOne(t => t.User)
                 .WithMany(t => t.Debts)
                 .HasForeignKey(t => t.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.HasIndex(t => t.TransactionId);
             builder.HasIndex(t => t.UserId);
             builder.HasIndex(t => t.Type);
+            builder.HasIndex(t => t.IsPaid);
+            builder.HasIndex(t => t.Owner);
         }
     }
 }

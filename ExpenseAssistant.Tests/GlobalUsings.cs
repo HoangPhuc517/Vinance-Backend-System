@@ -1,0 +1,24 @@
+﻿global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
+global using FluentAssertions;
+global using Xunit;
+global using Moq;
+global using ExpenseAssistant.Application.DTOs.Requests.Statistics;
+global using ExpenseAssistant.Application.Queries.AdminStatistic;
+global using ExpenseAssistant.Application.Handlers.Statisticss.RevenueStatistic;
+global using ExpenseAssistant.Domain.Entities;
+global using ExpenseAssistant.Domain.Interfaces.UnitOfWork;
+global using ExpenseAssistant.Infrastructure;
+global using ExpenseAssistant.Infrastructure.Persistence;
+global using ExpenseAssistant.Tests.Base;
+global using ExpenseAssistant.Tests.Testing.Builders;
+global using ExpenseAssistant.Tests.Testing.Factories;
+global using ExpenseAssistant.Tests.Testing.Utils;
+global using System.Linq.Expressions;
+global using ExpenseAssistant.Domain.Enums.Advertise;
+global using ExpenseAssistant.Tests.Testing.Builders.Base;
+global using ExpenseAssistant.Domain.Bases;
+global using System.Text.Json.Nodes;
+global using ExpenseAssistant.Domain.Enums.Budget;
+global using ExpenseAssistant.Domain.Enums.Event;
+ 

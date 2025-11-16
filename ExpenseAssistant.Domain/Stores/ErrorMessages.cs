@@ -103,5 +103,9 @@ namespace ExpenseAssistant.Domain.Stores
         public const string ErrorMessageInvalidPeriodicTransactionDate = "Ngày kết thúc không được nhỏ hơn hoặc bằng ngày bắt đầu.";
 		public const string ErrorMessageOnlyEndDateOrNumberOfRepetitions = "Chỉ được nhập ngày kết thúc hoặc số lần lặp lại.";
         #endregion
+
+        #region Debt Error
+        public const string ErrorMessageUpdateDebtAmount = "Số tiền không thể nhỏ hơn tổng tiền đã trả!";
+        #endregion
     }
 }

@@ -1,5 +1,22 @@
 ﻿namespace ExpenseAssistant.Infrastructure.Persistence
 {
+	internal class ParameterReplacer : ExpressionVisitor
+    {
+        private readonly ParameterExpression _oldParameter;
+        private readonly ParameterExpression _newParameter;
+
+        public ParameterReplacer(ParameterExpression oldParameter, ParameterExpression newParameter)
+        {
+            _oldParameter = oldParameter;
+            _newParameter = newParameter;
+        }
+
+        protected override Expression VisitParameter(ParameterExpression node)
+        {
+            return node == _oldParameter ? _newParameter : base.VisitParameter(node);
+        }
+    }
+
     public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         protected readonly DatabaseContext _context;
@@ -91,6 +108,7 @@
              string? keyword = null,
             Expression<Func<T, bool>>? predicate = null,
             Func<IQueryable<T>, IQueryable<T>>? includes = null,
+            IEnumerable<Expression<Func<T, string?>>>? searchInNavigationProperties = null,
             int pageIndex = 1,
             int pageSize = 10,
             Expression<Func<T, object>>? orderBy = null,
@@ -103,25 +121,48 @@
             if (predicate != null)
                 query = query.Where(predicate);
 
+            if (includes != null)
+                query = includes(query);
+
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 var parameter = Expression.Parameter(typeof(T), "x");
+                Expression? combined = null;
+
+                var keywordLower = keyword.ToLower();
+                var keywordExpr = Expression.Constant(keywordLower);
+                var toLowerMethod = typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)!;
+                var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) })!;
 
                 var properties = typeof(T).GetProperties()
-                    .Where(p => p.PropertyType == typeof(string));
-
-                Expression? combined = null;
+                    .Where(p => p.PropertyType == typeof(string))
+                    .ToList();
 
                 foreach (var prop in properties)
                 {
                     var propertyAccess = Expression.Property(parameter, prop);
                     var nullCheck = Expression.NotEqual(propertyAccess, Expression.Constant(null));
-                    var containsMethod = typeof(string).GetMethod(nameof(string.Contains), new[] { typeof(string) })!;
-                    var keywordExpr = Expression.Constant(keyword);
-                    var containsExpr = Expression.Call(propertyAccess, containsMethod, keywordExpr);
+                    var toLowerExpr = Expression.Call(propertyAccess, toLowerMethod);
+                    var containsExpr = Expression.Call(toLowerExpr, containsMethod, keywordExpr);
                     var finalExpr = Expression.AndAlso(nullCheck, containsExpr);
 
                     combined = combined == null ? finalExpr : Expression.OrElse(combined, finalExpr);
+                }
+
+                if (searchInNavigationProperties != null)
+                {
+                    foreach (var navPropExpr in searchInNavigationProperties)
+                    {
+                        var visitor = new ParameterReplacer(navPropExpr.Parameters[0], parameter);
+                        var replacedBody = visitor.Visit(navPropExpr.Body);
+                        
+                        var nullCheck = Expression.NotEqual(replacedBody, Expression.Constant(null));
+                        var toLowerExpr = Expression.Call(replacedBody, toLowerMethod);
+                        var containsExpr = Expression.Call(toLowerExpr, containsMethod, keywordExpr);
+                        var finalExpr = Expression.AndAlso(nullCheck, containsExpr);
+
+                        combined = combined == null ? finalExpr : Expression.OrElse(combined, finalExpr);
+                    }
                 }
 
                 if (combined != null)
@@ -130,9 +171,6 @@
                     query = query.Where(lambda);
                 }
             }
-
-            if (includes != null)
-                query = includes(query);
 
             var totalCount = await query.CountAsync();
 

@@ -1,0 +1,75 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=vinance;Username=postgres;Password=YOUR_POSTGRES_PASSWORD"
+  },
+  "Gemini": {
+    "ApiKey": "YOUR_GEMINI_API_KEY",
+    "ModelId": "gemini-2.5-flash",
+    "Endpoint": "generateContent",
+    "BaseAddress": "https://generativelanguage.googleapis.com/v1beta/models"
+  },
+  "JWT": {
+    "ValidIssuer": "Back_End",
+    "ValidAudience": "Identity",
+    "Secret": "YOUR_JWT_SECRET_KEY",
+    "AccessTokenExpirationMinutes": 15,
+    "RefreshTokenExpirationDays": 7,
+    "RememberMeRefreshTokenExpirationDays": 30
+  },
+  "SpeedSMS": {
+    "RootURL": "https://api.speedsms.vn/index.php",
+    "AccessToken": "YOUR_SPEEDSMS_ACCESS_TOKEN",
+    "Type": 5,
+    "SenderID": "YOUR_SENDER_ID"
+  },
+  "Whisper": {
+    "ModelPath": "https://router.huggingface.co/hf-inference/models/openai/whisper-large-v3",
+    "Secret": "YOUR_HUGGINGFACE_SECRET"
+  },
+  "Facebook": {
+    "AppId": "YOUR_FACEBOOK_APP_ID",
+    "AppSecret": "YOUR_FACEBOOK_APP_SECRET",
+    "RedirectUri": "https://localhost:7263/api/auth/facebook-callback"
+  },
+  "Google": {
+    "ClientId": "YOUR_GOOGLE_CLIENT_ID",
+    "ClientSecret": "YOUR_GOOGLE_CLIENT_SECRET"
+  },
+  "RSASettings": {
+    "PrivateKeyPath": "YOUR_RSA_PRIVATE_KEY_PATH",
+    "PublicKeyPath": "YOUR_RSA_PUBLIC_KEY_PATH"
+  },
+  "OCRSetting": {
+    "OCRUrl": "https://ocr-module-l1rn.onrender.com/ocr"
+  },
+  "CloudinarySettings": {
+    "CloudName": "YOUR_CLOUDINARY_CLOUD_NAME",
+    "ApiKey": "YOUR_CLOUDINARY_API_KEY",
+    "ApiSecret": "YOUR_CLOUDINARY_API_SECRET"
+  },
+  "PayOS": {
+    "ClientId": "YOUR_PAYOS_CLIENT_ID",
+    "ApiKey": "YOUR_PAYOS_API_KEY",
+    "ChecksumKey": "YOUR_PAYOS_CHECKSUM_KEY",
+    "BaseUrl": "vinance"
+  },
+  "Momo": {
+    "accessKey": "YOUR_MOMO_ACCESS_KEY",
+    "secretKey": "YOUR_MOMO_SECRET_KEY",
+    "partnerCode": "MOMO",
+    "baseUrl": "https://test-payment.momo.vn/v2/gateway/api/create",
+    "redirectUrl": "vinance://payment-return",
+    "ipnUrl": "https://your-domain.com/api/payment/webhook/momo",
+    "requestType": "payWithMethod",
+    "autoCapture": true,
+    "lang": "vi"
+  }
+}
+

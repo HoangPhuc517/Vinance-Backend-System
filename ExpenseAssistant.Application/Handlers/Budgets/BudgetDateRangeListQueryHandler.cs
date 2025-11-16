@@ -1,46 +1,36 @@
 ﻿using ExpenseAssistant.Application.Queries.Budget;
-using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.Budgets
 {
-    public class BudgetDateRangeListQueryHandler(ILogger<BudgetDateRangeListQueryHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork) : IRequestHandler<BudgetDateRangeListQuery, List<GetBudgetDateRangeResponse>>
+    public class BudgetDateRangeListQueryHandler(IUserContextService userContextService, IUnitOfWork unitOfWork) : IRequestHandler<BudgetDateRangeListQuery, List<GetBudgetDateRangeResponse>>
     {
-        private ILogger<BudgetDateRangeListQueryHandler> Logger => logger;
         private IUserContextService UserContextService => userContextService;
         private IUnitOfWork UnitOfWork => unitOfWork;
 
         public async Task<List<GetBudgetDateRangeResponse>> Handle(BudgetDateRangeListQuery request, CancellationToken cancellationToken)
         {
-            try
-            {
-                Guid? userId = UserContextService.GetUserId();
-                if (userId == null || userId == Guid.Empty)
-                    throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+            Guid? userId = UserContextService.GetUserId();
+            if (userId == null || userId == Guid.Empty)
+                throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
-                var allActiveBudgets = await UnitOfWork.GetRepository<Budget>()
-                    .Entities
-                    .AsNoTracking()
-                    .Where(s =>
-                        s.UserId == userId &&
-                        s.EndDate > DateTimeOffset.UtcNow &&
-                        !s.DeletedTime.HasValue)
-                    .Select(b => new GetBudgetDateRangeResponse { StartDate = b.StartDate, EndDate = b.EndDate })
-                    .OrderBy(b => b.StartDate)
-                    .ThenBy(b => b.EndDate)
-                    .ToListAsync(cancellationToken);
+            var allActiveBudgets = await UnitOfWork.GetRepository<Budget>()
+                .Entities
+                .AsNoTracking()
+                .Where(s =>
+                    s.UserId == userId &&
+                    s.EndDate > DateTimeOffset.UtcNow &&
+                    !s.DeletedTime.HasValue)
+                .Select(b => new GetBudgetDateRangeResponse { StartDate = b.StartDate, EndDate = b.EndDate })
+                .OrderBy(b => b.StartDate)
+                .ThenBy(b => b.EndDate)
+                .ToListAsync(cancellationToken);
 
-                if (allActiveBudgets.Count == 0)
-                    throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageBudgetNotFound);
+            if (allActiveBudgets.Count == 0)
+                throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageBudgetNotFound);
 
-                var response = MergeContainedRanges(allActiveBudgets);
+            var response = MergeContainedRanges(allActiveBudgets);
 
-                return response;
-            } 
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, "Failed to get BudgetDateRangeList. {Message}", ex.Message);
-                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
-            }
+            return response;
         }
 
         private static List<GetBudgetDateRangeResponse> MergeContainedRanges(IEnumerable<GetBudgetDateRangeResponse> ranges)
