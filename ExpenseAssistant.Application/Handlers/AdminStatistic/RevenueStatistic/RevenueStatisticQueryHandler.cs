@@ -96,21 +96,18 @@ namespace ExpenseAssistant.Application.Handlers.AdminStatistic.RevenueStatistic
 
                 var dailyRevenues = new List<DailyRevenue>();
 
-                var currentDate = fromDate.Value.UtcDateTime.Date;
-                var endDateDate = toDate.Value.UtcDateTime.Date;
+                var currentDate = fromDate.Value;
+                var endDateDate = toDate.Value;
 
                 while (currentDate <= endDateDate)
                 {
-                    var dayStart = new DateTimeOffset(currentDate, TimeSpan.Zero);
-                    var dayEnd = new DateTimeOffset(currentDate.AddDays(1).AddTicks(-1), TimeSpan.Zero);
-
                     var dayRevenue = currentMemberships
-                        .Where(m => m.CreatedTime >= dayStart && m.CreatedTime <= dayEnd)
+                        .Where(m => m.CreatedTime.Date == currentDate.Date)
                         .Sum(m => m.Subscription.Price);
 
                     dailyRevenues.Add(new DailyRevenue
                     {
-                        Date = dayStart,
+                        Date = currentDate,
                         Revenue = dayRevenue
                     });
 

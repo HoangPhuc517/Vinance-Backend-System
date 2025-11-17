@@ -35,6 +35,7 @@
 
             // Update budget properties
             budget.Note = updateBudgetRequest.Note;
+            budget.CategoryId = updateBudgetRequest.CategoryId;
             budget.Amount = updateBudgetRequest.Amount;
             budget.StartDate = new DateTimeOffset(updateBudgetRequest.StartDate.Date).ToUniversalTime();
             budget.EndDate = new DateTimeOffset(updateBudgetRequest.EndDate.Date.AddDays(1).AddTicks(-1)).ToUniversalTime();
