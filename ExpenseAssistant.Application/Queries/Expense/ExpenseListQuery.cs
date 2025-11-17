@@ -1,6 +1,6 @@
 ﻿namespace ExpenseAssistant.Application.Queries.Expense
 {
-    public class ExpenseListQuery : IRequest<BasePaginatedList<ExpenseListResponse>>
+    public class ExpenseListQuery : IRequest<OverviewTransactionReponse>
     {
         public ExpenseRequest expenseRequest { get; set; }
         public ExpenseListQuery(ExpenseRequest expenseRequest)
