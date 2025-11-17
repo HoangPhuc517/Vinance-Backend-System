@@ -1,5 +1,3 @@
-using ExpenseAssistant.Application.Handlers.AdminStatistic.RevenueStatistic;
-
 namespace ExpenseAssistant.Tests.Application.AdminStatistic
 {
     public class RevenueStatisticQueryHandlerTests : BaseTest
