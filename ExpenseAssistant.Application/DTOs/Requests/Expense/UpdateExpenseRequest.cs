@@ -10,5 +10,10 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
         [Column(TypeName = "decimal(18,2)")]
         [Range(0.01, double.MaxValue, ErrorMessage = "Số tiền phải lớn hơn 0.")]
         public decimal Amount { get; set; }
+
+        [Required(ErrorMessage = "Ngày giao dịch là bắt buộc.")]
+        [DataType(DataType.Date)]
+        [NotFutureDate]
+        public string TransactionDate { get; set; }
     }
 }

@@ -29,4 +29,12 @@
         public DateTimeOffset TransactionDate { get; set; }
         public IList<Transaction> Expenses { get; set; } = new List<Transaction>();
     }
+
+    public class OverviewTransactionReponse
+    {
+        public decimal TotalIn { get; set; } = 0;
+        public decimal TotalOut { get; set;} = 0;
+        public decimal Balance { get; set; } = 0;
+        public BasePaginatedList<ExpenseListResponse> PaginatedTransactionList { get; set; } = new();
+    }
 }

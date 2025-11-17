@@ -5,6 +5,6 @@
         Expense,
         Income,
         Saving,
-        Detbt
+        Debt
     }
 }
