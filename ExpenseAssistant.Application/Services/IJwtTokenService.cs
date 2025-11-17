@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿using ExpenseAssistant.Application.DTOs.Responses.Auth;
+using System.Security.Claims;
 
 namespace ExpenseAssistant.Application.Services
 {
@@ -7,5 +8,7 @@ namespace ExpenseAssistant.Application.Services
 		Task<string> GenerateJwtToken(User user);
 		Task<string> GenerateRefreshToken(User user, bool rememberMe = false);
 		ClaimsPrincipal? GetPrincipalFromExpiredToken(string token);
+		Task<AuthenResponse> RefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default);
+		Task RevokeRefreshTokenAsync(User user);
 	}
 }

@@ -5,7 +5,7 @@ global using Xunit;
 global using Moq;
 global using ExpenseAssistant.Application.DTOs.Requests.Statistics;
 global using ExpenseAssistant.Application.Queries.AdminStatistic;
-global using ExpenseAssistant.Application.Handlers.Statisticss.RevenueStatistic;
+global using ExpenseAssistant.Application.Handlers.AdminStatistic.RevenueStatistic;
 global using ExpenseAssistant.Domain.Entities;
 global using ExpenseAssistant.Domain.Interfaces.UnitOfWork;
 global using ExpenseAssistant.Infrastructure;

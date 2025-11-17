@@ -1,14 +1,19 @@
 ﻿
+using ExpenseAssistant.Application.DTOs.Responses.Auth;
+
 namespace ExpenseAssistant.Infrastructure.Services
 {
 	public class JwtTokenService : IJwtTokenService
 	{
 		private readonly JwtOptions _jwtSettings;
 		private readonly UserManager<User> _userManager;
-		public JwtTokenService(IOptions<JwtOptions> jwtSettings, UserManager<User> userManager)
+		private readonly DatabaseContext _dbContext;
+
+		public JwtTokenService(IOptions<JwtOptions> jwtSettings, UserManager<User> userManager, DatabaseContext dbContext)
 		{
 			_jwtSettings = jwtSettings.Value;
-			_userManager = userManager; 
+			_userManager = userManager;
+			_dbContext = dbContext;
 		}
 		public async Task<string> GenerateJwtToken(User user)
 		{
@@ -42,7 +47,6 @@ namespace ExpenseAssistant.Infrastructure.Services
 
 		public async Task<string> GenerateRefreshToken(User user, bool rememberMe = false)
 		{
-
 			var randomNumber = new byte[64];
 			using var rng = RandomNumberGenerator.Create();
 			rng.GetBytes(randomNumber);
@@ -52,15 +56,22 @@ namespace ExpenseAssistant.Infrastructure.Services
 			if (initToken != null)
 			{
 				await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshToken");
-				await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
 			}
 
-			int expirationDays = rememberMe 
-				? _jwtSettings.RememberMeRefreshTokenExpirationDays 
-				: _jwtSettings.RefreshTokenExpirationDays;
+			var existingExpiryTimeString = await _userManager.GetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
+			var isNewToken = string.IsNullOrEmpty(existingExpiryTimeString);
+
+			if (isNewToken)
+			{
+				int expirationDays = rememberMe 
+					? _jwtSettings.RememberMeRefreshTokenExpirationDays 
+					: _jwtSettings.RefreshTokenExpirationDays;
+
+				var expiryTime = DateTime.UtcNow.AddDays(expirationDays);
+				await _userManager.SetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime", expiryTime.ToString("O"));
+			}
 
 			await _userManager.SetAuthenticationTokenAsync(user, "Default", "RefreshToken", refreshToken);
-			await _userManager.SetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime", DateTime.UtcNow.AddDays(expirationDays).ToString("O"));
 
 			return refreshToken;
 		}
@@ -86,6 +97,77 @@ namespace ExpenseAssistant.Infrastructure.Services
 			}
 
 			return principal;
+		}
+
+		public async Task<AuthenResponse> RefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default)
+		{
+			if (string.IsNullOrWhiteSpace(refreshToken))
+			{
+				throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageTokenRequired);
+			}
+
+			var userToken = await _dbContext.Set<IdentityUserToken<Guid>>()
+				.FirstOrDefaultAsync(
+					ut => ut.LoginProvider == "Default" 
+						&& ut.Name == "RefreshToken" 
+						&& ut.Value == refreshToken,
+					cancellationToken);
+
+			if (userToken == null)
+			{
+				throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageInvalidRefreshToken);
+			}
+
+			var user = await _userManager.FindByIdAsync(userToken.UserId.ToString());
+			if (user == null)
+			{
+				throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageInvalidRefreshToken);
+			}
+
+			if (user.DeletedTime.HasValue)
+			{
+				throw new InvalidOperationException(ErrorMessages.ErrorMessageUserDeleted);
+			}
+
+			if (user.IsActive != true)
+			{
+				throw new InvalidOperationException(ErrorMessages.ErrorMessageUserIsUnactive);
+			}
+
+			var expiryTimeString = await _userManager.GetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
+			if (string.IsNullOrEmpty(expiryTimeString))
+			{
+				throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageInvalidRefreshToken);
+			}
+
+			if (DateTime.TryParse(expiryTimeString, out var expiryTime))
+			{
+				if (DateTime.UtcNow > expiryTime)
+				{
+					await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshToken");
+					await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
+					throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageExpiredRefreshToken);
+				}
+			}
+
+
+			string newAccessToken = await GenerateJwtToken(user);
+			string newRefreshToken = await GenerateRefreshToken(user);
+			await _userManager.UpdateAsync(user);
+
+			return new AuthenResponse
+			{
+				AccessToken = newAccessToken,
+				RefreshToken = newRefreshToken,
+				Require2FA = false,
+				Message = SuccessMessages.SUCCESS
+			};
+		}
+
+		public async Task RevokeRefreshTokenAsync(User user)
+		{
+			await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshToken");
+			await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
 		}
 	}
 }

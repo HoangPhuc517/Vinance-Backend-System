@@ -9,6 +9,8 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageIncorrectPassword = "Mật khẩu đã nhập không đúng.";
 		public const string ErrorMessageUserDeleted = "Tài khoản đã bị xóa.";
 		public const string ErrorMessageUserIsUnactive = "Tài khoản đã bị ban.";
+		public const string ErrorMessageInvalidRefreshToken = "Refresh token không hợp lệ.";
+		public const string ErrorMessageExpiredRefreshToken = "Refresh token đã hết hạn.";
 		#endregion
 		public const string ErrorMessageUnauthorized = "Bạn chưa đăng nhập.";
 		#region Create Object Error
