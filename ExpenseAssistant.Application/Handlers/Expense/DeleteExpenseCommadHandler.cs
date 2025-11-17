@@ -45,21 +45,6 @@
 
                 var amount = expense.Amount;
 
-                if (expense.EventId.HasValue)
-                {
-                    var eventEntity = await _unitOfWork.GetRepository<Event>()
-                        .Entities
-                        .FirstOrDefaultAsync(e => e.Id == expense.EventId.Value
-                                               && e.UserId == userId
-                                               && !e.DeletedTime.HasValue,
-                                           cancellationToken);
-
-                    if (eventEntity != null)
-                    {
-                        eventEntity.Amount -= amount;
-                        await _unitOfWork.GetRepository<Event>().UpdateAsync(eventEntity);
-                    }
-                }
 
                 if (expense.SavingGoalId.HasValue)
                 {

@@ -51,7 +51,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<BasePaginatedList<ExpenseListResponse>>> GetExpenseList([FromQuery] ExpenseRequest request)
+        public async Task<ActionResult<OverviewTransactionReponse>> GetExpenseList([FromQuery] ExpenseRequest request)
         {
             var query = new ExpenseListQuery(request);
             var result = await sender.Send(query);

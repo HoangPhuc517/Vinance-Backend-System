@@ -78,10 +78,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                         throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventInValid);
                     }
 
-                    eventEntity.Amount += param.Amount;
-
-                    await _unitOfWork.GetRepository<Event>().UpdateAsync(eventEntity);
-
                 }
 
                 if (param.SavingGoalId.HasValue)
