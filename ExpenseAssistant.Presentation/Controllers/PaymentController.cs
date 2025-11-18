@@ -1,8 +1,7 @@
 ﻿using ExpenseAssistant.Application.Commands.Payments;
 using ExpenseAssistant.Application.DTOs.Requests.Momo;
 using ExpenseAssistant.Application.DTOs.Requests.PayOS;
-using ExpenseAssistant.Domain.Bases;
-using ExpenseAssistant.Domain.Options;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
@@ -12,11 +11,13 @@ namespace ExpenseAssistant.Presentation.Controllers
 	{
 		private readonly ISender sender;
 		private readonly IPayOSService _payOSService;
+		private readonly PaymentReturnOptions _paymentReturnOptions;
 		
-		public PaymentController(ISender sender, IPayOSService payOSService)
+		public PaymentController(ISender sender, IPayOSService payOSService, IOptions<PaymentReturnOptions> paymentReturnOptions)
 		{
 			this.sender = sender;
 			_payOSService = payOSService;
+			_paymentReturnOptions = paymentReturnOptions.Value;
 		}
 
 		[HttpPost("{id}/payos")]
@@ -61,5 +62,45 @@ namespace ExpenseAssistant.Presentation.Controllers
 
 			return Ok(response);
 		}
+
+		[HttpGet("return/momo")]
+		[AllowAnonymous]
+		public IActionResult HandleMomoReturn([FromQuery] MomoReturnQuery query)
+		{
+			var isSuccess = query.ResultCode == 0;
+
+			var redirectUrl = BuildRedirectUrl(isSuccess, new Dictionary<string, string?>
+			{
+				["provider"] = "momo",
+				["resultCode"] = query.ResultCode?.ToString(),
+				["message"] = query.Message,
+				["orderId"] = query.OrderId,
+				["requestId"] = query.RequestId,
+				["transId"] = query.TransId?.ToString()
+			});
+
+			return Redirect(redirectUrl);
+		}
+
+		private string BuildRedirectUrl(bool isSuccess, Dictionary<string, string?> extraQuery)
+		{
+			var baseUrl = isSuccess ? _paymentReturnOptions.SuccessUrl : _paymentReturnOptions.CancelUrl;
+
+			if (string.IsNullOrWhiteSpace(baseUrl))
+			{
+				throw new BaseException(StatusCodes.Status500InternalServerError, "Payment return URL is not configured.");
+			}
+
+			var filtered = extraQuery
+				.Where(kvp => !string.IsNullOrWhiteSpace(kvp.Value))
+				.ToDictionary(kvp => kvp.Key, kvp => kvp.Value!);
+
+			filtered["status"] = isSuccess ? "success" : "cancel";
+
+			return filtered.Count > 0
+				? QueryHelpers.AddQueryString(baseUrl, filtered)
+				: baseUrl;
+		}
+
 	}
 }

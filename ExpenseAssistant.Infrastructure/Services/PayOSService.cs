@@ -1,5 +1,7 @@
 ﻿using ExpenseAssistant.Application.DTOs.Requests.PayOS;
 using ExpenseAssistant.Application.DTOs.Responses.PayOS;
+using ExpenseAssistant.Domain.Options;
+using Microsoft.Extensions.Options;
 using Net.payOS;
 using Net.payOS.Types;
 
@@ -9,11 +11,13 @@ namespace ExpenseAssistant.Infrastructure.Services
 	{
 		private readonly PayOS _payOS;
 		private readonly PayOSOptions _payOSOptions;
+		private readonly PaymentReturnOptions _paymentReturnOptions;
 
-		public PayOSService(PayOS payOS, IOptions<PayOSOptions> payOSOptions)
+		public PayOSService(PayOS payOS, IOptions<PayOSOptions> payOSOptions, IOptions<PaymentReturnOptions> paymentReturnOptions)
 		{
 			_payOS = payOS;
 			_payOSOptions = payOSOptions.Value;
+			_paymentReturnOptions = paymentReturnOptions.Value;
 		}
 
 		public async Task<string> ConfirmWebhook(string webhookURL)
@@ -27,8 +31,8 @@ namespace ExpenseAssistant.Infrastructure.Services
 			ItemData item = new ItemData(subname, quantity, price);
 			List<ItemData> items = new List<ItemData> { item };
 
-			var returnSuccessUrl = $"{_payOSOptions.BaseUrl}://payment-success";
-			var returnCancelledUrl = $"{_payOSOptions.BaseUrl}://payment-cancelled";
+			var returnSuccessUrl = $"{_paymentReturnOptions.SuccessUrl}";
+			var returnCancelledUrl = $"{_paymentReturnOptions.CancelUrl}";
 
 			var expiredAt = DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds();
 
