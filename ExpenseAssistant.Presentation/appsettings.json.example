@@ -35,8 +35,7 @@
   },
   "Facebook": {
     "AppId": "YOUR_FACEBOOK_APP_ID",
-    "AppSecret": "YOUR_FACEBOOK_APP_SECRET",
-    "RedirectUri": "https://localhost:7263/api/auth/facebook-callback"
+    "AppSecret": "YOUR_FACEBOOK_APP_SECRET"
   },
   "Google": {
     "ClientId": "YOUR_GOOGLE_CLIENT_ID",
@@ -54,18 +53,21 @@
     "ApiKey": "YOUR_CLOUDINARY_API_KEY",
     "ApiSecret": "YOUR_CLOUDINARY_API_SECRET"
   },
+  "PaymentReturn": {
+    "SuccessUrl": "vinance://payment-success",
+    "CancelUrl": "vinance://payment-cancel"
+  },
   "PayOS": {
     "ClientId": "YOUR_PAYOS_CLIENT_ID",
     "ApiKey": "YOUR_PAYOS_API_KEY",
-    "ChecksumKey": "YOUR_PAYOS_CHECKSUM_KEY",
-    "BaseUrl": "vinance"
+    "ChecksumKey": "YOUR_PAYOS_CHECKSUM_KEY"
   },
   "Momo": {
     "accessKey": "YOUR_MOMO_ACCESS_KEY",
     "secretKey": "YOUR_MOMO_SECRET_KEY",
     "partnerCode": "MOMO",
     "baseUrl": "https://test-payment.momo.vn/v2/gateway/api/create",
-    "redirectUrl": "vinance://payment-return",
+    "redirectUrl": "https://your-domain.com/api/payment/return/momo",
     "ipnUrl": "https://your-domain.com/api/payment/webhook/momo",
     "requestType": "payWithMethod",
     "autoCapture": true,
