@@ -6,12 +6,10 @@ namespace ExpenseAssistant.Infrastructure.Background
     public class BackgroundWorker : BackgroundService
     {
         private readonly IBackgroundTaskQueue _taskQueue;
-        private readonly IServiceProvider _serviceProvider;
 
-        public BackgroundWorker(IBackgroundTaskQueue taskQueue, IServiceProvider serviceProvider)
+        public BackgroundWorker(IBackgroundTaskQueue taskQueue)
         {
             _taskQueue = taskQueue;
-            _serviceProvider = serviceProvider;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -20,8 +18,14 @@ namespace ExpenseAssistant.Infrastructure.Background
             {
                 var workItem = await _taskQueue.DequeueAsync(stoppingToken);
 
-                using var scope = _serviceProvider.CreateScope();
-                await workItem(stoppingToken);
+                try
+                {
+                    await workItem(stoppingToken);
+                }
+                catch (ObjectDisposedException)
+                {
+                    break;
+                }
             }
         }
     }

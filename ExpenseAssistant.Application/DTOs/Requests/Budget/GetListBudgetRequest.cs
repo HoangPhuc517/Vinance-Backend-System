@@ -4,8 +4,8 @@
     {
         public Guid? CategoryId { get; set; }
         [Required]
-        public string StartDate { get; set; }
+        public string StartDate { get; set; } = string.Empty;
         [Required]
-        public string EndDate { get; set; }
+        public string EndDate { get; set; } = string.Empty;
     }
 }

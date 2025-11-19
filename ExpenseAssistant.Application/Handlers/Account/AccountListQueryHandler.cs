@@ -1,7 +1,9 @@
 ﻿
+using System.Linq.Expressions;
+
 namespace ExpenseAssistant.Application.Handlers.Account
 {
-    public class AccountListQueryHandler : IRequestHandler<AccountListQuery, BasePaginatedList<AccountResponse>>
+    public class AccountListQueryHandler : IRequestHandler<AccountListQuery, BasePaginatedList<GetListAccountResponse>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
@@ -12,27 +14,36 @@ namespace ExpenseAssistant.Application.Handlers.Account
             _mapper = mapper;
             _logger = logger;
         }
-        public async Task<BasePaginatedList<AccountResponse>> Handle(AccountListQuery request, CancellationToken cancellationToken)
+        public async Task<BasePaginatedList<GetListAccountResponse>> Handle(AccountListQuery request, CancellationToken cancellationToken)
         {
             try
             {
                 var repo = _unitOfWork.GetRepository<User>();
                 var param = request.AccountRequest;
+
+                Expression<Func<User, object>> orderBy = param.SortBy switch
+                {
+                    AccountSortBy.FullName => x => x.FullName!,
+                    AccountSortBy.CreatedTime => x => x.CreatedTime,
+                    _ => x => x.CreatedTime
+                };
+
                 var pagingEntity = await repo.GetPaginationWithIncludesAsync(
                                             keyword: param.Keyword,
                                             predicate: a => 
-                                                (param.Status == null ||
-                                                (param.Status == AccountStatus.Active && !a.DeletedTime.HasValue) ||
-                                                (param.Status == AccountStatus.Deleted && a.DeletedTime.HasValue)) 
-                                             && (param.UserId == null || a.Id == param.UserId),
+                                                    (param.IsActive == null || a.IsActive == param.IsActive)
+                                                    &&
+                                                    (param.EmailConfirmed == null || a.EmailConfirmed == param.EmailConfirmed)
+                                                    &&
+                                                    (param.TwoFactorEnabled == null || a.TwoFactorEnabled == param.TwoFactorEnabled),
                                             includes: a => a.Include(u => u.Profile),
                                             pageIndex: param.PageIndex,
                                             pageSize: param.PageSize,
-                                            orderBy: a => a.FullName,
-                                            isDescending: param.OrderByNameDes.Value,
+                                            orderBy: orderBy,
+                                            isDescending: param.IsDescending,
                                             cancellationToken: cancellationToken);
 
-                var result = _mapper.Map<BasePaginatedList<AccountResponse>>(pagingEntity);
+                var result = _mapper.Map<BasePaginatedList<GetListAccountResponse>>(pagingEntity);
 
                 return result;
             }
