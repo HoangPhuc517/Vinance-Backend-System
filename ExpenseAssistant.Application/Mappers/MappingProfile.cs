@@ -23,6 +23,12 @@ namespace ExpenseAssistant.Application.Mappers
                 .ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Profile.Location))
                 .ForMember(dest => dest.Job, opt => opt.MapFrom(src => src.Profile.Job))
                 .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => !src.DeletedTime.HasValue));
+
+            CreateMap<User, GetListAccountResponse>()
+                .ForMember(dest => dest.DOB, opt => opt.MapFrom(src => src.Profile.DOB))
+                .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Profile.Gender))
+                .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => !src.DeletedTime.HasValue));
+
             CreateMap<UpdateAccountRequest, User>()
                 .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.FullName))
                 .ForPath(dest => dest.Profile.DOB, opt => opt.MapFrom(src => src.DOB))

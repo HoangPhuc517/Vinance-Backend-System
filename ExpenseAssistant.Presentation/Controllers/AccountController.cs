@@ -9,7 +9,7 @@ namespace ExpenseAssistant.Presentation.Controllers
     {
         [Authorize(Roles = "Admin")]
         [HttpGet]
-        public async Task<ActionResult<BasePaginatedList<AccountResponse>>> GetAccountList([FromQuery] AccountRequest request)
+        public async Task<ActionResult<BasePaginatedList<GetListAccountResponse>>> GetAccountList([FromQuery] AccountRequest request)
         {
             var query = new AccountListQuery(request);
             var result = await sender.Send(query);

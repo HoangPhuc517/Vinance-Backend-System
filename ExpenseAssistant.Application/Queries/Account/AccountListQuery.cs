@@ -2,7 +2,7 @@
 
 namespace ExpenseAssistant.Application.Queries.Account
 {
-    public class AccountListQuery : IRequest<BasePaginatedList<AccountResponse>>
+    public class AccountListQuery : IRequest<BasePaginatedList<GetListAccountResponse>>
     {
         public AccountRequest AccountRequest { get; set; }
         public AccountListQuery(AccountRequest accountRequest)

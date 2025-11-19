@@ -3,8 +3,10 @@
     public class AccountRequest : BaseGetListRequest
     {
         public string? Keyword { get; set; }
-        public Guid? UserId { get; set; }
-        public AccountStatus? Status { get; set; }
-        public bool? OrderByNameDes { get; set; } = false;
+        public bool? IsActive { get; set; }
+        public AccountSortBy SortBy{ get; set; } = AccountSortBy.CreatedTime;
+        public bool? EmailConfirmed { get; set; }
+        public bool? TwoFactorEnabled { get; set; }
+        public bool IsDescending { get; set; } = true;
     }
 }

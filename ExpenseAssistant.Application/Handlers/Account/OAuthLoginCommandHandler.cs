@@ -32,7 +32,14 @@ namespace ExpenseAssistant.Application.Handlers.Account
 			else
 			{
 				ValidateUserStatus(user);
-				await UpdateOAuthUserInfo(user, request.Provider, providerId, picture);
+
+                if (!user.IsActive)
+                {
+                    user.IsActive = true;
+                }
+				user.LastAccessTime = DateTime.UtcNow;
+
+                await UpdateOAuthUserInfo(user, request.Provider, providerId, picture);
 			}
 
 
@@ -153,11 +160,6 @@ namespace ExpenseAssistant.Application.Handlers.Account
 			if (user.DeletedTime.HasValue)
 			{
 				throw new BaseException(StatusCodes.Status403Forbidden, ErrorMessages.ErrorMessageUserDeleted);
-			}
-
-			if (user.IsActive != true)
-			{
-				throw new BaseException(StatusCodes.Status403Forbidden, ErrorMessages.ErrorMessageUserIsUnactive);
 			}
 		}
 
