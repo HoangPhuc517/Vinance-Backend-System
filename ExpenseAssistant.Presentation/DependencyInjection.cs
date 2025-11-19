@@ -16,6 +16,7 @@
 			services.Configure<CloudinaryOptions>(configuration.GetSection(CloudinaryOptions.SectionName));
 			services.Configure<PayOSOptions>(configuration.GetSection(PayOSOptions.SectionName));
 			services.Configure<MomoOptions>(configuration.GetSection(MomoOptions.SectionName));
+			services.Configure<PaymentReturnOptions>(configuration.GetSection(PaymentReturnOptions.SectionName));
 
             // Bind options from .env
             services.Configure<SendGridOptions>(options =>
