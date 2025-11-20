@@ -51,9 +51,9 @@
 				throw new InvalidOperationException(ErrorMessages.ErrorMessageUserDeleted);
 			}
 
-			if (user.IsActive != true)
+			if (!user.IsActive)
 			{
-				throw new InvalidOperationException(ErrorMessages.ErrorMessageUserIsUnactive);
+				user.IsActive = true;
 			}
 
 			var result = await _signInManager.PasswordSignInAsync(user, request.LoginRequest.Password, false, lockoutEnabled);
@@ -68,6 +68,8 @@
 				string token = await _jwtTokenService.GenerateJwtToken(user);
 				string refreshToken = await _jwtTokenService.GenerateRefreshToken(user, request.LoginRequest.RememberMe);
 				await _userManager.UpdateAsync(user);
+				user.LastAccessTime = DateTime.UtcNow;
+                await _unitOfWork.SaveAsync();
 
 				return new AuthenResponse
 				{
@@ -88,8 +90,10 @@
 				var code = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultPhoneProvider);
 
 				var message = await _smsService.SendTwoFactorCodeAsync(user.PhoneNumber, code);
+                user.LastAccessTime = DateTime.UtcNow;
+                await _unitOfWork.SaveAsync();
 
-				return new AuthenResponse
+                return new AuthenResponse
 				{
 					Require2FA = true,
 					Message = message

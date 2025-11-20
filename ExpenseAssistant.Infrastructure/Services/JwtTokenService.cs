@@ -129,11 +129,6 @@ namespace ExpenseAssistant.Infrastructure.Services
 				throw new InvalidOperationException(ErrorMessages.ErrorMessageUserDeleted);
 			}
 
-			if (user.IsActive != true)
-			{
-				throw new InvalidOperationException(ErrorMessages.ErrorMessageUserIsUnactive);
-			}
-
 			var expiryTimeString = await _userManager.GetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
 			if (string.IsNullOrEmpty(expiryTimeString))
 			{
@@ -151,11 +146,13 @@ namespace ExpenseAssistant.Infrastructure.Services
 			}
 
 
-			string newAccessToken = await GenerateJwtToken(user);
+            string newAccessToken = await GenerateJwtToken(user);
 			string newRefreshToken = await GenerateRefreshToken(user);
 			await _userManager.UpdateAsync(user);
+			user.LastAccessTime = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync(cancellationToken);
 
-			return new AuthenResponse
+            return new AuthenResponse
 			{
 				AccessToken = newAccessToken,
 				RefreshToken = newRefreshToken,

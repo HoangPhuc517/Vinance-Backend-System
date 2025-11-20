@@ -26,6 +26,7 @@
 
                 foreach (var user in users)
                 {
+                    user.IsActive = false;
                     var userPeriodicTransactions = await periodicTransactionRepo
                         .Entities
                         .Where(p => p.UserId == user.Id && !p.DeletedTime.HasValue && p.IsActive)
