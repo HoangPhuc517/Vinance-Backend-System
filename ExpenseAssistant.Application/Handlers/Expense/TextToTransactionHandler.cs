@@ -25,7 +25,7 @@
 
             var personalCategories = await _unitOfWork.GetRepository<PersonalCategory>()
                 .Entities
-                .Where(c => !c.ParentId.HasValue)
+                .Where(c => !c.ParentId.HasValue && c.UserId == userId)
                 .ToListAsync(cancellationToken);
 
 

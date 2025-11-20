@@ -1,4 +1,9 @@
 ﻿
+using System.Linq;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
+
 namespace ExpenseAssistant.Presentation.Controllers
 {
 	[Route("api/sepay")]
@@ -6,9 +11,16 @@ namespace ExpenseAssistant.Presentation.Controllers
 	public class SePayController : ControllerBase
 	{
 		private readonly ISePayService _sePayService;
-		public SePayController(ISePayService sePayService)
+		private readonly ILogger<SePayController> _logger;
+		private readonly ISender _sender;
+		public SePayController(
+			ISePayService sePayService,
+			ILogger<SePayController> logger,
+			ISender sender)
 		{
 			_sePayService = sePayService;
+			_logger = logger;
+			_sender = sender;
 		}
 
 		[HttpGet("authorize")]
@@ -16,7 +28,78 @@ namespace ExpenseAssistant.Presentation.Controllers
 		{
 			var authorizationUrl = _sePayService.GetAuthorizationUrl();
 
-			return Ok(authorizationUrl);
+			return Ok(new {oauthUrl = authorizationUrl});
+		}
+
+		[AllowAnonymous]
+		[HttpPost("webhooks/transactions")]
+		public IActionResult ReceiveTransactionWebhook([FromBody] SePayTransactionWebhookRequest payload)
+		{
+			if (!ModelState.IsValid)
+			{
+				var errors = ModelState.Values
+					.SelectMany(v => v.Errors)
+					.Select(e => e.ErrorMessage)
+					.Where(message => !string.IsNullOrWhiteSpace(message))
+					.ToList();
+
+				return BadRequest(new
+				{
+					status = "error",
+					message = "Invalid payload.",
+					errors
+				});
+			}
+
+			_logger.LogInformation("Received SePay transaction webhook {@Payload}", payload);
+
+			return Ok(new
+			{
+				status = "success",
+				message = "Webhook received successfully",
+				data = new
+				{
+					id = payload.Id,
+					transferType = payload.TransferType,
+					transferAmount = payload.TransferAmount,
+					referenceCode = payload.ReferenceCode
+				}
+			});
+		}
+
+		[Authorize]
+		[HttpPost("accounts/link")]
+		public async Task<IActionResult> LinkBankAccount([FromBody] SePayLinkBankAccountRequest request)
+		{
+			if (!ModelState.IsValid)
+			{
+				var errors = ModelState.Values
+					.SelectMany(v => v.Errors)
+					.Select(e => e.ErrorMessage)
+					.ToArray();
+
+				return BadRequest(new
+				{
+					status = "error",
+					message = "Invalid request payload.",
+					errors
+				});
+			}
+
+			var result = await _sender.Send(new LinkBankAccountCommand(request));
+			return Ok(new
+			{
+				status = "success",
+				message = "Bank account linked successfully",
+				data = new
+				{
+					bankId = result.BankId,
+					bankAccountId = result.BankAccountId,
+					bankName = result.BankName,
+					accountNumber = result.AccountNumber,
+					subNumber = result.SubNumber
+				}
+			});
 		}
 
 		[HttpPost("callback")]
@@ -214,7 +297,17 @@ namespace ExpenseAssistant.Presentation.Controllers
 			try
 			{
 				var response = await _sePayService.CreateWebhookAsync(accessToken, request);
-				return Ok(response);
+				return Ok(new
+				{
+					status = "success",
+					message = string.IsNullOrWhiteSpace(response.Message)
+						? "Webhook created successfully"
+						: response.Message,
+					data = new
+					{
+						id = response.Id
+					}
+				});
 			}
 			catch (Exception ex)
 			{
@@ -234,7 +327,17 @@ namespace ExpenseAssistant.Presentation.Controllers
 			try
 			{
 				var response = await _sePayService.UpdateWebhookAsync(accessToken, webhookId, request);
-				return Ok(response);
+				return Ok(new
+				{
+					status = "success",
+					message = string.IsNullOrWhiteSpace(response.Message)
+						? "Webhook updated successfully"
+						: response.Message,
+					data = new
+					{
+						id = response.Id
+					}
+				});
 			}
 			catch (Exception ex)
 			{
@@ -254,7 +357,17 @@ namespace ExpenseAssistant.Presentation.Controllers
 			try
 			{
 				var response = await _sePayService.DeleteWebhookAsync(accessToken, webhookId);
-				return Ok(response);
+				return Ok(new
+				{
+					status = "success",
+					message = string.IsNullOrWhiteSpace(response.Message)
+						? "Webhook deleted successfully"
+						: response.Message,
+					data = new
+					{
+						id = webhookId
+					}
+				});
 			}
 			catch (Exception ex)
 			{

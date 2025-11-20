@@ -2,6 +2,7 @@
 using ExpenseAssistant.Application.DTOs.Requests.SystemConfigs;
 using ExpenseAssistant.Application.DTOs.Responses.Debt;
 using ExpenseAssistant.Application.DTOs.Responses.Subscription;
+using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -111,6 +112,7 @@ namespace ExpenseAssistant.Application.Mappers
 
             #region SavingGoals Mappings
             CreateMap<SavingType, SavingTypeDetail>();
+            CreateMap<SavingType, SavingTypeResponse>();
             CreateMap<SavingGoal, GetOwnSavingGoalResponse>()
                 .ForMember(dest => dest.SavingType, opt => opt.MapFrom(src => src.SavingType));
 

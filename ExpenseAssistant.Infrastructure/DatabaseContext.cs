@@ -27,6 +27,7 @@ namespace ExpenseAssistant.Infrastructure
         public virtual DbSet<SystemConfig> SystemConfigs { get; set; }
         public virtual DbSet<Debt> Debts { get; set; }
         public virtual DbSet<PeriodicTransaction> PeriodicTransactions { get; set; }
+        public virtual DbSet<Bank> Banks { get; set; }
         #endregion
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -65,6 +66,7 @@ namespace ExpenseAssistant.Infrastructure
 			modelBuilder.ApplyConfiguration(new SystemConfiguration());
 			modelBuilder.ApplyConfiguration(new DebtConfiguration());
 			modelBuilder.ApplyConfiguration(new PeriodicTransactionConfiguration());
+            modelBuilder.ApplyConfiguration(new BankConfiguration());
 			#endregion
 		}
 	}
