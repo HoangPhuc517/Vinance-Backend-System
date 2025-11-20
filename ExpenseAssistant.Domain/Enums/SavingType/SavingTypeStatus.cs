@@ -3,6 +3,6 @@
 	public enum  SavingTypeStatus
 	{
 		Active,
-		Inactive
+		InActive
 	}
 }
