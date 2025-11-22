@@ -5,6 +5,8 @@
         public decimal TotalBalance { get; set; } = 0;
         public decimal IncomeThisMonth { get; set; } = 0;
         public decimal ExpenseThisMonth { get; set; } = 0;
+        public decimal MaxIncomeAmount { get; set; } = 0;
+        public decimal MaxExpenseAmount { get; set; } = 0;
         public List<SavingGoalRender> SavingGoals { get; set; } = new List<SavingGoalRender>();
         public List<PeriodOfDate> Chart { get; set; } = new List<PeriodOfDate>();
         public List<CategoriesTop> CategoriesTops { get; set; } = new List<CategoriesTop>();

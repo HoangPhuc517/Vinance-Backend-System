@@ -1,8 +1,6 @@
 ﻿using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
-using ExpenseAssistant.Domain.Entities;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 
 namespace ExpenseAssistant.Infrastructure.Services
 {

@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Domain.Enums.Report;
-
-namespace ExpenseAssistant.Application.DTOs.Requests.Reports
+﻿namespace ExpenseAssistant.Application.DTOs.Requests.Reports
 {
     public class ReportRequest
     {

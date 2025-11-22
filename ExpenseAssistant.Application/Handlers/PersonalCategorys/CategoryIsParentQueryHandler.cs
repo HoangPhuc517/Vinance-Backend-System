@@ -39,7 +39,7 @@
                 // Lọc theo Type nếu có
                 if (request.CategoryType != null)
                 {
-                    if (request.CategoryType == GetCateType.Detbt)
+                    if (request.CategoryType == GetCateType.Debt)
                     {
                         defaultQuery = defaultQuery.Where(c => c.Type == CategoryType.Borrow.ToString()
                                                               || c.Type == CategoryType.Lend.ToString()
@@ -82,7 +82,7 @@
                 // Lọc theo Type nếu có
                 if (request.CategoryType != null)
                 {
-                    if (request.CategoryType == GetCateType.Detbt)
+                    if (request.CategoryType == GetCateType.Debt)
                     {
                         personalQuery = personalQuery.Where(c => c.Type == CategoryType.Borrow.ToString() 
                                                               || c.Type == CategoryType.Lend.ToString()

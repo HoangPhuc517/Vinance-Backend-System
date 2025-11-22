@@ -1,7 +1,4 @@
-﻿
-using ExpenseAssistant.Application.Utils.Interface;
-
-namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
+﻿namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
     public class CreatePersonalCategoryCommandHandler : IRequestHandler<CreatePersonalCategoryCommand, Guid>
     {
@@ -29,7 +26,13 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
-                var personalCategory = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
+                var personalCategory = await _categoryLookupService.GetCategoriesByUserIdAsync(userId)
+                                     ?? Enumerable.Empty<CategoryLookupResponse>();
+
+                if (personalCategory.Any(c => c.Name == param.Name))
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
+                }
 
                 if (personalCategory.Any(c => c.Name == param.Name))
                 {
