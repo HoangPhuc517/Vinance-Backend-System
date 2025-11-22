@@ -1,6 +1,3 @@
-
-using ExpenseAssistant.Tests.Testing.Builders.Base;
-
 namespace ExpenseAssistant.Tests.Testing.Builders
 {
     public class SystemConfigBuilder : BaseEntityBuilder<SystemConfig>

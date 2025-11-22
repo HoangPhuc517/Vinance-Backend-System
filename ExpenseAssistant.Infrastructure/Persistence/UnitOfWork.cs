@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Infrastructure.Persistence
+﻿using Microsoft.EntityFrameworkCore.Storage;
+
+namespace ExpenseAssistant.Infrastructure.Persistence
 {
     public class UnitOfWork(DatabaseContext dbContext) : IUnitOfWork
     {
@@ -6,11 +8,19 @@
         private readonly DatabaseContext _dbContext = dbContext;
         public void BeginTransaction()
         {
+            if (_dbContext.Database.IsInMemory())
+            {
+                return;
+            }
             _dbContext.Database.BeginTransaction();
         }
 
         public void CommitTransaction()
         {
+            if (_dbContext.Database.IsInMemory())
+            {
+                return;
+            }
             _dbContext.Database.CommitTransaction();
         }
 
@@ -33,6 +43,10 @@
 
         public void RollBack()
         {
+            if (_dbContext.Database.IsInMemory())
+            {
+                return;
+            }
             _dbContext.Database.RollbackTransaction();
         }
 

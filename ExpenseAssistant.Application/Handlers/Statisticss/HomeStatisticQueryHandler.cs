@@ -1,8 +1,4 @@
-﻿
-using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Enums.SavingGoal;
-
-namespace ExpenseAssistant.Application.Handlers.Statisticss
+﻿namespace ExpenseAssistant.Application.Handlers.Statisticss
 {
     public class HomeStatisticQueryHandler : IRequestHandler<HomeStatisticQuery, HomeStatisticResponse>
     {
@@ -177,6 +173,9 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
                             .Sum(e => e.Amount),
                     };
                     result.Chart.Add(periodOfDate);
+
+                    result.MaxIncomeAmount = result.Chart.Max(c => c.Income);
+                    result.MaxExpenseAmount = result.Chart.Max(c => c.Expense);
                 }
 
                 return result;

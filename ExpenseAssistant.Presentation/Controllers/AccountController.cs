@@ -30,5 +30,12 @@ namespace ExpenseAssistant.Presentation.Controllers
             var command = new UpdateAccountCommand(updateRequest);
             await sender.Send(command);
         }
+
+        [HttpPut("current/avatar")]
+        public async Task UploadAvatar(IFormFile avatar)
+        {
+            var command = new UploadAvatarCommand(avatar);
+            await sender.Send(command);
+        }
     }
 }
