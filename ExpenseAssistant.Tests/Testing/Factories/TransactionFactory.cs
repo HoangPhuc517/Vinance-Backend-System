@@ -3,60 +3,63 @@ namespace ExpenseAssistant.Tests.Testing.Factories
 {
 	public static class TransactionFactory
 	{
-		public static Transaction CreateDefault(User user, Guid categoryId, decimal? amount = null)
+		public static Transaction CreateDefault(Guid userId, Guid categoryId, decimal? amount = null, DateTimeOffset? date = null)
 		{
 			return new TransactionBuilder()
-				.WithUser(user)
+				.WithUserId(userId)
 				.WithCategoryId(categoryId)
 				.WithAmount(amount ?? 100000)
-				.WithTransactionDate(DateTimeOffset.UtcNow)
+				.WithTransactionDate(date ?? DateTimeOffset.UtcNow)
 				.Build();
 		}
 
-		public static Transaction CreateWithSavingGoal(User user, Guid categoryId, SavingGoal savingGoal, decimal? amount = null)
+		public static Transaction CreateWithSavingId(Guid userId, Guid categoryId, Guid savingGoalId, decimal? amount = null, DateTimeOffset? date = null)
 		{
 			return new TransactionBuilder()
-				.WithUser(user)
+				.WithUserId(userId)
 				.WithCategoryId(categoryId)
-				.WithSavingGoal(savingGoal)
+				.WithSavingGoalId(savingGoalId)
 				.WithAmount(amount ?? 100000)
-				.WithTransactionDate(DateTimeOffset.UtcNow)
-				.Build();
+                .WithTransactionDate(date ?? DateTimeOffset.UtcNow)
+                .Build();
 		}
 
-		public static Transaction CreateWithEvent(User user, Guid categoryId, Event eventEntity, decimal? amount = null)
+		public static Transaction CreateWithEvent(Guid userId, Guid categoryId, Guid eventId, decimal? amount = null, DateTimeOffset? date = null)
 		{
 			return new TransactionBuilder()
-				.WithUser(user)
+				.WithUserId(userId)
 				.WithCategoryId(categoryId)
-				.WithEvent(eventEntity)
+				.WithEventId(eventId)
 				.WithAmount(amount ?? 100000)
-				.WithTransactionDate(DateTimeOffset.UtcNow)
-				.Build();
+                .WithTransactionDate(date ?? DateTimeOffset.UtcNow)
+                .Build();
 		}
 
-		public static Transaction CreateWithDebt(User user, Guid categoryId, Debt debt, decimal? amount = null)
+		public static Transaction CreateWithDebt(Guid userId, Guid categoryId, Guid debtId, decimal? amount = null, DateTimeOffset? date = null)
 		{
 			return new TransactionBuilder()
-				.WithUser(user)
+				.WithUserId(userId)
 				.WithCategoryId(categoryId)
-				.WithDebt(debt)
+				.WithDebtId(debtId)
 				.WithAmount(amount ?? 100000)
-				.WithTransactionDate(DateTimeOffset.UtcNow)
-				.Build();
+                .WithTransactionDate(date ?? DateTimeOffset.UtcNow)
+                .Build();
 		}
 
-		public static List<Transaction> CreateMany(User user, Guid categoryId, int count, decimal? amount = null)
+		public static List<Transaction> CreateMany(Guid userId, Guid categoryId, int count, decimal? amount = null, Guid? savingId = null, Guid? eventId = null, Guid? debtId = null)
 		{
 			var transactions = new List<Transaction>();
 			var baseDate = DateTimeOffset.UtcNow;
 			for (int i = 0; i < count; i++)
 			{
 				transactions.Add(new TransactionBuilder()
-					.WithUser(user)
+					.WithUserId(userId)
 					.WithCategoryId(categoryId)
 					.WithAmount(amount ?? 100000)
 					.WithTransactionDate(baseDate.AddDays(-i))
+					.WithSavingGoalId(savingId)
+					.WithEventId(eventId)
+					.WithDebtId(debtId)
 					.Build());
 			}
 			return transactions;

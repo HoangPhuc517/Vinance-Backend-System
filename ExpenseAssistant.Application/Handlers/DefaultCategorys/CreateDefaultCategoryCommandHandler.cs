@@ -22,7 +22,7 @@
                                                                      && !c.DeletedTime.HasValue,
                                                                      cancellationToken);
 
-                if (duplicateCategory) throw new BaseException(StatusCodes.Status400BadRequest, "Tên danh mục đã tồn tại");
+                if (duplicateCategory) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
 
                 if (param.ParentId != null)
                 {

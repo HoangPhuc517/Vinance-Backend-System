@@ -1,9 +1,4 @@
 ﻿using ExpenseAssistant.Application.Background;
-using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Enums.Category.Functions;
-using ExpenseAssistant.Domain.Enums.Event;
-using ExpenseAssistant.Domain.Enums.SavingGoal;
-using ExpenseAssistant.Domain.Events;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {

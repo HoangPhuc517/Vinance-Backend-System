@@ -1,17 +1,12 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
-using ExpenseAssistant.Application.Utils.Interface;
-
-namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
+﻿namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
 {
     public class UpdateDefaultCategoryCommandHandler : IRequestHandler<UpdateDefaultCategoryCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ICategoryUtil _categoryLookupService;
         private readonly IUserContextService _userContextService;
-        public UpdateDefaultCategoryCommandHandler(IUnitOfWork unitOfWork, ICategoryUtil categoryLookupService, IUserContextService userContextService)
+        public UpdateDefaultCategoryCommandHandler(IUnitOfWork unitOfWork, IUserContextService userContextService)
         {
             _unitOfWork = unitOfWork;
-            _categoryLookupService = categoryLookupService;
             _userContextService = userContextService;
         }
         public async Task<bool> Handle(UpdateDefaultCategoryCommand request, CancellationToken cancellationToken)
@@ -21,6 +16,11 @@ namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
                 var param = request.updateDefaultCategoryRequest;
 
                 var userId = _userContextService.GetUserId();
+
+                if (request.Id == param.ParentId)
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentIsItselt);
+                }
 
                 var categoryRepository = _unitOfWork.GetRepository<DefaultCategory>();
 

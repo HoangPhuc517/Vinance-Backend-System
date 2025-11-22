@@ -8,20 +8,10 @@ namespace ExpenseAssistant.Tests.Testing.Builders
 		{
 			_category = new DefaultCategory
 			{
-				Id = Guid.NewGuid(),
 				Name = "Test Category",
-				Type = "Expense",
-				Icon = "icon-test",
-				ParentId = null,
-				CreatedTime = DateTimeOffset.UtcNow,
-				LastUpdatedTime = DateTimeOffset.UtcNow
+				Icon = $"icon-test-{Guid.NewGuid}",
+				ParentId = null
 			};
-		}
-
-		public DefaultCategoryBuilder WithId(Guid id)
-		{
-			_category.Id = id;
-			return this;
 		}
 
 		public DefaultCategoryBuilder WithName(string name)
@@ -52,13 +42,6 @@ namespace ExpenseAssistant.Tests.Testing.Builders
 		{
 			_category.ParentId = parent.Id;
 			_category.Parent = parent;
-			return this;
-		}
-
-		public DefaultCategoryBuilder WithCreatedTime(DateTimeOffset createdTime)
-		{
-			_category.CreatedTime = createdTime;
-			_category.LastUpdatedTime = createdTime;
 			return this;
 		}
 

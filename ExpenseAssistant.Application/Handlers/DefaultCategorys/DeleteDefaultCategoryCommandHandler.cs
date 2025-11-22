@@ -24,6 +24,11 @@ namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
                 {
                     throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
                 }
+                if (await _unitOfWork.GetRepository<Transaction>().Entities.AnyAsync(_ => _.CategoryId == request.Id))
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.CategoryHaveTransaction);
+                }
+
                 var userId = (_userContextService.GetUserId()).ToString();
                 category.UpdateIsDeleted(true, userId);
                 await _unitOfWork.GetRepository<DefaultCategory>().UpdateAsync(category);

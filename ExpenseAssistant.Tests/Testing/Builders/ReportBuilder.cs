@@ -1,5 +1,3 @@
-using ExpenseAssistant.Domain.Enums.Report;
-
 namespace ExpenseAssistant.Tests.Testing.Builders
 {
 	public class ReportBuilder
@@ -8,25 +6,11 @@ namespace ExpenseAssistant.Tests.Testing.Builders
 
 		public ReportBuilder()
 		{
-			var now = DateTimeOffset.UtcNow;
 			_report = new Report
 			{
-				Id = Guid.NewGuid(),
 				Title = "Test Report",
-				Content = "Test Content",
-				Attachment = null,
-				Reply = null,
-				ReplyDate = null,
-				Status = ReportStatus.Pending.ToString(),
-				CreatedTime = now,
-				LastUpdatedTime = now
-			};
-		}
-
-		public ReportBuilder WithId(Guid id)
-		{
-			_report.Id = id;
-			return this;
+				Content = "Test Content"
+            };
 		}
 
 		public ReportBuilder WithUserId(Guid userId)
@@ -35,25 +19,11 @@ namespace ExpenseAssistant.Tests.Testing.Builders
 			return this;
 		}
 
-		public ReportBuilder WithUser(User user)
-		{
-			_report.UserId = user.Id;
-			_report.User = user;
-			return this;
-		}
-
 		public ReportBuilder WithReportTypeId(Guid reportTypeId)
 		{
 			_report.ReportTypeId = reportTypeId;
 			return this;
-		}
-
-		public ReportBuilder WithReportType(ReportType reportType)
-		{
-			_report.ReportTypeId = reportType.Id;
-			_report.ReportType = reportType;
-			return this;
-		}
+		}	
 
 		public ReportBuilder WithTitle(string title)
 		{
@@ -88,13 +58,6 @@ namespace ExpenseAssistant.Tests.Testing.Builders
 		public ReportBuilder WithStatus(string status)
 		{
 			_report.Status = status;
-			return this;
-		}
-
-		public ReportBuilder WithCreatedTime(DateTimeOffset createdTime)
-		{
-			_report.CreatedTime = createdTime;
-			_report.LastUpdatedTime = createdTime;
 			return this;
 		}
 

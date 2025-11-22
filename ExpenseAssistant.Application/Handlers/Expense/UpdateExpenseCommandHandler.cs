@@ -121,7 +121,7 @@
                 // ------------------ UPDATE EXPENSE ------------------
                 _mapper.Map(param, expense);
 
-                expense.TransactionDate = newDate.Value;
+                expense.TransactionDate = newDate!.Value;
                 expense.UpdateModifiedProperties(null, expense.UserId.ToString());
 
                 await _unitOfWork.GetRepository<Transaction>().UpdateAsync(expense);
@@ -153,7 +153,7 @@
             string entityName,
             Guid entityId)
         {
-            if (newDate.Value.Date == oldDate.Date)
+            if (newDate!.Value.Date == oldDate.Date)
                 return;
 
             var newDateOnly = newDate.Value.Date;

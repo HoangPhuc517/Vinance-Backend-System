@@ -1,9 +1,14 @@
+﻿using AutoMapper;
+using ExpenseAssistant.Application.Mappers;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace ExpenseAssistant.Tests.Base
 {
-	public abstract class BaseTest : IDisposable
+    public abstract class BaseTest : IDisposable
     {
         protected DatabaseContext Context { get; private set; }
         protected IUnitOfWork UnitOfWork { get; private set; }
+        protected IMapper Mapper { get; private set; }
         protected ILoggerFactory LoggerFactory { get; private set; }
 
         protected BaseTest()
@@ -14,12 +19,19 @@ namespace ExpenseAssistant.Tests.Base
 
             Context = new DatabaseContext(options);
             UnitOfWork = new UnitOfWork(Context);
-            LoggerFactory = Microsoft.Extensions.Logging.LoggerFactory.Create(builder => 
+
+            var services = new ServiceCollection();
+            services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());
+            services.AddLogging(builder =>
                 builder.AddConsole().SetMinimumLevel(LogLevel.Warning));
+
+            var serviceProvider = services.BuildServiceProvider();
+            Mapper = serviceProvider.GetRequiredService<IMapper>();
+            LoggerFactory = serviceProvider.GetRequiredService<ILoggerFactory>();
+
         }
 
         protected ILogger<T> CreateLogger<T>() => LoggerFactory.CreateLogger<T>();
-
 
         protected async Task SaveAndClearAsync()
         {
