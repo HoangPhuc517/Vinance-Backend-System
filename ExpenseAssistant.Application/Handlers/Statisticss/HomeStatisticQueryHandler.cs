@@ -107,6 +107,8 @@
                     .Sum(e => e.Amount);
 
                 result.CategoriesTops = expenses
+                    .Where(e => e.Category.Type == CategoryType.Expense.ToString()
+                             || e.Category.Type == CategoryType.Saving.ToString())
                     .GroupBy(e => e.Category.Id)
                     .Select(e => new CategoriesTop
                     {
