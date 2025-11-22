@@ -9,13 +9,16 @@ public async Task<UserStatisticResponse> Handle(UserStatisticQuery request, Canc
         {
             try
             {
+                var now = DateTimeOffset.UtcNow;
+                var timeRange = now.AddDays(-90);
+
                 var totalUsers = await UnitOfWork.GetRepository<User>().
                     Entities.
                     Where(u => !u.DeletedTime.HasValue).
                     CountAsync(cancellationToken);
                 var activeUsers = await UnitOfWork.GetRepository<User>().
                     Entities.
-                    Where(u => !u.DeletedTime.HasValue && u.IsActive).
+                    Where(u => !u.DeletedTime.HasValue && u.LastAccessTime > timeRange).
                     CountAsync(cancellationToken);
 
                 var inactiveUsers = totalUsers - activeUsers;

@@ -43,8 +43,8 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                 .ToListAsync(cancellationToken);
 
 
-            var daysInRange = Enumerable.Range(0, (budget.EndDate.Date - budget.StartDate.Date).Days + 1)
-                .Select(i => budget.StartDate.AddDays(i).Date)
+            var daysInRange = Enumerable.Range(0, (budget.EndDate - budget.StartDate).Days + 1)
+                .Select(i => budget.StartDate.AddDays(i))
                 .ToList();
 
             result.DailyExpenses = daysInRange
@@ -54,6 +54,12 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                     Amount = dailyExpenses.FirstOrDefault(r => r.TransactionDate == day)?.Amount ?? 0
                 })
                 .ToList();
+
+            result.MaxAmount = result.DailyExpenses.Max(d => d.Amount);
+            if (result.MaxAmount < budget.Amount)
+            {
+                result.MaxAmount = budget.Amount;
+            }
 
             var today = DateTimeOffset.UtcNow;
             var estimateDate = budget.EndDate < today ? budget.EndDate : today;
@@ -89,6 +95,21 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             {
                 result.ActualAverageDailySpending = budget.AmountUsed / elapsedDays;
                 result.RecommendedDailySpending = remainingBudget / remainingDays;
+            }
+
+            decimal currentData = 0;
+            foreach (var dailyExpense in result.DailyExpenses)
+            {
+                if (dailyExpense.TransactionDate < today)
+                {
+                    currentData += dailyExpense.Amount;
+                    dailyExpense.Data = currentData;
+                }
+                else
+                {
+                    currentData += result.ActualAverageDailySpending;
+                    dailyExpense.Data = currentData;
+                }
             }
 
             var defaultCat = await UnitOfWork.GetRepository<DefaultCategory>()

@@ -24,6 +24,7 @@ global using ExpenseAssistant.Application.Commands.Account;
 global using ExpenseAssistant.Application.Commands.Expense;
 global using ExpenseAssistant.Application.Commands.DefaultCategory;
 global using ExpenseAssistant.Application.Commands.PersonalCategory;
+global using ExpenseAssistant.Application.Commands.SePay;
 global using ExpenseAssistant.Application.Queries.DefaultCategorys;
 global using ExpenseAssistant.Application.Queries.Expense;
 global using ExpenseAssistant.Application.Commands.Event;
