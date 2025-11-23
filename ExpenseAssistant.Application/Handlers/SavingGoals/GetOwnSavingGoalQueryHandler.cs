@@ -23,6 +23,16 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 			try
 			{
 				var userId = _userContextService.GetUserId();
+
+				var hasBankAccount = await _unitOfWork.GetRepository<Bank>()
+				.Entities
+				.AnyAsync(b => b.UserId == userId);
+
+				if (!hasBankAccount)
+				{
+					throw new BaseException(StatusCodes.Status400BadRequest, "Vui lòng liên kết tài khoản ngân hàng.");
+				}
+
 				var filter = request.Filter;
 				var savingGoals = await _unitOfWork.GetRepository<SavingGoal>().GetPaginationWithIncludesAsync(
 					predicate: sg => sg.UserId == userId 

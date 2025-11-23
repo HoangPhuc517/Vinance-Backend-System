@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Commands.SavingGoals;
-using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {
@@ -8,14 +7,16 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 		private readonly IMapper _mapper;
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly ILogger<CreateSavingTransactionCommandHandler> _logger;
+		private readonly IBalanceUtil _balanceUtil;
 		private readonly IUserContextService _userContextService;
 
-		public CreateSavingTransactionCommandHandler(IMapper mapper, IUnitOfWork unitOfWork, ILogger<CreateSavingTransactionCommandHandler> logger, IUserContextService userContextService)
+		public CreateSavingTransactionCommandHandler(IMapper mapper, IUnitOfWork unitOfWork, ILogger<CreateSavingTransactionCommandHandler> logger, IUserContextService userContextService, IBalanceUtil balanceUtil)
 		{
 			_mapper = mapper;
 			_unitOfWork = unitOfWork;
 			_logger = logger;
 			_userContextService = userContextService;
+			_balanceUtil = balanceUtil;
 		}
 
 		public async Task<Guid> Handle(CreateSavingTransactionCommand request, CancellationToken cancellationToken)
@@ -30,7 +31,11 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 												.Entities
 												.FirstOrDefaultAsync(s => s.Id == request.SavingGoalId) ?? throw new BaseException(StatusCodes.Status404NotFound, "Không tìm thấy mục tiết kiệm của bạn");
 
-                if (saving.UserId != userId)
+				var savingcate = await _unitOfWork.GetRepository<DefaultCategory>()
+											.Entities
+											.FirstOrDefaultAsync(s => s.Type == CategoryType.Saving.ToString()) ?? throw new BaseException(StatusCodes.Status404NotFound, "Tính năng tiết kiệm không còn khả dụng.");
+
+				if (saving.UserId != userId)
                 {
 					throw new BaseException(StatusCodes.Status404NotFound, "Bạn không có quyền truy cập tài nguyên này.");
 				}
@@ -38,9 +43,17 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				var transaction = _mapper.Map<Transaction>(request.Request);
 				transaction.UserId = (Guid)userId;
 				transaction.SavingGoalId = saving.Id;
+				transaction.CategoryId = savingcate.Id;
+				transaction.TransactionDate = DateTimeOffset.UtcNow;
 				await _unitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
 
+				await _balanceUtil.AdjustBalanceAsync(userId.Value, transaction.Amount, BalanceEnum.Minus);
+
 				saving.AmountAvailable += transaction.Amount;
+				if (saving.AmountAvailable >= saving.TargetAmount)
+				{
+					saving.Status = SavingGoalStatus.Completed.ToString();
+				}
 				await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(saving);
 				await _unitOfWork.SaveAsync();
 
@@ -51,7 +64,7 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 			catch
 			{
 				_unitOfWork.RollBack();
-				_logger.LogError("CreateSavingGoal: An error occurred while creating saving goal for user.");
+				_logger.LogError("CreateSavingGoalTran: An error occurred while creating saving goal transaction for user.");
 				throw;
 			}
 		}

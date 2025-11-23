@@ -1,5 +1,3 @@
-
-
 namespace ExpenseAssistant.Tests.Testing.Utils
 {
 	public static class MockingHelper

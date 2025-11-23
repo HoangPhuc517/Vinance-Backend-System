@@ -7,25 +7,22 @@ namespace ExpenseAssistant.Tests.Testing.Factories
 			return new DefaultCategoryBuilder()
 				.WithName(name ?? "Test Category")
 				.WithType(type ?? "Expense")
-				.WithIcon("icon-test")
 				.Build();
 		}
 
-		public static DefaultCategory CreateExpense(string name, string? icon = null)
+		public static DefaultCategory CreateExpense(string name)
 		{
 			return new DefaultCategoryBuilder()
 				.WithName(name)
 				.WithType("Expense")
-				.WithIcon(icon ?? "icon-expense")
 				.Build();
 		}
 
-		public static DefaultCategory CreateIncome(string name, string? icon = null)
+		public static DefaultCategory CreateIncome(string name)
 		{
 			return new DefaultCategoryBuilder()
 				.WithName(name)
 				.WithType("Income")
-				.WithIcon(icon ?? "icon-income")
 				.Build();
 		}
 
@@ -35,7 +32,6 @@ namespace ExpenseAssistant.Tests.Testing.Factories
 				.WithParent(parent)
 				.WithName(name)
 				.WithType(type ?? "Expense")
-				.WithIcon("icon-test")
 				.Build();
 		}
 
@@ -44,9 +40,16 @@ namespace ExpenseAssistant.Tests.Testing.Factories
 			var categories = new List<DefaultCategory>();
 			for (int i = 0; i < count; i++)
 			{
+				var typyI = string.Empty;
+                    if (i % 2 == 0)
+                    {
+						typyI = FlowCate.Income.ToString();
+                    }
+                    else typyI = FlowCate.Expense.ToString();
+
 				categories.Add(new DefaultCategoryBuilder()
 					.WithName($"Category {i}")
-					.WithType(type ?? "Expense")
+					.WithType(type ?? typyI)
 					.WithIcon($"icon-{i}")
 					.Build());
 			}
@@ -57,11 +60,11 @@ namespace ExpenseAssistant.Tests.Testing.Factories
 		{
 			return new List<DefaultCategory>
 			{
-				CreateExpense("Food", "icon-food"),
-				CreateExpense("Transport", "icon-transport"),
-				CreateExpense("Shopping", "icon-shopping"),
-				CreateExpense("Bills", "icon-bills"),
-				CreateExpense("Entertainment", "icon-entertainment")
+				CreateExpense("Food"),
+				CreateExpense("Transport"),
+				CreateExpense("Shopping"),
+				CreateExpense("Bills"),
+				CreateExpense("Entertainment")
 			};
 		}
 
@@ -69,10 +72,10 @@ namespace ExpenseAssistant.Tests.Testing.Factories
 		{
 			return new List<DefaultCategory>
 			{
-				CreateIncome("Salary", "icon-salary"),
-				CreateIncome("Bonus", "icon-bonus"),
-				CreateIncome("Investment", "icon-investment"),
-				CreateIncome("Other", "icon-other")
+				CreateIncome("Salary"),
+				CreateIncome("Bonus"),
+				CreateIncome("Investment"),
+				CreateIncome("Other")
 			};
 		}
 	}

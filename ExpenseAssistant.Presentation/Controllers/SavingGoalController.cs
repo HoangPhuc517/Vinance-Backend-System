@@ -2,7 +2,7 @@
 using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
 using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 using ExpenseAssistant.Application.Queries.SavingGoals;
-using MediatR;
+using ExpenseAssistant.Domain.Enums.SavingType;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
@@ -16,6 +16,14 @@ namespace ExpenseAssistant.Presentation.Controllers
 		public async Task<ActionResult<BasePaginatedList<GetOwnSavingGoalResponse>>> GetSavingGoals([FromQuery] GetOwnSavingGoalRequest filter)
 		{
 			var query = new GetOwnSavingGoalQuery(filter);
+			var result = await sender.Send(query);
+			return result;
+		}
+
+		[HttpGet("types")]
+		public async Task<ActionResult<IEnumerable<SavingTypeResponse>>> GetSavingTypes([FromQuery] SavingTypeStatus? status)
+		{
+			var query = new GetSavingTypesQuery(status);
 			var result = await sender.Send(query);
 			return result;
 		}

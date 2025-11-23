@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Commands.SavingGoals;
-using Microsoft.AspNetCore.Http;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {
@@ -26,6 +25,15 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				_unitOfWork.BeginTransaction();
 
 				var userId = _userContextService.GetUserId();
+
+				var hasBankAccount = await _unitOfWork.GetRepository<Bank>()
+											.Entities
+											.AnyAsync(b => b.UserId == userId);
+				
+				if (!hasBankAccount)
+				{
+					throw new BaseException(StatusCodes.Status400BadRequest, "Vui lòng liên kết tài khoản ngân hàng.");
+				}
 
 				var type = await _unitOfWork.GetRepository<SavingType>()
 											.Entities

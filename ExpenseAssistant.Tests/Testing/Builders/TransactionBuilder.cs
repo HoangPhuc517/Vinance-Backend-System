@@ -10,31 +10,15 @@ namespace ExpenseAssistant.Tests.Testing.Builders
 			var now = DateTimeOffset.UtcNow;
 			_transaction = new Transaction
 			{
-				Id = Guid.NewGuid(),
-				Note = "Test Transaction",
+				Note = $"Test Transaction: {Guid.NewGuid}",
 				Amount = 100000,
-				TransactionDate = now,
-				CreatedTime = now,
-				LastUpdatedTime = now
+				TransactionDate = now
 			};
-		}
-
-		public TransactionBuilder WithId(Guid id)
-		{
-			_transaction.Id = id;
-			return this;
 		}
 
 		public TransactionBuilder WithUserId(Guid userId)
 		{
 			_transaction.UserId = userId;
-			return this;
-		}
-
-		public TransactionBuilder WithUser(User user)
-		{
-			_transaction.UserId = user.Id;
-			_transaction.User = user;
 			return this;
 		}
 
@@ -58,7 +42,7 @@ namespace ExpenseAssistant.Tests.Testing.Builders
 
 		public TransactionBuilder WithTransactionDate(DateTimeOffset transactionDate)
 		{
-			_transaction.TransactionDate = transactionDate;
+			_transaction.TransactionDate = transactionDate.ToUniversalTime();
 			return this;
 		}
 
@@ -68,43 +52,15 @@ namespace ExpenseAssistant.Tests.Testing.Builders
 			return this;
 		}
 
-		public TransactionBuilder WithSavingGoal(SavingGoal savingGoal)
-		{
-			_transaction.SavingGoalId = savingGoal.Id;
-			_transaction.SavingGoal = savingGoal;
-			return this;
-		}
-
 		public TransactionBuilder WithEventId(Guid? eventId)
 		{
 			_transaction.EventId = eventId;
 			return this;
 		}
 
-		public TransactionBuilder WithEvent(Event eventEntity)
-		{
-			_transaction.EventId = eventEntity.Id;
-			_transaction.Event = eventEntity;
-			return this;
-		}
-
 		public TransactionBuilder WithDebtId(Guid? debtId)
 		{
 			_transaction.DebtId = debtId;
-			return this;
-		}
-
-		public TransactionBuilder WithDebt(Debt debt)
-		{
-			_transaction.DebtId = debt.Id;
-			_transaction.Debt = debt;
-			return this;
-		}
-
-		public TransactionBuilder WithCreatedTime(DateTimeOffset createdTime)
-		{
-			_transaction.CreatedTime = createdTime;
-			_transaction.LastUpdatedTime = createdTime;
 			return this;
 		}
 

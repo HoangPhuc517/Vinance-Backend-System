@@ -56,12 +56,21 @@ namespace ExpenseAssistant.Infrastructure.Services
 			if (httpContext != null)
 			{
 				var storedState = httpContext.Session.GetString("SePay_State");
-				if (string.IsNullOrEmpty(storedState) || storedState != request.State)
-				{
-					throw new InvalidOperationException("Invalid state parameter. Possible CSRF attack detected.");
-				}
+				// if (string.IsNullOrEmpty(storedState) || storedState != request.State)
+				// {
+				// 	throw new InvalidOperationException("Invalid state parameter. Possible CSRF attack detected.");
+				// }
 
-				httpContext.Session.Remove("SePay_State");
+				// httpContext.Session.Remove("SePay_State");
+
+                if (!string.IsNullOrEmpty(storedState))
+				{
+					if (storedState != request.State)
+					{
+						throw new InvalidOperationException("Invalid state parameter. Possible CSRF attack detected.");
+					}
+					httpContext.Session.Remove("SePay_State");
+				}
 			}
 
 			var tokenEndpoint = $"{_sePayOptions.OauthUrl}/token";
@@ -285,7 +294,6 @@ namespace ExpenseAssistant.Infrastructure.Services
             }
         }
 
-        // Webhook methods
         public async Task<SePayWebhooksResponse> GetWebhooksAsync(string accessToken, string? webhookUrl = null, string? apiKey = null, int? active = null, int page = 1, int limit = 20)
         {
             var queryParams = new List<string>
@@ -415,8 +423,19 @@ namespace ExpenseAssistant.Infrastructure.Services
                 response.EnsureSuccessStatusCode();
 
                 var jsonResponse = await response.Content.ReadAsStringAsync();
+                if (string.IsNullOrWhiteSpace(jsonResponse))
+                {
+                    return new SePayWebhookDeleteResponse
+                    {
+                        Message = "Webhook deleted successfully"
+                    };
+                }
+
                 var deleteResponse = JsonSerializer.Deserialize<SePayWebhookDeleteResponse>(jsonResponse, _jsonSerializerOptions);
-                return deleteResponse ?? throw new Exception("Failed to deserialize webhook delete response.");
+                return deleteResponse ?? new SePayWebhookDeleteResponse
+                {
+                    Message = "Webhook deleted successfully"
+                };
             }
             catch (HttpRequestException ex)
             {

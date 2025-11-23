@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Expense;
-using ExpenseAssistant.Application.Utils.Interface;
-
-namespace ExpenseAssistant.Application.Handlers.Expense
+﻿namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class ExpenseDetailQueryHandler : IRequestHandler<ExpenseDetailQuery, ExpenseDetailResponse>
     {
@@ -22,6 +19,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             {
                 var transaction = await _unitOfWork.GetRepository<Transaction>()
                                                    .Entities
+                                                   .Include(_ => _.Invoice)
                                                    .FirstOrDefaultAsync(x => x.Id == request.expenseId
                                                                           && !x.DeletedTime.HasValue,
                                                                           cancellationToken);

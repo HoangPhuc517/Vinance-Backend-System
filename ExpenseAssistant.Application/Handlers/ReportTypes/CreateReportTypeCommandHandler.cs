@@ -17,7 +17,7 @@
             {
                 var repo = _unitOfWork.GetRepository<ReportType>();
 
-                var checkDub =await repo.Entities
+                var checkDub = await repo.Entities
                                         .FirstOrDefaultAsync(_ => _.Name == request.reportTypeRequest.Name,
                                                              cancellationToken);
 

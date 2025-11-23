@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
-using ExpenseAssistant.Application.Utils.Interface;
-
-namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
+﻿namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
     public class UpdatePersonalCategoryCommandHandler : IRequestHandler<UpdatePersonalCategoryCommand, bool>
     {
@@ -30,7 +27,7 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                                                     predicate: c => c.Id == request.Id
                                                                  && c.UserId == userId
                                                                  && !c.DeletedTime.HasValue,
-                                                    includes: null);
+                                                    includes: _ => _.Include(c => c.Children));
 
                 if (category == null) throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 

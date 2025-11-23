@@ -80,10 +80,12 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ParentCategoryNotFound = "Danh mục cha không tồn tại.";
 		public const string ParentHasChild = "Danh mục cha đã có con.";
 		public const string ParentCategoryIsChild = "Danh mục cha là danh mục con.";
+		public const string ParentIsItselt = "Category cannot be parent of itself";
+		public const string CategoryHaveTransaction = "Không thể xóa Danh Mục, vì nó có Transaction";
         #endregion
 
         #region Transaction Error
-		public const string ErrorMessageOnlyEventOrSaving = "Chỉ có thể thêm giao dịch cho sự kiện hoặc tiết kiệm.";
+        public const string ErrorMessageOnlyEventOrSaving = "Chỉ có thể thêm giao dịch cho sự kiện hoặc tiết kiệm.";
 		public const string ErrorMessageEventInValid = "Sự kiện không hợp lệ HOẶC ngày giao dịch không trong thời gian sự kiện.";
 		public const string ErrorMessageSavingInValid = "Tiết kiệm không hợp lệ.";
 		public const string ErrorMessageCategoryNotSavingType = "Danh mục không phải là danh mục tiết kiệm.";

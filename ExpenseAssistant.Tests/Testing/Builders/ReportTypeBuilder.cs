@@ -1,5 +1,3 @@
-using ExpenseAssistant.Tests.Testing.Builders.Base;
-
 namespace ExpenseAssistant.Tests.Testing.Builders
 {
     public class ReportTypeBuilder : BaseEntityBuilder<ReportType>
