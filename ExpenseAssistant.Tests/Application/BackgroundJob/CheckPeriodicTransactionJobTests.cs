@@ -212,7 +212,7 @@
             var result = PeriodicTransationUtil.GetNextMultiWeeklyDate(currentDate, dayOfWeeks, 1);
 
             // Assert
-            Assert.Equal(new DateTimeOffset(2025, 1, 12, 0, 0, 0, TimeSpan.FromHours(7)), result);
+            Assert.Equal(new DateTimeOffset(2025, 1, 12, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime(), result);
         }
 
         [Fact]
@@ -226,7 +226,7 @@
             var result = PeriodicTransationUtil.GetNextMultiWeeklyDate(currentDate, dayOfWeeks, 1);
 
             // Assert: Sunday = 12 Jan 2025
-            Assert.Equal(new DateTimeOffset(2025, 1, 12, 0, 0, 0, TimeSpan.FromHours(7)), result);
+            Assert.Equal(new DateTimeOffset(2025, 1, 12, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime(), result);
         }
 
         [Fact]
@@ -241,7 +241,7 @@
 
             // Friday(10 Jan) → next Monday but +2 weeks
             // 2 weeks = 14 days → 10 Jan + 3 days (next Mon) + 14 days = 27 Jan
-            Assert.Equal(new DateTimeOffset(2025, 1, 27, 0, 0, 0, TimeSpan.FromHours(7)), result);
+            Assert.Equal(new DateTimeOffset(2025, 1, 27, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime(), result);
         }
 
         [Fact]
@@ -271,7 +271,7 @@
             var result = PeriodicTransationUtil.CalculateNextTransactionDate(now, transaction);
 
             // Assert
-            Assert.Equal(new DateTimeOffset(2025, 1, 12, 0, 0, 0, TimeSpan.FromHours(7)), result); // Sunday
+            Assert.Equal(new DateTimeOffset(2025, 1, 12, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime(), result); // Sunday
         }
 
         [Fact]
@@ -291,7 +291,7 @@
             var result = PeriodicTransationUtil.CalculateNextTransactionDate(now, transaction);
 
             // Assert
-            Assert.Equal(new DateTimeOffset(2025, 2, 17, 0, 0, 0, TimeSpan.FromHours(7)), result); // Monday
+            Assert.Equal(new DateTimeOffset(2025, 2, 17, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime(), result); // Monday
         }
     }
 }

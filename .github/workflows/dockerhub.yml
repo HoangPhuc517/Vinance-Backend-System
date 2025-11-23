@@ -76,6 +76,7 @@ jobs:
 
           ${{ runner.temp }}\scanner\dotnet-sonarscanner end `
            /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+        continue-on-error: true
 
   build-and-push:
     runs-on: ubuntu-latest

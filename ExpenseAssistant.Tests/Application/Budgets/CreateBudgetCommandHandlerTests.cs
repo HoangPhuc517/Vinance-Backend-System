@@ -221,8 +221,8 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 var budget = await context.Budgets.FirstAsync();
                 // Assert
                 Assert.Equal(result, budget.Id);
-                Assert.Equal(request.StartDate.ToUniversalTime(), budget.StartDate);
-                Assert.Equal(request.EndDate.ToUniversalTime().AddDays(1).AddTicks(-1), budget.EndDate);
+                Assert.Equal(request.StartDate.ToOffset(TimeSpan.FromHours(7)).ToUniversalTime(), budget.StartDate);
+                Assert.Equal(request.EndDate.ToOffset(TimeSpan.FromHours(7)).ToUniversalTime().AddDays(1).AddTicks(-1), budget.EndDate);
                 Assert.Equal(user.Id, budget.UserId);
                 Assert.Equal(BudgetStatus.NotStarted.ToString(), budget.Status);
                 Assert.Equal(500, budget.Amount);

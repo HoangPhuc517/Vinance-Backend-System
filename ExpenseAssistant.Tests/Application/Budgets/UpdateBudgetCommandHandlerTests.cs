@@ -68,8 +68,8 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 Assert.Equal(newCategory.Id, updated.CategoryId);
                 Assert.Equal(500, updated.Amount);
                 Assert.Equal("Updated", updated.Note);
-                Assert.Equal(request.StartDate.ToUniversalTime(), updated.StartDate);
-                Assert.Equal(request.EndDate.ToUniversalTime().AddDays(1).AddTicks(-1), updated.EndDate);
+                Assert.Equal(request.StartDate.ToOffset(TimeSpan.FromHours(7)).ToUniversalTime(), updated.StartDate);
+                Assert.Equal(request.EndDate.ToOffset(TimeSpan.FromHours(7)).ToUniversalTime().AddDays(1).AddTicks(-1), updated.EndDate);
             }
         }
 
@@ -249,8 +249,8 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 Assert.Equal(120, updated.AmountUsed);
                 Assert.Equal(request.Amount, updated.Amount);
                 Assert.Equal("Updated", updated.Note);
-                Assert.Equal(request.StartDate.ToUniversalTime(), updated.StartDate);
-                Assert.Equal(request.EndDate.ToUniversalTime(), updated.EndDate);
+                Assert.Equal(request.StartDate.ToOffset(TimeSpan.FromHours(7)).ToUniversalTime(), updated.StartDate);
+                Assert.Equal(request.EndDate.ToOffset(TimeSpan.FromHours(7)).ToUniversalTime(), updated.EndDate);
             }
         }
 
