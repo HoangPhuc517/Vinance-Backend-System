@@ -25,7 +25,7 @@
             updateAdvertise.RedirectUrl = updateRequest.RedirectUrl;
 
             updateAdvertise.StartDate = new DateTimeOffset(updateAdvertise.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
-            var today = DateTimeOffset.UtcNow.Date;
+            var today = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).Date;
 
             if (updateAdvertise.StartDate > today)
             {

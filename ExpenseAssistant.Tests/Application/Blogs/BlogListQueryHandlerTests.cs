@@ -186,9 +186,10 @@
                 BlogFactory.CreateDefault(category.Id, true)
             };
 
-            blogs[0].LastUpdatedTime = DateTimeOffset.UtcNow.AddDays(-10);
-            blogs[1].LastUpdatedTime = DateTimeOffset.UtcNow.AddDays(-2);
-            blogs[2].LastUpdatedTime = DateTimeOffset.UtcNow;
+            var now = DateTimeOffset.UtcNow;
+            blogs[0].LastUpdatedTime = now.AddDays(-10);
+            blogs[1].LastUpdatedTime = now.AddDays(-2);
+            blogs[2].LastUpdatedTime = now;
 
             await context.Blogs.AddRangeAsync(blogs);
             await context.SaveChangesAsync();
@@ -197,8 +198,8 @@
 
             var query = new BlogListQuery(new FilterBlogRequest
             {
-                StartDate = DateTime.UtcNow.AddDays(-3).ToString("dd/MM/yyyy"),
-                EndDate = DateTime.UtcNow.ToString("dd/MM/yyyy"),
+                StartDate = DateTime.UtcNow.AddHours(7).AddDays(-3).ToString("dd/MM/yyyy"),
+                EndDate = DateTime.UtcNow.AddHours(7).ToString("dd/MM/yyyy"),
                 PageIndex = 1,
                 PageSize = 10
             });

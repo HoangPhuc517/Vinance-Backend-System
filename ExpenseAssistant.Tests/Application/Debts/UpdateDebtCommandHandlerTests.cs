@@ -117,7 +117,7 @@
             debt.Remain = 200;
             await context.Debts.AddAsync(debt);
 
-            var tran = TransactionFactory.CreateWithDebt(user, Guid.NewGuid(), debt, amount: 1000);
+            var tran = TransactionFactory.CreateWithDebt(user.Id, Guid.NewGuid(), debt.Id, amount: 1000);
             await context.Transactions.AddAsync(tran);
 
             debt.TransactionId = tran.Id;
@@ -150,7 +150,7 @@
             debt.Remain = 200;
             await context.Debts.AddAsync(debt);
 
-            var tran = TransactionFactory.CreateWithDebt(user, Guid.NewGuid(), debt, amount: 1000);
+            var tran = TransactionFactory.CreateWithDebt(user.Id, Guid.NewGuid(), debt.Id, amount: 1000);
             await context.Transactions.AddAsync(tran);
 
             debt.TransactionId = tran.Id;
@@ -186,7 +186,7 @@
 
             await context.Debts.AddAsync(debt);
 
-            var tran = TransactionFactory.CreateWithDebt(user, Guid.NewGuid(), debt, amount: 1000);
+            var tran = TransactionFactory.CreateWithDebt(user.Id, Guid.NewGuid(), debt.Id, amount: 1000);
             await context.Transactions.AddAsync(tran);
 
             debt.TransactionId = tran.Id;
@@ -220,7 +220,7 @@
             debt.Remain = 1000;
             await context.Debts.AddAsync(debt);
 
-            var tran = TransactionFactory.CreateWithDebt(user, Guid.NewGuid(), debt, amount: 1000);
+            var tran = TransactionFactory.CreateWithDebt(user.Id, Guid.NewGuid(), debt.Id, amount: 1000);
             await context.Transactions.AddAsync(tran);
 
             debt.TransactionId = tran.Id;
