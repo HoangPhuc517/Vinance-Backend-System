@@ -35,7 +35,7 @@
                 query = query.Where(s => s.Owner.ToLower().Contains(search));
             }
 
-            if (filter.IsPaid == false)
+            if (!filter.IsPaid)
             {
                 response.TotalAmount = await query.SumAsync(s => s.Remain, cancellationToken);
             }

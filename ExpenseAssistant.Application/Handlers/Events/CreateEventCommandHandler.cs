@@ -1,7 +1,4 @@
 ﻿using ExpenseAssistant.Application.Commands.Event;
-using ExpenseAssistant.Application.Handlers.Budgets;
-using ExpenseAssistant.Application.Services;
-using ExpenseAssistant.Domain.Enums.Event;
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {

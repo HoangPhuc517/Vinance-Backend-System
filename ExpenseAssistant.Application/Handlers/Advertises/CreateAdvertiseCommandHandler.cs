@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Domain.Entities;
-using ExpenseAssistant.Domain.Enums.Budget;
-using System.Text.Json.Nodes;
+﻿using ExpenseAssistant.Domain.Enums.Budget;
 
 namespace ExpenseAssistant.Application.Handlers.Advertises
 {

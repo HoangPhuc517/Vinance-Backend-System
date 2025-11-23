@@ -21,14 +21,28 @@ namespace ExpenseAssistant.Application.Handlers.Blogs
 
             var blog = Mapper.Map<Blog>(createBlogRequest);
 
-            blog.ThumbnailUrl = await CloudinaryService.UploadImageAsync(createBlogRequest.ThumbnailUrl, null);
+            if (createBlogRequest.ThumbnailUrl != null)
+            {
+                blog.ThumbnailUrl = await CloudinaryService.UploadImageAsync(createBlogRequest.ThumbnailUrl, null);
+            }
             var newUrls = await CloudinaryService.ReplaceImageUrls(createBlogRequest.ContentHtml, createBlogRequest.ContentJson);
             foreach (var pair in newUrls)
             {
                 createBlogRequest.ContentHtml = createBlogRequest.ContentHtml.Replace(pair.Key, pair.Value);
                 createBlogRequest.ContentJson = createBlogRequest.ContentJson.Replace(pair.Key, pair.Value);
             }
-            blog.ContentJson = JsonNode.Parse(createBlogRequest.ContentJson).AsObject();
+            if (!string.IsNullOrEmpty(createBlogRequest.ContentJson))
+            {
+                var parsedJson = JsonNode.Parse(json: createBlogRequest.ContentJson);
+                if (parsedJson is JsonObject jsonObject)
+                {
+                    blog.ContentJson = jsonObject;
+                }
+                else
+                {
+                    blog.ContentJson = new JsonObject();
+                }
+            }
             blog.ContentHtml = createBlogRequest.ContentHtml;
             try
             {

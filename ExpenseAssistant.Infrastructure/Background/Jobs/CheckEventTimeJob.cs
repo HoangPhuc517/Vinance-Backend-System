@@ -4,16 +4,18 @@
     {
         private readonly ILogger<CheckEventTimeJob> _logger;
         private readonly IEventUtil _eventUtil;
+        private readonly TimeProvider _timeProvider;
 
-        public CheckEventTimeJob(ILogger<CheckEventTimeJob> logger, IEventUtil eventUtil)
+        public CheckEventTimeJob(ILogger<CheckEventTimeJob> logger, IEventUtil eventUtil, TimeProvider timeProvider)
         {
             _logger = logger;
             _eventUtil = eventUtil;
+            _timeProvider = timeProvider;
         }
 
         public async Task Invoke()
         {
-            var vnNow = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
+            var vnNow = _timeProvider.GetUtcNow().ToOffset(TimeSpan.FromHours(7));
 
             if (vnNow.Hour != 0) return;
 
