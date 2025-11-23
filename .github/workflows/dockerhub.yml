@@ -61,7 +61,7 @@ jobs:
           /k:"tamvodev-vn_vinance-backend-api" `
           /o:"vinancecapstonefa2025" `
           /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
-          /d:sonar.cs.opencover.reportsPaths="**/TestResults/coverage.opencover.xml" `
+          /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml" `
           /d:sonar.coverage.exclusions="**/bin/**,**/obj/**,**/*.Tests/**,**/Migrations/**" `
           /d:sonar.tests="**/*.Tests/**"
 
@@ -72,7 +72,7 @@ jobs:
           --no-restore `
           /p:CollectCoverage=true `
           /p:CoverletOutputFormat=opencover `
-          /p:CoverletOutput=./TestResults/coverage.opencover.xml
+          /p:CoverletOutput=./coverage.opencover.xml
 
           ${{ runner.temp }}\scanner\dotnet-sonarscanner end `
            /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
