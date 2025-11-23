@@ -15,7 +15,7 @@
         public decimal ExpectedTotalSpending { get; set; }
         public decimal ActualAverageDailySpending { get; set; }
         public decimal MaxAmount { get; set; }
-        public List<DailyExpenseDto> DailyExpenses { get; set; } = new();
+        public List<DailyExpenseDto> DailyExpenses { get; set; } = new List<DailyExpenseDto>();
     }
 
     public class DailyExpenseDto

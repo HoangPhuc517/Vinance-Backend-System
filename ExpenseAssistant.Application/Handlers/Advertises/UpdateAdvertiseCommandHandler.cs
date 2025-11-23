@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Domain.Entities;
-using ExpenseAssistant.Domain.Enums.Budget;
-
-namespace ExpenseAssistant.Application.Handlers.Advertises
+﻿namespace ExpenseAssistant.Application.Handlers.Advertises
 {
     public class UpdateAdvertiseCommandHandler(ILogger<UpdateAdvertiseCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, ICloudinaryService cloudinaryService) : IRequestHandler<UpdateAdvertiseCommand, bool>
     {

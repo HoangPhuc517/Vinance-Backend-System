@@ -40,6 +40,7 @@ namespace ExpenseAssistant.Application.Handlers.Advertises
             {
                 AdvertiseSortBy.CreatedTime => s => s.CreatedTime,
                 AdvertiseSortBy.ClickCount => s => s.ClickCount,
+                _ => s => s.CreatedTime,
             };
 
             var advertiseRepo = UnitOfWork.GetRepository<Advertise>();

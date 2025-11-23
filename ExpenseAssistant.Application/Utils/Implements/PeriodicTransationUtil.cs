@@ -40,30 +40,12 @@
                         if (transaction.CurrentRepetitionCount >= transaction.NumberOfRepetitions)
                         {
                             transaction.IsActive = false;
-                            break;
                         }
                     }
 
                     // Cập nhập transaction date tiếp theo 
-                    var nextTransactionDate = transaction.TransactionDate;
-                    if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Daily.ToString())
-                    {
-                        nextTransactionDate = nextTransactionDate.AddDays(transaction.NumberOfPeriods);
-                    }
-                    else if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Weekly.ToString())
-                    {
-                        var nowVN = now.ToOffset(TimeSpan.FromHours(7)); // Chuyển đổi sang giờ VN
-                        var transactionDayOfWeeks = transaction.DayOfWeeks.OrderBy(d => d);
-                        nextTransactionDate = GetNextMultiWeeklyDate(nowVN, transactionDayOfWeeks, transaction.NumberOfPeriods);
-                    }
-                    else if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Monthly.ToString())
-                    {
-                        nextTransactionDate = nextTransactionDate.AddMonths(transaction.NumberOfPeriods);
-                    }
-                    else if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Yearly.ToString())
-                    {
-                        nextTransactionDate = nextTransactionDate.AddYears(transaction.NumberOfPeriods);
-                    }
+                    var nextTransactionDate = CalculateNextTransactionDate(now, transaction);
+                    
 
                     // Kiểm trả EndDate nếu có
                     if (transaction.EndDate != null && nextTransactionDate > transaction.EndDate)
@@ -85,7 +67,7 @@
             }
         }
 
-        private DateTimeOffset GetNextMultiWeeklyDate(DateTimeOffset currentDate, IEnumerable<DayOfWeek> dayOfWeeks, int numberOfPeriods)
+        public static DateTimeOffset GetNextMultiWeeklyDate(DateTimeOffset currentDate, IEnumerable<DayOfWeek> dayOfWeeks, int numberOfPeriods)
         {
             if (dayOfWeeks == null || !dayOfWeeks.Any())
                 throw new ArgumentException("dayOfWeeks must contain at least one element");
@@ -101,9 +83,14 @@
             var nextIdx = (idx + 1) % ordered.Count; // nextIdx = (2 + 1) % 3 = 0
             var nextDow = ordered[nextIdx]; // nextDow = ordered[0] => Sunday
 
-            if (nextIdx > idx) // cùng tuần (theo lịch US)
+            if (nextIdx > idx && todayDow != 0) // trường hợp trong cùng tuần, hôm nay không phải Chủ Nhật
             {
                 var daysToAdd = (int)nextDow - (int)todayDow;
+                return currentDate.Date.AddDays(daysToAdd);
+            }
+            else if (nextIdx > idx && todayDow == 0) // trường hợp hôm nay là Chủ Nhật, ngày tiếp theo là trong tuần kế tiếp
+            {
+                var daysToAdd = (int)nextDow + (7 * numberOfPeriods); // daysToAdd = 1 + 7 = 8 (case Monday, Sunday)
                 return currentDate.Date.AddDays(daysToAdd);
             }
             else // khác tuần (theo lịch US)
@@ -116,10 +103,35 @@
                 }
                 else
                 {
-                    daysToAdd = (7 * numberOfPeriods) - ((int)todayDow - (int)nextDow); // daysToAdd = (7 * 1) - (5 - 0) = 2
+                    daysToAdd = (7 * numberOfPeriods) + (7 - (int)todayDow) + (int)nextDow; // daysToAdd = (7 * 1) + (7 - 5) + 1 = 9 (case Monday, Friday)
                 }
                 return currentDate.Date.AddDays(daysToAdd);
             }
+        }
+
+        public static DateTimeOffset CalculateNextTransactionDate(DateTimeOffset now, PeriodicTransaction transaction)
+        {
+            var nextTransactionDate = transaction.TransactionDate;
+            if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Daily.ToString())
+            {
+                nextTransactionDate = nextTransactionDate.AddDays(transaction.NumberOfPeriods);
+            }
+            else if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Weekly.ToString())
+            {
+                var nowVN = now.ToOffset(TimeSpan.FromHours(7)); // Chuyển đổi sang giờ VN
+                var transactionDayOfWeeks = transaction.DayOfWeeks.OrderBy(d => d);
+                nextTransactionDate = GetNextMultiWeeklyDate(nowVN, transactionDayOfWeeks, transaction.NumberOfPeriods);
+            }
+            else if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Monthly.ToString())
+            {
+                nextTransactionDate = nextTransactionDate.AddMonths(transaction.NumberOfPeriods);
+            }
+            else if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Yearly.ToString())
+            {
+                nextTransactionDate = nextTransactionDate.AddYears(transaction.NumberOfPeriods);
+            }
+
+            return nextTransactionDate;
         }
     }
 }

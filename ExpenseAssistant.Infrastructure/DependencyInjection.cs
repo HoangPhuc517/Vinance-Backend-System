@@ -48,6 +48,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IFirebaseService, FirebaseService>();
 			services.AddScoped<IEventPublisher, EventPublisher>();
             services.AddHostedService<BackgroundWorker>();
+            services.AddSingleton(TimeProvider.System);
 
             services.AddSingleton(sp =>
 			{

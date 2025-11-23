@@ -1,9 +1,9 @@
 ﻿using ExpenseAssistant.Application.Commands.UserDevice;
 namespace ExpenseAssistant.Application.Handlers.UserDevices
 {
-    public class UnRegisterDeviceTokenCommandHandle(ILogger<UnRegisterDeviceTokenCommandHandle> logger, IUnitOfWork unitOfWork) : IRequestHandler<UnRegisterDeviceTokenCommand, bool>
+    public class UnRegisterDeviceTokenCommandHandler(ILogger<UnRegisterDeviceTokenCommandHandler> logger, IUnitOfWork unitOfWork) : IRequestHandler<UnRegisterDeviceTokenCommand, bool>
     {
-        private ILogger<UnRegisterDeviceTokenCommandHandle> Logger => logger;
+        private ILogger<UnRegisterDeviceTokenCommandHandler> Logger => logger;
         private IUnitOfWork UnitOfWork => unitOfWork;
 
         public async Task<bool> Handle(UnRegisterDeviceTokenCommand request, CancellationToken cancellationToken)
