@@ -82,7 +82,7 @@
             var debt = DebtFactory.CreateDefault(user);
             await context.Debts.AddAsync(debt);
 
-            var transaction = TransactionFactory.CreateWithDebt(user, Guid.NewGuid(), debt);
+            var transaction = TransactionFactory.CreateWithDebt(user.Id, Guid.NewGuid(), debt.Id);
             await context.Transactions.AddAsync(transaction);
             debt.TransactionId = transaction.Id;
 
@@ -114,8 +114,8 @@
             debt.Remain = 50000; // partially paid
             await context.Debts.AddAsync(debt);
 
-            var transaction = TransactionFactory.CreateWithDebt(user, Guid.NewGuid(), debt);
-            var transactionPayment = TransactionFactory.CreateWithDebt(user, Guid.NewGuid(), debt, 50000);
+            var transaction = TransactionFactory.CreateWithDebt(user.Id, Guid.NewGuid(), debt.Id);
+            var transactionPayment = TransactionFactory.CreateWithDebt(user.Id, Guid.NewGuid(), debt.Id, 50000);
             await context.Transactions.AddAsync(transaction);
             debt.TransactionId = transaction.Id;
 

@@ -118,7 +118,7 @@
             var debt = DebtFactory.CreateDefault(user);
             await context.Debts.AddAsync(debt);
 
-            var transaction = TransactionFactory.CreateWithDebt(user, Guid.NewGuid(), debt);
+            var transaction = TransactionFactory.CreateWithDebt(user.Id, Guid.NewGuid(), debt.Id);
             await context.Transactions.AddAsync(transaction);
             debt.TransactionId = transaction.Id;
 
@@ -154,7 +154,7 @@
             var category = DefaultCategoryFactory.CreateDefault("Mượn nợ", "Borrow");
             await context.DefaultCategories.AddAsync(category);
 
-            var transaction = TransactionFactory.CreateWithDebt(user, category.Id, debt);
+            var transaction = TransactionFactory.CreateWithDebt(user.Id, category.Id, debt.Id);
             await context.Transactions.AddAsync(transaction);
             debt.TransactionId = transaction.Id;
 

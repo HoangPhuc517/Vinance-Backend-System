@@ -58,8 +58,8 @@
             {
                 Title = "New Title",
                 Description = "New Desc",
-                StartDate = DateTimeOffset.UtcNow,
-                EndDate = DateTimeOffset.UtcNow.AddDays(2),
+                StartDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)),
+                EndDate = DateTimeOffset.UtcNow.AddDays(2).ToOffset(TimeSpan.FromHours(7)),
                 RedirectUrl = "http://new.com",
                 ImageUrl = file
             };
@@ -73,8 +73,8 @@
             var updatedAd = await context.Advertises.FindAsync(ad.Id);
             Assert.Equal("New Title", updatedAd?.Title);
             Assert.Equal("New Desc", updatedAd?.Description);
-            Assert.Equal(updateRequest.StartDate.ToOffset(TimeSpan.FromHours(7)).Date, updatedAd?.StartDate.ToOffset(TimeSpan.FromHours(7)).Date);
-            Assert.Equal(updateRequest.EndDate.ToOffset(TimeSpan.FromHours(7)).Date, updatedAd?.EndDate.Date);
+            Assert.Equal(updateRequest.StartDate.Date, updatedAd?.StartDate.ToOffset(TimeSpan.FromHours(7)).Date);
+            Assert.Equal(updateRequest.EndDate.Date, updatedAd?.EndDate.ToOffset(TimeSpan.FromHours(7)).Date);
             Assert.Equal("http://new.com", updatedAd?.RedirectUrl);
             Assert.Equal("https://fakeurl.com/image.jpg", updatedAd?.ImageUrl);
             Assert.Equal(AdvertiseStatus.Active.ToString(), updatedAd?.Status);

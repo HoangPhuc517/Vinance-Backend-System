@@ -68,27 +68,30 @@
             };
             await context.Blogs.AddRangeAsync(blogs);
 
+            var reportTypes = new List<ReportType>()
+            {
+                ReportTypeFactory.CreateDefault("Hỗ trợ", "Hỗ trợ kỹ thuật"),
+                ReportTypeFactory.CreateDefault("Báo cáo", "Báo cáo lỗi hệ thống")
+            };
+
+            await context.AddRangeAsync(reportTypes);
+
             // Seed reports
             var reports = new[]
             {
                 ReportFactory.CreatePending(
-                    users[0],
-                    new ReportType {
-                        Id = Guid.NewGuid(),
-                        Name = "Type1"
-                    },
-                    "Report 1"
+                    users[0].Id,
+                    reportTypes[0].Id
                 ),
-                ReportFactory.CreateResolved(
-                    users[1],
-                    new ReportType {
-                        Id = Guid.NewGuid(),
-                        Name = "Type2"
-                    },
-                    "Accepted",
-                    "Report 2"
+                ReportFactory.CreateApproved(
+                    users[1].Id,
+                    reportTypes[1].Id
                 )
             };
+
+            reports[0].Title = "Report 1";
+            reports[1].Title = "Report 2";
+
             await context.Reports.AddRangeAsync(reports);
 
             await context.SaveChangesAsync();

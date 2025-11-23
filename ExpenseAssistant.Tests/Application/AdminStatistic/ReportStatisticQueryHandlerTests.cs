@@ -22,28 +22,16 @@
             var reports = new[]
             {
                 ReportFactory.CreatePending(
-                    users[0],
-                    new ReportType {
-                        Id = Guid.NewGuid(),
-                        Name = "Type1"
-                    },
-                    "Report 1"
+                    users[0].Id,
+                    Guid.NewGuid()
                 ),
-                ReportFactory.CreateResolved(
-                    users[1],
-                    new ReportType {
-                        Id = Guid.NewGuid(),
-                        Name = "Type2"
-                    },
-                    "Accepted",
-                    "Report 2"
-                ),ReportFactory.CreatePending(
-                    users[0],
-                    new ReportType {
-                        Id = Guid.NewGuid(),
-                        Name = "Type3"
-                    },
-                    "Report 3"
+                ReportFactory.CreateApproved(
+                    users[1].Id,
+                    Guid.NewGuid()
+                ),
+                ReportFactory.CreateRejected(
+                    users[0].Id,
+                    Guid.NewGuid()
                 )
             };
 
@@ -62,8 +50,8 @@
 
             // Assert
             Assert.Equal(3, result.TotalReports);
-            Assert.Equal(1, result.ResolvedReports);  // 3 total - 2 pending = 1 resolved
-            Assert.Equal(2, result.UnresolvedReports);
+            Assert.Equal(2, result.ResolvedReports);  // 3 total - 2 pending = 1 resolved
+            Assert.Equal(1, result.UnresolvedReports);
         }
 
         [Fact]

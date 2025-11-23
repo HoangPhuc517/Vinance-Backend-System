@@ -154,6 +154,7 @@
 
             var deletedUser = UserFactory.CreateDefault();
             deletedUser.LastAccessTime = targetDate;
+            deletedUser.DeletedTime = DateTimeOffset.UtcNow;
 
             await context.Users.AddAsync(deletedUser);
             await context.SaveChangesAsync();

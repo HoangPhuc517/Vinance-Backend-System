@@ -118,9 +118,9 @@
 
             var transactions = new List<Transaction>()
             {
-                TransactionFactory.CreateWithDebt(user, categories[0].Id, debt),
-                TransactionFactory.CreateWithDebt(user, categories[^1].Id, debt),
-                TransactionFactory.CreateWithDebt(user, categories[^1].Id, debt)
+                TransactionFactory.CreateWithDebt(user.Id, categories[0].Id, debt.Id),
+                TransactionFactory.CreateWithDebt(user.Id, categories[^1].Id, debt.Id),
+                TransactionFactory.CreateWithDebt(user.Id, categories[^1].Id, debt.Id)
             };
             await context.Transactions.AddRangeAsync(transactions);
 
