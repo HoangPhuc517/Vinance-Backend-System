@@ -61,7 +61,7 @@ jobs:
           /k:"tamvodev-vn_vinance-backend-api" `
           /o:"vinancecapstonefa2025" `
           /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
-          /d:sonar.cs.opencover.reportsPaths="**/TestResults/*/coverage.opencover.xml" `
+          /d:sonar.cs.opencover.reportsPaths="**/TestResults/coverage.opencover.xml" `
           /d:sonar.coverage.exclusions="**/bin/**,**/obj/**,**/*.Tests/**,**/Migrations/**" `
           /d:sonar.tests="**/*.Tests/**"
 
