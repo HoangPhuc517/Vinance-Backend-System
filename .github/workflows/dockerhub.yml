@@ -67,7 +67,7 @@ jobs:
 
           dotnet build ExpenseAssistant.sln --configuration Release --no-restore
 
-          dotnet test ExpenseAssistant.sln `
+          dotnet test ExpenseAssistant.Tests.csproj `
           --configuration Release `
           --no-restore `
           /p:CollectCoverage=true `
