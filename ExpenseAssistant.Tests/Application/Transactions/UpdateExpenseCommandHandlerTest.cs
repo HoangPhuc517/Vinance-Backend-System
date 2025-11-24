@@ -136,33 +136,33 @@
         // -------------------------------------------------------------
         // 3. Thay đổi Amount & Date — Có Event — Ngày hợp lệ
         // -------------------------------------------------------------
-        //[Fact]
-        //public async Task Handle_ShouldUpdate_WhenEvent_ValidNewDate()
-        //{
-        //    var oldDate = DateTimeOffset.UtcNow;
-        //    var expense = await AddExpense(100, oldDate);
+        [Fact]
+        public async Task Handle_ShouldUpdate_WhenEvent_ValidNewDate()
+        {
+            var oldDate = DateTimeOffset.UtcNow;
+            var expense = await AddExpense(100, oldDate);
 
-        //    var ev = await AddEvent(oldDate.AddDays(-1), oldDate.AddDays(5));
+            var ev = await AddEvent(oldDate.AddDays(-1), oldDate.AddDays(5));
 
-        //    expense.EventId = ev.Id;
-        //    Context.Update(expense);
-        //    await SaveAndClearAsync();
+            expense.EventId = ev.Id;
+            Context.Update(expense);
+            await SaveAndClearAsync();
 
-        //    var req = MakeRequest(150, oldDate.AddDays(1).Date);
+            var req = MakeRequest(150, oldDate.AddDays(1).Date);
 
-        //    var command = new UpdateExpenseCommand(req, _expenseId);
+            var command = new UpdateExpenseCommand(req, _expenseId);
 
-        //    _mockCategory.Setup(x => x.GetCategoryAsync(_categoryId))
-        //                 .ReturnsAsync(new CategoryLookupResponse
-        //                 {
-        //                     Id = _categoryId,
-        //                     Type = "Expense"
-        //                 });
+            _mockCategory.Setup(x => x.GetCategoryAsync(_categoryId))
+                         .ReturnsAsync(new CategoryLookupResponse
+                         {
+                             Id = _categoryId,
+                             Type = "Expense"
+                         });
 
-        //    var result = await _handler.Handle(command, default);
+            var result = await _handler.Handle(command, default);
 
-        //    result.Should().BeTrue();
-        //}
+            result.Should().BeTrue();
+        }
 
         // -------------------------------------------------------------
         // 3.1.2. Có Event — Ngày KHÔNG hợp lệ
@@ -198,62 +198,62 @@
         // -------------------------------------------------------------
         // 3.2. SavingGoal — Ngày hợp lệ
         // -------------------------------------------------------------
-        //[Fact]
-        //public async Task Handle_ShouldUpdateSavingGoal_WhenValidDate()
-        //{
-        //    var oldDate = DateTimeOffset.UtcNow;
-        //    var expense = await AddExpense(100, oldDate);
+        [Fact]
+        public async Task Handle_ShouldUpdateSavingGoal_WhenValidDate()
+        {
+            var oldDate = DateTimeOffset.UtcNow;
+            var expense = await AddExpense(100, oldDate);
 
-        //    var saving = await AddSavingGoal();
-        //    saving.StartDate = oldDate.AddDays(-1);
-        //    saving.EndDate = oldDate.AddDays(5);
+            var saving = await AddSavingGoal();
+            saving.StartDate = oldDate.AddDays(-1);
+            saving.EndDate = oldDate.AddDays(5);
 
-        //    expense.SavingGoalId = saving.Id;
-        //    Context.Update(expense);
-        //    await SaveAndClearAsync();
+            expense.SavingGoalId = saving.Id;
+            Context.Update(expense);
+            await SaveAndClearAsync();
 
-        //    var req = MakeRequest(130, oldDate.AddDays(1).Date);
+            var req = MakeRequest(130, oldDate.AddDays(1).Date);
 
-        //    var command = new UpdateExpenseCommand(req, _expenseId);
+            var command = new UpdateExpenseCommand(req, _expenseId);
 
-        //    _mockCategory.Setup(x => x.GetCategoryAsync(_categoryId))
-        //                 .ReturnsAsync(new CategoryLookupResponse
-        //                 {
-        //                     Id = _categoryId,
-        //                     Type = "Expense"
-        //                 });
+            _mockCategory.Setup(x => x.GetCategoryAsync(_categoryId))
+                         .ReturnsAsync(new CategoryLookupResponse
+                         {
+                             Id = _categoryId,
+                             Type = "Expense"
+                         });
 
-        //    var result = await _handler.Handle(command, default);
+            var result = await _handler.Handle(command, default);
 
-        //    result.Should().BeTrue();
+            result.Should().BeTrue();
 
-        //    var updatedSaving = await Context.SavingGoals.FirstAsync();
-        //    updatedSaving.AmountAvailable.Should().Be(30);
-        //}
+            var updatedSaving = await Context.SavingGoals.FirstAsync();
+            updatedSaving.AmountAvailable.Should().Be(30);
+        }
 
         // -------------------------------------------------------------
         // 5. Update thành công — KHÔNG đổi Amount & Date
         // -------------------------------------------------------------
-        //[Fact]
-        //public async Task Handle_ShouldUpdate_WhenAmountAndDateNotChanged()
-        //{
-        //    var oldDate = DateTimeOffset.UtcNow.Date;
-        //    await AddExpense(100, oldDate);
+        [Fact]
+        public async Task Handle_ShouldUpdate_WhenAmountAndDateNotChanged()
+        {
+            var oldDate = DateTimeOffset.UtcNow.Date;
+            await AddExpense(100, oldDate);
 
-        //    var req = MakeRequest(100, oldDate.Date);
+            var req = MakeRequest(100, oldDate.Date);
 
-        //    var command = new UpdateExpenseCommand(req, _expenseId);
+            var command = new UpdateExpenseCommand(req, _expenseId);
 
-        //    _mockCategory.Setup(x => x.GetCategoryAsync(_categoryId))
-        //                 .ReturnsAsync(new CategoryLookupResponse
-        //                 {
-        //                     Id = _categoryId,
-        //                     Type = "Expense"
-        //                 });
+            _mockCategory.Setup(x => x.GetCategoryAsync(_categoryId))
+                         .ReturnsAsync(new CategoryLookupResponse
+                         {
+                             Id = _categoryId,
+                             Type = "Expense"
+                         });
 
-        //    var result = await _handler.Handle(command, default);
+            var result = await _handler.Handle(command, default);
 
-        //    result.Should().BeTrue();
-        //}
+            result.Should().BeTrue();
+        }
     }
 }
