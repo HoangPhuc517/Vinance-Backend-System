@@ -1,9 +1,6 @@
-using System;
-using System.Text.Json.Serialization;
-
 namespace ExpenseAssistant.Application.DTOs.Requests.SePay
 {
-    public class SePayTransactionWebhookRequest
+	public class SePayTransactionWebhookRequest
     {
         [JsonPropertyName("id")]
         public int Id { get; set; }

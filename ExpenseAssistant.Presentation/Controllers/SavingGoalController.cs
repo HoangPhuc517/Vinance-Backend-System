@@ -3,8 +3,6 @@ using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
 using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 using ExpenseAssistant.Application.Queries.SavingGoals;
 using ExpenseAssistant.Domain.Enums.SavingType;
-using MediatR;
-using System.Collections.Generic;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {

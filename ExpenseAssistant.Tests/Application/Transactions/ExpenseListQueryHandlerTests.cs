@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.Queries.Expense;
-
-namespace ExpenseAssistant.Tests.Application.Transactions
+﻿namespace ExpenseAssistant.Tests.Application.Transactions
 {
     public class ExpenseListQueryHandlerTests : BaseTest
     {

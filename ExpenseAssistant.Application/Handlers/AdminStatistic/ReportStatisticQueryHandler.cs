@@ -1,12 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.AdminStatistic;
-using ExpenseAssistant.Application.Queries.AdminStatistic;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ExpenseAssistant.Application.Handlers.AdminStatistic
+﻿namespace ExpenseAssistant.Application.Handlers.AdminStatistic
 {
     public class ReportStatisticQueryHandler(ILogger<ReportStatisticQueryHandler> logger, IUnitOfWork unitOfWork) : IRequestHandler<ReportStatisticQuery, ReportStatisticResponse>
     {

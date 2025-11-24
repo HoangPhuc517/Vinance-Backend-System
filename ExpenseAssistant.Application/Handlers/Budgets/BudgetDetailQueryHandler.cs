@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.Queries.Budget;
+using System.Threading;
 
 namespace ExpenseAssistant.Application.Handlers.Budgets
 {
@@ -17,11 +18,10 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             // Check budget exists
             var budget = await UnitOfWork.GetRepository<Budget>()
                 .Entities
-                .Where(s =>
+                .FirstOrDefaultAsync(s =>
                     s.Id == request.Id &&
                     s.UserId == userId &&
-                    !s.DeletedTime.HasValue)
-                .FirstOrDefaultAsync(cancellationToken)
+                    !s.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
             var result = Mapper.Map<GetBudgetDetailResponse>(budget);
@@ -61,41 +61,13 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                 result.MaxAmount = budget.Amount;
             }
 
+            var calculateStatisticData = CalculateStatisticData(budget);
+
+            result.ExpectedTotalSpending = calculateStatisticData.ExpectedTotalSpending;
+            result.ActualAverageDailySpending = calculateStatisticData.ActualAverageDailySpending;
+            result.RecommendedDailySpending = calculateStatisticData.RecommendedDailySpending;
+
             var today = DateTimeOffset.UtcNow;
-            var estimateDate = budget.EndDate < today ? budget.EndDate : today;
-
-            var totalDays = (decimal)(budget.EndDate - budget.StartDate).TotalDays;
-            var elapsedDays = (decimal)(estimateDate - budget.StartDate).TotalDays;
-            var remainingDays = (decimal)(budget.EndDate - today).TotalDays;
-
-            // Tránh chia với 0
-            if (totalDays <= 0) totalDays = 1;
-            if (elapsedDays <= 0) elapsedDays = 1;
-            if (remainingDays < 0) remainingDays = 0;
-
-            var remainingBudget = budget.Amount - budget.AmountUsed;
-
-            // Tính estimate chi tiêu
-            var isNotStarted = today < budget.StartDate;
-            var isEnded = today > budget.EndDate;
-
-            result.ExpectedTotalSpending = budget.Amount / totalDays;
-
-            if (isEnded)
-            {
-                result.ActualAverageDailySpending = budget.AmountUsed / totalDays;
-                result.RecommendedDailySpending = 0;
-            }
-            else if (isNotStarted)
-            {
-                result.ActualAverageDailySpending = 0;
-                result.RecommendedDailySpending = budget.Amount / totalDays;
-            }
-            else
-            {
-                result.ActualAverageDailySpending = budget.AmountUsed / elapsedDays;
-                result.RecommendedDailySpending = remainingBudget / remainingDays;
-            }
 
             decimal currentData = 0;
             foreach (var dailyExpense in result.DailyExpenses)
@@ -133,6 +105,49 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
 
                 result.CategoryName = personalCat?.Name ?? "Không xác định";
                 result.CategoryIcon = personalCat?.Icon ?? "❓";
+            }
+
+            return result;
+        }
+
+        public static GetBudgetDetailResponse CalculateStatisticData(Budget budget)
+        {
+            var result = new GetBudgetDetailResponse();
+
+            var today = DateTimeOffset.UtcNow;
+            var estimateDate = budget.EndDate < today ? budget.EndDate : today;
+
+            var totalDays = (decimal)(budget.EndDate - budget.StartDate).TotalDays;
+            var elapsedDays = (decimal)(estimateDate - budget.StartDate).TotalDays;
+            var remainingDays = (decimal)(budget.EndDate - today).TotalDays;
+
+            // Tránh chia với 0
+            if (totalDays <= 0) totalDays = 1;
+            if (elapsedDays <= 0) elapsedDays = 1;
+            if (remainingDays < 0) remainingDays = 0;
+
+            var remainingBudget = budget.Amount - budget.AmountUsed;
+
+            // Tính estimate chi tiêu
+            var isNotStarted = today < budget.StartDate;
+            var isEnded = today > budget.EndDate;
+
+            result.ExpectedTotalSpending = budget.Amount / totalDays;
+
+            if (isEnded)
+            {
+                result.ActualAverageDailySpending = budget.AmountUsed / totalDays;
+                result.RecommendedDailySpending = 0;
+            }
+            else if (isNotStarted)
+            {
+                result.ActualAverageDailySpending = 0;
+                result.RecommendedDailySpending = budget.Amount / totalDays;
+            }
+            else
+            {
+                result.ActualAverageDailySpending = budget.AmountUsed / elapsedDays;
+                result.RecommendedDailySpending = remainingBudget / remainingDays;
             }
 
             return result;

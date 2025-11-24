@@ -1,8 +1,4 @@
-﻿using ExpenseAssistant.Application.Commands.Debt;
-using ExpenseAssistant.Domain.Enums.Category.Functions;
-using ExpenseAssistant.Domain.Enums.Debt;
-
-namespace ExpenseAssistant.Application.Handlers.Debts
+﻿namespace ExpenseAssistant.Application.Handlers.Debts
 {
     public class CreateDebtTransactionCommandHandler(ILogger<CreateDebtTransactionCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IBalanceUtil balanceUtil) : IRequestHandler<CreateDebtTransactionCommand, Guid>
     {

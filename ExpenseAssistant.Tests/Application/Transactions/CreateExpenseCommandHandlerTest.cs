@@ -133,7 +133,7 @@
                 .Which.ErrorMessage.Should().Be(ErrorMessages.ErrorMessageEventInValid);
         }
 
-        // --------------------------------------------------------------------
+        //--------------------------------------------------------------------
         [Fact]
         public async Task Handle_ShouldThrow_WhenEventDateOutOfRange()
         {
@@ -166,7 +166,7 @@
                 .Which.ErrorMessage.Should().Be(ErrorMessages.ErrorMessageEventInValid);
         }
 
-        // --------------------------------------------------------------------
+        //--------------------------------------------------------------------
         [Fact]
         public async Task Handle_ShouldThrow_WhenSavingGoalNotFound()
         {

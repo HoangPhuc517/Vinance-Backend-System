@@ -56,6 +56,69 @@ namespace ExpenseAssistant.Tests.Testing.Factories
 				.WithIsActive(true)
 				.Build();
 		}
-	}
+
+        public static PeriodicTransaction CreateCustomDaily(
+			User user, 
+			Guid categoryId, 
+			int numberOfPeriods = 1,
+			int? numberOfRepetitions = null,
+			DateTimeOffset? endDate = null,
+            decimal? amount = null)
+        {
+            return new PeriodicTransactionBuilder()
+                .WithUser(user)
+                .WithCategoryId(categoryId)
+                .WithAmount(amount ?? 100000)
+                .WithTransactionDate(DateTimeOffset.UtcNow)
+                .WithTypeOfPeriod("Daily")
+                .WithNumberOfPeriods(numberOfPeriods)
+				.WithNumberOfRepetitions(numberOfRepetitions)
+				.WithEndDate(endDate)
+                .WithIsActive(true)
+                .Build();
+        }
+
+        public static PeriodicTransaction CreateCustomYearly(
+            User user,
+            Guid categoryId,
+            int numberOfPeriods = 1,
+            int? numberOfRepetitions = null,
+            DateTimeOffset? endDate = null,
+            decimal? amount = null)
+        {
+            return new PeriodicTransactionBuilder()
+                .WithUser(user)
+                .WithCategoryId(categoryId)
+                .WithAmount(amount ?? 100000)
+                .WithTransactionDate(DateTimeOffset.UtcNow)
+                .WithTypeOfPeriod("Yearly")
+                .WithNumberOfPeriods(numberOfPeriods)
+                .WithNumberOfRepetitions(numberOfRepetitions)
+                .WithEndDate(endDate)
+                .WithIsActive(true)
+                .Build();
+        }
+
+        public static PeriodicTransaction CreateCustomMonthly(
+            User user,
+            Guid categoryId,
+            int numberOfPeriods = 1,
+            int? numberOfRepetitions = null,
+            DateTimeOffset? endDate = null,
+            decimal? amount = null)
+        {
+            return new PeriodicTransactionBuilder()
+                .WithUser(user)
+                .WithCategoryId(categoryId)
+                .WithAmount(amount ?? 100000)
+                .WithTransactionDate(DateTimeOffset.UtcNow)
+                .WithTypeOfPeriod("Monthly")
+                .WithNumberOfPeriods(numberOfPeriods)
+                .WithNumberOfRepetitions(numberOfRepetitions)
+                .WithEndDate(endDate)
+                .WithIsActive(true)
+                .Build();
+        }
+    }
 }
 

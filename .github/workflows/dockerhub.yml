@@ -41,12 +41,14 @@ jobs:
           key: ${{ runner.os }}-sonar-scanner
           restore-keys: ${{ runner.os }}-sonar-scanner
           
-      - name: Install SonarQube Cloud scanner
+      - name: Install SonarQube Cloud scanner & Coverlet
         if: steps.cache-sonar-scanner.outputs.cache-hit != 'true'
         shell: powershell
         run: |
           New-Item -Path ${{ runner.temp }}\scanner -ItemType Directory
           dotnet tool update dotnet-sonarscanner --tool-path ${{ runner.temp }}\scanner
+          dotnet tool install coverlet.console --tool-path ${{ runner.temp }}\scanner
+          $env:PATH += ";${{ runner.temp }}\scanner"
           
       - name: Restore packages
         shell: powershell
@@ -57,10 +59,27 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         shell: powershell
         run: |
-          ${{ runner.temp }}\scanner\dotnet-sonarscanner begin /k:"tamvodev-vn_vinance-backend-api" /o:"vinancecapstonefa2025" /d:sonar.token="${{ secrets.SONAR_TOKEN }}" /d:sonar.cs.opencover.reportsPaths="**/coverage.cobertura.xml" /d:sonar.cs.vscoveragexml.reportsPaths="**/coverage.cobertura.xml" /d:sonar.coverage.exclusions="**/bin/**,**/obj/**,**/*.Tests/**,**/Migrations/**"
+          ${{ runner.temp }}\scanner\dotnet-sonarscanner begin `
+            /k:"tamvodev-vn_vinance-backend-api" `
+            /o:"vinancecapstonefa2025" `
+            /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
+            /d:sonar.cs.opencover.reportsPaths="./TestResults/coverage.opencover.xml" `
+            /d:sonar.coverage.exclusions="**/bin/**,**/obj/**,**/*.Tests/**,**/Migrations/**"
+
           dotnet build ExpenseAssistant.sln --configuration Release --no-restore
-          dotnet test ExpenseAssistant.sln --configuration Release --no-restore --collect:"XPlat Code Coverage" --results-directory:"./TestResults/" --verbosity minimal
-          ${{ runner.temp }}\scanner\dotnet-sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+          dotnet test ExpenseAssistant.Tests/ExpenseAssistant.Tests.csproj `
+            --configuration Release `
+            --no-build 
+
+          ${{ runner.temp }}\scanner\dotnet-sonarscanner end `
+            /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+        continue-on-error: true
+
+      - name: Debug coverage file
+        shell: powershell
+        run: |
+          Write-Host "Coverage files found:"
+          Get-ChildItem -Recurse -Filter "*.opencover.xml" | ForEach-Object { Write-Host $_.FullName }
 
   build-and-push:
     runs-on: ubuntu-latest

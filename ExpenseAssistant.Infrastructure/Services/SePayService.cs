@@ -56,10 +56,14 @@ namespace ExpenseAssistant.Infrastructure.Services
 			if (httpContext != null)
 			{
 				var storedState = httpContext.Session.GetString("SePay_State");
-				
-				// Nếu có state trong session, validate nó
-				// Nếu không có state trong session nhưng có state trong request, cho phép (flow thủ công)
-				if (!string.IsNullOrEmpty(storedState))
+				// if (string.IsNullOrEmpty(storedState) || storedState != request.State)
+				// {
+				// 	throw new InvalidOperationException("Invalid state parameter. Possible CSRF attack detected.");
+				// }
+
+				// httpContext.Session.Remove("SePay_State");
+
+                if (!string.IsNullOrEmpty(storedState))
 				{
 					if (storedState != request.State)
 					{
@@ -67,8 +71,6 @@ namespace ExpenseAssistant.Infrastructure.Services
 					}
 					httpContext.Session.Remove("SePay_State");
 				}
-				// Nếu không có state trong session và không có state trong request, vẫn cho phép
-				// (đây là flow thủ công khi user nhập code/state từ URL callback)
 			}
 
 			var tokenEndpoint = $"{_sePayOptions.OauthUrl}/token";
@@ -292,7 +294,6 @@ namespace ExpenseAssistant.Infrastructure.Services
             }
         }
 
-        // Webhook methods
         public async Task<SePayWebhooksResponse> GetWebhooksAsync(string accessToken, string? webhookUrl = null, string? apiKey = null, int? active = null, int page = 1, int limit = 20)
         {
             var queryParams = new List<string>

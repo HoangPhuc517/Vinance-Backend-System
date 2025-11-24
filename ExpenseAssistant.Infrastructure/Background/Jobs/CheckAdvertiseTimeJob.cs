@@ -4,16 +4,18 @@
     {
         private readonly ILogger<CheckAdvertiseTimeJob> _logger;
         private readonly IAdvertiseUtil _advertiseUtil;
+        private readonly TimeProvider _timeProvider;
 
-        public CheckAdvertiseTimeJob(ILogger<CheckAdvertiseTimeJob> logger, IAdvertiseUtil advertiseUtil)
+        public CheckAdvertiseTimeJob(ILogger<CheckAdvertiseTimeJob> logger, IAdvertiseUtil advertiseUtil, TimeProvider timeProvider)
         {
             _logger = logger;
             _advertiseUtil = advertiseUtil;
+            _timeProvider = timeProvider;
         }
 
         public async Task Invoke()
         {
-            var vnNow = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
+            var vnNow = _timeProvider.GetUtcNow().ToOffset(TimeSpan.FromHours(7));
 
             if (vnNow.Hour != 0) return;
 

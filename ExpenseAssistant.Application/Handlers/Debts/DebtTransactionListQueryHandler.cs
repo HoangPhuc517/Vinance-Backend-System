@@ -3,13 +3,11 @@
 namespace ExpenseAssistant.Application.Handlers.Debts
 {
     public class DebtTransactionListQueryHandler(
-        ILogger<DebtTransactionListQueryHandler> logger,
         IUnitOfWork unitOfWork,
         IUserContextService userContextService,
         IMapper mapper
     ) : IRequestHandler<DebtTransactionListQuery, BasePaginatedList<ExpenseListResponse>>
     {
-        private ILogger<DebtTransactionListQueryHandler> Logger => logger;
         private IUserContextService UserContextService => userContextService;
         private IMapper Mapper => mapper;
         private IUnitOfWork UnitOfWork => unitOfWork;
@@ -113,7 +111,7 @@ namespace ExpenseAssistant.Application.Handlers.Debts
                         }
                     }
                 }
-                response.Items.OrderByDescending(s => s.TransactionDate);
+                response.Items.Sort((a, b) => b.TransactionDate.CompareTo(a.TransactionDate));
             }
 
             return response;

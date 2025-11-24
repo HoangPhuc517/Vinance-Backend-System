@@ -1,14 +1,10 @@
-﻿
-using ExpenseAssistant.Domain.Enums.Debt;
-
-namespace ExpenseAssistant.Application.Handlers.Debts
+﻿namespace ExpenseAssistant.Application.Handlers.Debts
 {
-    public class DeleteDebtCommandHandler(ILogger<DeleteDebtCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IBalanceUtil balanceUtil) : IRequestHandler<DeleteDebtCommand, bool>
+    public class DeleteDebtCommandHandler(ILogger<DeleteDebtCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService) : IRequestHandler<DeleteDebtCommand, bool>
     {
         private ILogger<DeleteDebtCommandHandler> Logger => logger;
         private IUserContextService UserContextService => userContextService;
         private IUnitOfWork UnitOfWork => unitOfWork;
-        private IBalanceUtil BalanceUtil => balanceUtil;
 
         public async Task<bool> Handle(DeleteDebtCommand request, CancellationToken cancellationToken)
         {
