@@ -13,5 +13,5 @@
         public string? Icon { get; set; }
 
         public Guid? ParentId { get; set; }
-    }
+    }   
 }

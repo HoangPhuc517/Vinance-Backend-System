@@ -57,9 +57,9 @@
         //}
 
         [HttpGet()]
-        public async Task<List<CategoryIsParentResponse>> GetPersonalParentCategories(Guid? categoryParentId, GetCateType? type, string? searchName)
+        public async Task<List<CategoryIsParentResponse>> GetPersonalParentCategories(Guid? categoryParentId, GetCateType? type, string? searchName, bool? isOrderByTime)
         {
-            var query = new CategoryIsParentQuery(categoryParentId, type, searchName);
+            var query = new CategoryIsParentQuery(categoryParentId, type, searchName, isOrderByTime);
             var result = await sender.Send(query);
             return result;
         }
