@@ -93,10 +93,10 @@
             var user = UserFactory.CreateDefault();
             var category = DefaultCategoryFactory.CreateDefault();
             var periodicDaily = PeriodicTransactionFactory.CreateCustomDaily(
-                user: user, 
-                categoryId: category.Id, 
+                user: user,
+                categoryId: category.Id,
                 numberOfRepetitions: 5,
-                numberOfPeriods: 3, 
+                numberOfPeriods: 3,
                 amount: 200000);
 
             var periodicMonthly = PeriodicTransactionFactory.CreateWithRepetitions(user, category.Id, 1, 100000);
