@@ -63,7 +63,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 				.AnyAsync(b => b.UserId == userId);
 
 			return Ok(new { hasBankAccount });
-		}
+			}
 
 		[Authorize]
 		[HttpGet("qr-code")]
@@ -89,7 +89,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 		[AllowAnonymous]
 		[HttpGet("callback")]
 		public async Task<IActionResult> ExchangeCodeForToken([FromQuery] string code, [FromQuery] string? state = null)
-		{
+			{
 			var command = new ExchangeCodeForTokenCommand(code, state);
 			var result = await _sender.Send(command);
 
@@ -132,8 +132,8 @@ namespace ExpenseAssistant.Presentation.Controllers
 				throw new BaseException(StatusCodes.Status401Unauthorized, "Access token is required.");
 			}
 
-			var response = await _sePayService.GetBankAccountsAsync(accessToken, page, limit);
-			return Ok(response);
+				var response = await _sePayService.GetBankAccountsAsync(accessToken, page, limit);
+				return Ok(response);
 
 		}
 
@@ -157,8 +157,8 @@ namespace ExpenseAssistant.Presentation.Controllers
 			{
 				throw new BaseException(StatusCodes.Status401Unauthorized, "Access token is required.");
 			}
-			var response = await _sePayService.GetSubAccountsAsync(accessToken, bankAccountId, page, limit);
-			return Ok(response);
+				var response = await _sePayService.GetSubAccountsAsync(accessToken, bankAccountId, page, limit);
+				return Ok(response);
 		}
 
 		[HttpGet("transactions")]
@@ -179,19 +179,19 @@ namespace ExpenseAssistant.Presentation.Controllers
 				throw new BaseException(StatusCodes.Status401Unauthorized, "Access token is required.");
 			}
 
-			var response = await _sePayService.GetTransactionsAsync(
-				accessToken,
-				bankAccountId,
-				accountNumber,
-				referenceNumber,
-				fromDate,
-				toDate,
-				amountOut,
-				amountIn,
-				page,
-				limit);
-			return Ok(response);
-
+				var response = await _sePayService.GetTransactionsAsync(
+					accessToken,
+					bankAccountId,
+					accountNumber,
+					referenceNumber,
+					fromDate,
+					toDate,
+					amountOut,
+					amountIn,
+					page,
+					limit);
+				return Ok(response);
+			
 		}
 
 		[HttpGet("me")]
@@ -220,8 +220,8 @@ namespace ExpenseAssistant.Presentation.Controllers
 			{
 				throw new BaseException(StatusCodes.Status401Unauthorized, "Access token is required.");
 			}
-			var response = await _sePayService.GetWebhooksAsync(accessToken, webhookUrl, apiKey, active, page, limit);
-			return Ok(response);
+				var response = await _sePayService.GetWebhooksAsync(accessToken, webhookUrl, apiKey, active, page, limit);
+				return Ok(response);
 
 		}
 
@@ -234,8 +234,8 @@ namespace ExpenseAssistant.Presentation.Controllers
 				throw new BaseException(StatusCodes.Status401Unauthorized, "Access token is required.");
 			}
 
-			var response = await _sePayService.GetWebhookDetailsAsync(accessToken, webhookId);
-			return Ok(response);
+				var response = await _sePayService.GetWebhookDetailsAsync(accessToken, webhookId);
+				return Ok(response);
 
 		}
 
@@ -248,7 +248,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 				throw new BaseException(StatusCodes.Status401Unauthorized, "Access token is required.");
 			}
 
-			var response = await _sePayService.CreateWebhookAsync(accessToken, request);
+				var response = await _sePayService.CreateWebhookAsync(accessToken, request);
 			return Ok(response.Id);
 		}
 
@@ -261,7 +261,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 				throw new BaseException(StatusCodes.Status401Unauthorized, "Access token is required.");
 			}
 
-			var response = await _sePayService.UpdateWebhookAsync(accessToken, webhookId, request);
+				var response = await _sePayService.UpdateWebhookAsync(accessToken, webhookId, request);
 			return NoContent();
 		}
 
@@ -274,13 +274,13 @@ namespace ExpenseAssistant.Presentation.Controllers
 				throw new BaseException(StatusCodes.Status401Unauthorized, "Access token is required.");
 			}
 
-			var response = await _sePayService.DeleteWebhookAsync(accessToken, webhookId);
-			return Ok(new
-			{
-				message = string.IsNullOrWhiteSpace(response.Message)
-					? "Webhook deleted successfully"
-					: response.Message,
-			});
+				var response = await _sePayService.DeleteWebhookAsync(accessToken, webhookId);
+				return Ok(new
+				{
+					message = string.IsNullOrWhiteSpace(response.Message)
+						? "Webhook deleted successfully"
+						: response.Message,
+				});
 		}
 
 	}
