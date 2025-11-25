@@ -4,16 +4,18 @@
     {
         private readonly ILogger<CheckUserLastAccessTimeJob> _logger;
         private readonly IUserUtil _userUtil;
+        private readonly TimeProvider _timeProvider;
 
-        public CheckUserLastAccessTimeJob(ILogger<CheckUserLastAccessTimeJob> logger, IUserUtil userUtil)
+        public CheckUserLastAccessTimeJob(ILogger<CheckUserLastAccessTimeJob> logger, IUserUtil userUtil, TimeProvider timeProvider)
         {
             _logger = logger;
             _userUtil = userUtil;
+            _timeProvider = timeProvider;
         }
 
         public async Task Invoke()
         {
-            var vnNow = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
+            var vnNow = _timeProvider.GetUtcNow().ToOffset(TimeSpan.FromHours(7));
 
             if (vnNow.Hour != 0) return;
 

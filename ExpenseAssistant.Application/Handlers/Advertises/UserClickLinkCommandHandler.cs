@@ -1,5 +1,4 @@
-﻿
-namespace ExpenseAssistant.Application.Handlers.Advertises
+﻿namespace ExpenseAssistant.Application.Handlers.Advertises
 {
     public class UserClickLinkCommandHandler(ILogger<UserClickLinkCommandHandler> logger, IUnitOfWork unitOfWork) : IRequestHandler<UserClickLinkCommand, string>
     {

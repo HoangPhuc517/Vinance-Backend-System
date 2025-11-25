@@ -33,7 +33,7 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             return response;
         }
 
-        private static List<GetBudgetDateRangeResponse> MergeContainedRanges(IEnumerable<GetBudgetDateRangeResponse> ranges)
+        public static List<GetBudgetDateRangeResponse> MergeContainedRanges(IEnumerable<GetBudgetDateRangeResponse> ranges)
         {
             List<GetBudgetDateRangeResponse> result = [];
 

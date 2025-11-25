@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.AdminStatistic;
-using ExpenseAssistant.Application.Queries.AdminStatistic;
-
-namespace ExpenseAssistant.Application.Handlers.AdminStatistic
+﻿namespace ExpenseAssistant.Application.Handlers.AdminStatistic
 {
     public class DashboardStatisticQueryHandler(ILogger<DashboardStatisticQueryHandler> logger, IUnitOfWork unitOfWork) : IRequestHandler<DashboardStatisticQuery, DashboardStatisticResponse>
     {
