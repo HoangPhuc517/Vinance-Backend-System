@@ -15,22 +15,22 @@
                 var totalNewUsers = await UnitOfWork.GetRepository<User>()
                     .Entities
                     .Where(u => u.CreatedTime >= startOfMonth && !u.DeletedTime.HasValue)
-                    .CountAsync();
+                    .CountAsync(cancellationToken);
 
                 var totalActiveAdvertise = await UnitOfWork.GetRepository<Advertise>()
                     .Entities
                     .Where(a => a.Status == AdvertiseStatus.Active.ToString() && !a.DeletedTime.HasValue)
-                    .CountAsync();
+                    .CountAsync(cancellationToken);
 
                 var totalRevenueInMonth = await UnitOfWork.GetRepository<Membership>()
                     .Entities
                     .Where(m => m.CreatedTime >= startOfMonth && !m.DeletedTime.HasValue)
-                    .SumAsync(m => (decimal?)m.Subscription.Price) ?? 0;
+                    .SumAsync(m => (decimal?)m.Subscription.Price, cancellationToken) ?? 0;
 
                 var totalPublishedBlogs = await UnitOfWork.GetRepository<Blog>()
                     .Entities
                     .Where(b => b.IsPublished && !b.DeletedTime.HasValue)
-                    .CountAsync();
+                    .CountAsync(cancellationToken);
 
                 var response = new DashboardStatisticResponse
                 {
@@ -50,7 +50,7 @@
                         Date = g.Key,
                         Revenue = g.Sum(m => m.Subscription.Price)
                     })
-                    .ToListAsync();
+                    .ToListAsync(cancellationToken);
 
                 // Tạo danh sách tất cả các ngày trong tháng hiện tại
                 var daysInMonth = Enumerable.Range(0, DateTime.DaysInMonth(now.Year, now.Month))
@@ -83,7 +83,7 @@
                         ReportDate = r.CreatedTime,
                         Status = r.Status
                     })
-                    .ToListAsync();
+                    .ToListAsync(cancellationToken);
 
                 return response;
             }

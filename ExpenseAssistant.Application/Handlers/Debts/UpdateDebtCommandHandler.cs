@@ -16,12 +16,12 @@
             var updateRequest = request.UpdateDebtRequest;
 
             var debtRepo = UnitOfWork.GetRepository<Debt>();
-            var debt = await debtRepo.Entities.FirstOrDefaultAsync(d => d.Id == request.Id && d.UserId == userId && !d.DeletedTime.HasValue)
+            var debt = await debtRepo.Entities.FirstOrDefaultAsync(d => d.Id == request.Id && d.UserId == userId && !d.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             var transaction = await UnitOfWork.GetRepository<Transaction>()
                 .Entities
-                .FirstOrDefaultAsync(t => t.Id == debt.TransactionId && t.UserId == userId && !t.DeletedTime.HasValue)
+                .FirstOrDefaultAsync(t => t.Id == debt.TransactionId && t.UserId == userId && !t.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             var alreadyPaid = debt.Amount - debt.Remain;
@@ -58,7 +58,6 @@
             {
                 debt.EstimateDate = updateRequest.EstimateDate.Value.ToUniversalTime();
             }
-            debt.Owner = updateRequest.Owner ?? "ai đó";
 
             transaction.TransactionDate = updateRequest.TransactionDate.ToUniversalTime();
             transaction.Note = updateRequest.Note;

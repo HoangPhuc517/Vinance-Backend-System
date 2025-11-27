@@ -1,9 +1,4 @@
-﻿using ExpenseAssistant.Application.Commands.Advertise;
-using ExpenseAssistant.Application.DTOs.Requests.Advertise;
-using ExpenseAssistant.Application.Queries.Advertise;
-using ExpenseAssistant.Domain.Enums.Account;
-
-namespace ExpenseAssistant.Presentation.Controllers
+﻿namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/advertise")]
     [ApiController]

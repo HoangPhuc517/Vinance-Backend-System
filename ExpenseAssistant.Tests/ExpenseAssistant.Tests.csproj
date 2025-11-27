@@ -34,6 +34,7 @@
     <ProjectReference Include="..\ExpenseAssistant.Application\ExpenseAssistant.Application.csproj" />
     <ProjectReference Include="..\ExpenseAssistant.Domain\ExpenseAssistant.Domain.csproj" />
     <ProjectReference Include="..\ExpenseAssistant.Infrastructure\ExpenseAssistant.Infrastructure.csproj" />
+    <ProjectReference Include="..\ExpenseAssistant.Presentation\ExpenseAssistant.Presentation.csproj" />
   </ItemGroup>
 
   <ItemGroup>

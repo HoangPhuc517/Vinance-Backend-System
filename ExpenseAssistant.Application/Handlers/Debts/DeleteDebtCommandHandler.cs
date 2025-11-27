@@ -12,12 +12,12 @@
             if (userId == null || userId == Guid.Empty)
                 throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
-            var debt = await UnitOfWork.GetRepository<Debt>().Entities.FirstOrDefaultAsync(d => d.Id == request.Id && d.UserId == userId && !d.DeletedTime.HasValue)
+            var debt = await UnitOfWork.GetRepository<Debt>().Entities.FirstOrDefaultAsync(d => d.Id == request.Id && d.UserId == userId && !d.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             var transaction = await UnitOfWork.GetRepository<Transaction>()
                 .Entities
-                .FirstOrDefaultAsync(t => t.Id == debt.TransactionId && t.UserId == userId && !t.DeletedTime.HasValue)
+                .FirstOrDefaultAsync(t => t.Id == debt.TransactionId && t.UserId == userId && !t.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             if (debt.Amount != debt.Remain)
