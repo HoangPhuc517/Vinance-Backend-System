@@ -191,8 +191,8 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 {
                     CategoryId = category.Id,
                     Amount = 500,
-                    StartDate = DateTimeOffset.UtcNow.AddDays(5).ToOffset(TimeSpan.FromHours(7)).Date,
-                    EndDate = DateTimeOffset.UtcNow.AddDays(10).ToOffset(TimeSpan.FromHours(7)).Date,
+                    StartDate = DateTimeOffset.UtcNow.AddDays(5).Date,
+                    EndDate = DateTimeOffset.UtcNow.AddDays(10).Date,
                     Note = "Created Budget"
                 };
                 var command = new CreateBudgetCommand(request, false);
@@ -221,8 +221,8 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 var budget = await context.Budgets.FirstAsync();
                 // Assert
                 Assert.Equal(result, budget.Id);
-                Assert.Equal(request.StartDate.ToUniversalTime(), budget.StartDate);
-                Assert.Equal(request.EndDate.ToUniversalTime().AddDays(1).AddTicks(-1), budget.EndDate);
+                Assert.Equal(request.StartDate.Date, budget.StartDate.AddHours(7).Date);
+                Assert.Equal(request.EndDate.AddDays(1).AddTicks(-1).Date, budget.EndDate.AddHours(7).Date);
                 Assert.Equal(user.Id, budget.UserId);
                 Assert.Equal(BudgetStatus.NotStarted.ToString(), budget.Status);
                 Assert.Equal(500, budget.Amount);

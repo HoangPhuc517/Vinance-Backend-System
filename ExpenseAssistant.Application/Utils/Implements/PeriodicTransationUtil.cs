@@ -45,7 +45,7 @@
 
                     // Cập nhập transaction date tiếp theo 
                     var nextTransactionDate = CalculateNextTransactionDate(now, transaction);
-                    
+
 
                     // Kiểm trả EndDate nếu có
                     if (transaction.EndDate != null && nextTransactionDate > transaction.EndDate)
