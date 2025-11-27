@@ -32,7 +32,7 @@ namespace ExpenseAssistant.Application.Handlers.Blogs
                 updateBlogRequest.ContentHtml = updateBlogRequest.ContentHtml.Replace(pair.Key, pair.Value);
                 updateBlogRequest.ContentJson = updateBlogRequest.ContentJson.Replace(pair.Key, pair.Value);
             }
-            blog.ContentJson = JsonNode.Parse(updateBlogRequest.ContentJson).AsObject();
+            blog.ContentJson = JsonNode.Parse(updateBlogRequest.ContentJson)?.AsObject() ?? new JsonObject();
             blog.ContentHtml = updateBlogRequest.ContentHtml;
             blog.Title = updateBlogRequest.Title;
             blog.CategoryId = updateBlogRequest.CategoryId;

@@ -87,3 +87,6 @@ global using ExpenseAssistant.Application.DTOs.Requests.Blog;
 global using ExpenseAssistant.Domain.Enums.Blog;
 global using ExpenseAssistant.Application.DTOs.Requests.Advertise;
 global using System.Globalization;
+global using ExpenseAssistant.Application.Commands.Budget;
+global using ExpenseAssistant.Presentation.Controllers;
+global using MediatR;

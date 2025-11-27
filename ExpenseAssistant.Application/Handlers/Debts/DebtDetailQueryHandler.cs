@@ -15,7 +15,7 @@
                 .Entities
                 .FirstOrDefaultAsync(s =>
                     s.Id == request.Id &&
-                    !s.DeletedTime.HasValue)
+                    !s.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             var transaction = await UnitOfWork.GetRepository<Transaction>()
@@ -23,14 +23,14 @@
                 .FirstOrDefaultAsync(t =>
                     t.DebtId == debt.Id &&
                     t.Id == debt.TransactionId &&
-                    !t.DeletedTime.HasValue)
+                    !t.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             var category = await UnitOfWork.GetRepository<DefaultCategory>()
                 .Entities
                 .FirstOrDefaultAsync(c =>
                     c.Id == transaction.CategoryId &&
-                    !c.DeletedTime.HasValue)
+                    !c.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
 
             var response = new GetDebtDetailResponse
