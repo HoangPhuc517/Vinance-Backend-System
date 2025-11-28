@@ -20,7 +20,7 @@ namespace ExpenseAssistant.Application.Utils.StaticFunction
 
             if (!DateTime.TryParseExact(
                     dateString,
-                    Format,
+                    Format,     
                     ViCulture,
                     DateTimeStyles.None,
                     out var localDate))

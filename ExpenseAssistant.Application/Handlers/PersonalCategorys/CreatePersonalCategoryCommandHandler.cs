@@ -34,11 +34,6 @@
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
                 }
 
-                if (personalCategory.Any(c => c.Name == param.Name))
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
-                }
-
                 var personalCategoryEntity = _mapper.Map<PersonalCategory>(param);
 
                 personalCategoryEntity.UserId = userId.Value;
@@ -57,13 +52,16 @@
                         throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ParentCategoryIsChild);
                     }
 
-                    if (parentCate.IsPersonal)
+                    if (parentCate.IsPersonal && param.ParentId != null)
                     {
                         personalCategoryEntity.ParentId = param.ParentId;
                         personalCategoryEntity.DefaultParentId = null;
                     }
-                    personalCategoryEntity.DefaultParentId = param.ParentId;
-                    personalCategoryEntity.ParentId = null;
+                    if (!parentCate.IsPersonal && param.ParentId != null)
+                    {
+                        personalCategoryEntity.DefaultParentId = param.ParentId;
+                        personalCategoryEntity.ParentId = null;
+                    }
                 }
 
                 await _unitOfWork.GetRepository<PersonalCategory>().InsertAsync(personalCategoryEntity);

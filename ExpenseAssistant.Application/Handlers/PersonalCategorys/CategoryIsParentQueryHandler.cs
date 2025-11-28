@@ -70,6 +70,13 @@
 
                 var defCateResult = _mapper.Map<List<CategoryIsParentResponse>>(defaultCategories);
 
+                foreach( var cate in defCateResult)
+                {
+                    cate.Children = request.IsOrderByTime != false
+                    ? cate.Children.OrderBy(_ => _.CreatedTime).ToList()
+                    : cate.Children.OrderByDescending(_ => _.CreatedTime).ToList();
+                }
+
                 categoriesResult.AddRange(defCateResult);
 
                 // ========== Personal Categories ==========
@@ -116,7 +123,18 @@
 
                 var personalCateResult = _mapper.Map<List<CategoryIsParentResponse>>(personalCategories);
 
+                foreach (var cate in personalCateResult)
+                {
+                    cate.Children = request.IsOrderByTime != false
+                    ? cate.Children.OrderBy(_ => _.CreatedTime).ToList()
+                    : cate.Children.OrderByDescending(_ => _.CreatedTime).ToList();
+                }
+
                 categoriesResult.AddRange(personalCateResult);
+
+                categoriesResult = request.IsOrderByTime != false
+                    ? categoriesResult.OrderBy(_ => _.CreatedTime).ToList()
+                    : categoriesResult.OrderByDescending(c => c.CreatedTime).ToList();
 
                 // ========== Kết quả cuối ==========
                 if (!categoriesResult.Any())

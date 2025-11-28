@@ -110,7 +110,7 @@
 
                     // Reverse if needed
                     if (param.orderByDate == false)
-                        day.Expenses.Reverse();
+                        day.Expenses = day.Expenses.Reverse().ToList();
 
                     // Calculate totals
                     foreach (var ex in day.Expenses)

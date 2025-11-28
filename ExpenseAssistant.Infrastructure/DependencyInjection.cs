@@ -47,6 +47,7 @@ namespace ExpenseAssistant.Infrastructure
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
 			services.AddScoped<IFirebaseService, FirebaseService>();
 			services.AddScoped<IEventPublisher, EventPublisher>();
+            services.AddScoped<IEstimateCalculatorUltil, EstimateCalculatorUltil>();
 			services.AddScoped<ISavingGoalUtil, SavingGoalUtil>();
             services.AddHostedService<BackgroundWorker>();
             services.AddSingleton(TimeProvider.System);

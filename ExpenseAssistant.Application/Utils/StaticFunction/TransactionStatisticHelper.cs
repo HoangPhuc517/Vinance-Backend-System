@@ -48,6 +48,7 @@
         /// </summary>
         public static IEnumerable<(DateTimeOffset Start, DateTimeOffset End, int Index)> SplitIntoMonths(DateTimeOffset start, DateTimeOffset end)
         {
+
             var index = 0;
             var currentStart = start;
 
