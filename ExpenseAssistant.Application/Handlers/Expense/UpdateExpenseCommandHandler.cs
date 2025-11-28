@@ -49,6 +49,11 @@
 
                 var param = request.updateExpenseRequest;
                 var newDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
+                var dateNow = DateTimeHelper.ParseToUtc(DateTime.UtcNow.Date.ToString("dd/MM/yyyy"));
+                if (newDate == null || newDate.Value.Date > dateNow!.Value.Date)
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDateTime);
+                }
 
                 // ------------------ HANDLE AMOUNT CHANGE ------------------
                 if (expense.Amount != param.Amount || expense.TransactionDate.Date != newDate.Value.Date)

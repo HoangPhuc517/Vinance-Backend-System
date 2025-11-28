@@ -82,7 +82,7 @@
             var command = new CreateExpenseCommand(new CreateExpenseRequest
             {
                 Amount = 50,
-                TransactionDate = "12/11/2025",
+                TransactionDate = "12/11/2024",
                 CategoryId = _categoryId,
                 EventId = Guid.NewGuid(),
                 SavingGoalId = Guid.NewGuid()
@@ -103,7 +103,7 @@
             var command = new CreateExpenseCommand(new CreateExpenseRequest
             {
                 Amount = 100,
-                TransactionDate = "12/11/2025",
+                TransactionDate = "12/11/2024",
                 CategoryId = Guid.NewGuid()
             });
 
@@ -122,7 +122,7 @@
             var command = new CreateExpenseCommand(new CreateExpenseRequest
             {
                 Amount = 100,
-                TransactionDate = "11/12/2025",
+                TransactionDate = "11/12/2024",
                 CategoryId = _categoryId,
                 EventId = Guid.NewGuid()
             });
@@ -325,6 +325,66 @@
 
             var tran = await Context.Transactions.FindAsync(id);
             tran.Should().NotBeNull();
+        }
+
+        // --------------------------------------------------------------------
+        [Fact]
+        public async Task Handle_ShouldThrow_WhenTransactionDateIsInFuture()
+        {
+            SetupValidCategory();
+
+            var futureDate = DateTime.UtcNow.AddDays(1).ToString("dd-MM-yyyy");
+
+            var command = new CreateExpenseCommand(new CreateExpenseRequest
+            {
+                Amount = 100,
+                TransactionDate = futureDate,
+                CategoryId = _categoryId
+            });
+
+            Func<Task> act = async () => await _handler.Handle(command, default);
+
+            var ex = await act.Should().ThrowAsync<BaseException>();
+            ex.Which.ErrorMessage.Should().Be(ErrorMessages.ErrorMessageDateTime);
+        }
+
+        // --------------------------------------------------------------------
+        [Fact]
+        public async Task Handle_ShouldCreateTransaction_WhenValidEventAndDateInRange()
+        {
+            SetupValidCategory(type: CategoryType.Expense.ToString());
+
+            var ev = new Event
+            {
+                Id = Guid.NewGuid(),
+                UserId = _userId,
+                Amount = 999,
+                Status = EventStatus.Active.ToString(),
+                StartDate = DateTime.UtcNow.AddDays(-5),
+                EndDate = DateTime.UtcNow.AddDays(5)
+            };
+
+            await Context.Events.AddAsync(ev);
+            await SaveAndClearAsync();
+
+            _mockBalanceUtil.Setup(x => x.AdjustBalanceAsync(_userId, It.IsAny<decimal>(), It.IsAny<BalanceEnum>()))
+                            .Returns(Task.CompletedTask);
+
+            var command = new CreateExpenseCommand(new CreateExpenseRequest
+            {
+                Amount = 120,
+                TransactionDate = DateTime.UtcNow.ToString("dd-MM-yyyy"),
+                CategoryId = _categoryId,
+                EventId = ev.Id
+            });
+
+            var id = await _handler.Handle(command, default);
+
+            id.Should().NotBe(Guid.Empty);
+
+            var tran = await Context.Transactions.FindAsync(id);
+            tran.Should().NotBeNull();
+            tran!.EventId.Should().Be(ev.Id);
         }
     }
 }

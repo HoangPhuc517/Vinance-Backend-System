@@ -7,19 +7,22 @@
         private readonly ILogger<HomeStatisticQueryHandler> _logger;
         private readonly IMapper _mapper;
         private readonly ICategoryUtil _categoryUtil;
+        private readonly IEstimateCalculatorUltil _estimation;
 
         public HomeStatisticQueryHandler(
             IUnitOfWork unitOfWork,
             IUserContextService userContextService,
             ILogger<HomeStatisticQueryHandler> logger,
             IMapper mapper,
-            ICategoryUtil categoryUtil)
+            ICategoryUtil categoryUtil,
+            IEstimateCalculatorUltil estimation)
         {
             _unitOfWork = unitOfWork;
             _userContextService = userContextService;
             _logger = logger;
             _mapper = mapper;
             _categoryUtil = categoryUtil;
+            _estimation = estimation;
         }
 
         public async Task<HomeStatisticResponse> Handle(HomeStatisticQuery request, CancellationToken cancellationToken)
@@ -32,7 +35,7 @@
 
                 var result = new HomeStatisticResponse();
 
-                var now = DateTime.Now;
+                var now = DateTime.UtcNow;
 
                 result.TotalBalance = await _unitOfWork.GetRepository<User>()
                     .Entities
@@ -54,6 +57,9 @@
 
                 var nowOffset = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
 
+                var startDay = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
+                var endDay = new DateTimeOffset(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month), 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
+
                 foreach (var saving in result.SavingGoals)
                 {
                     decimal savingToday = 0;
@@ -70,15 +76,16 @@
                     .Entities
                     .AsNoTracking()
                     .Where(t => t.UserId == userId
-                             && t.TransactionDate.Day <= nowOffset.Day
-                             && t.TransactionDate.Month == nowOffset.Month
-                             && t.TransactionDate.Year == nowOffset.Year
+                             && t.TransactionDate.Date >= startDay.Date
+                             && t.TransactionDate.Date <= endDay.Date
                              && !t.DeletedTime.HasValue )
                     .ToListAsync(cancellationToken);
 
                 var expenses = _mapper.Map<List<ExpenseResponse>>(transactionList);
 
-                var cateIdList = expenses.Select(t => t.Category.Id).ToList();
+                var cateIdList = expenses.Select(t => t.Category.Id)
+                                         .Distinct()
+                                         .ToList();
 
                 var categories = await _categoryUtil.GetCategoriesAsync(cateIdList, userId);
 
@@ -113,9 +120,9 @@
                     .Select(e => new CategoriesTop
                     {
                         Id = e.Key,
-                        Name = e.FirstOrDefault().Category.Name,
-                        Icon = e.FirstOrDefault().Category.Icon,
-                        Type = e.FirstOrDefault().Category.Type,
+                        Name = e.FirstOrDefault()?.Category?.Name ?? string.Empty,
+                        Icon = e.FirstOrDefault()?.Category?.Icon,
+                        Type = e.FirstOrDefault()?.Category?.Type,
                         TotalAmount = e.Sum(x => x.Amount)
                     })
                     .OrderByDescending(x => x.TotalAmount)
@@ -157,22 +164,39 @@
 
                 result.ExpenseResponses = tranTop;
 
-                for (int i = 1; i <= now.Day; i++)
+                var estimateDates = await _estimation.GetEstimate(_unitOfWork, now, userId.Value, _categoryUtil, _mapper);
+
+                decimal dataOfIncome = 0;
+                decimal dataOfExpense = 0;
+                decimal dateOfEstimate = 0;
+
+                for (int i = 1; i <= DateTime.DaysInMonth(now.Year, now.Month); i++)
                 {
+                    
                     var DateI = new DateTimeOffset(now.Year, now.Month, i, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
+
+                    var income = expenses
+                            .Where(e => e.TransactionDate.Date == DateI.Date
+                                     && e.Category.Type == CategoryType.Income.ToString())
+                            .Sum(e => e.Amount);
+                    var expense = expenses
+                            .Where(e => e.TransactionDate.Date == DateI.Date
+                                     && (e.Category.Type == CategoryType.Expense.ToString()
+                                      || e.Category.Type == CategoryType.Saving.ToString()))
+                            .Sum(e => e.Amount);
+
+                    estimateDates.TryGetValue(i, out decimal estimateI);
+
                     var periodOfDate = new PeriodOfDate
                     {
                         Index = i,
                         Date = DateI,
-                        Income = expenses
-                            .Where(e => e.TransactionDate.Date == DateI.Date 
-                                     && e.Category.Type == CategoryType.Income.ToString())
-                            .Sum(e => e.Amount),
-                        Expense = expenses
-                            .Where(e => e.TransactionDate.Date == DateI.Date 
-                                     && (e.Category.Type == CategoryType.Expense.ToString()
-                                      || e.Category.Type == CategoryType.Saving.ToString()))
-                            .Sum(e => e.Amount),
+                        Income = income,
+                        DataOfIncome = dataOfIncome += income,
+                        Expense = expense,
+                        DataOfExpense = dataOfExpense += expense,  
+                        Estimate = estimateI,
+                        DataOfEstimate = dateOfEstimate += estimateI
                     };
                     result.Chart.Add(periodOfDate);
 

@@ -70,6 +70,7 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageInvalidDateRange = "Khoảng thời gian không hợp lệ.";
 		public const string ErrorMessageInvalidData = "Dữ liệu không hợp lệ.";
 		public const string ErrorMessageConflictData = "Dữ liệu bị xung đột.";
+		public const string ErrorMessageDateTime = "Dữ liệu thời gian không hợp lệ";
         #endregion
 
         #region Category Error

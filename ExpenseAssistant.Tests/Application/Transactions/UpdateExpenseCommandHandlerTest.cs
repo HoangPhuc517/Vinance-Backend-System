@@ -139,7 +139,7 @@
         [Fact]
         public async Task Handle_ShouldUpdate_WhenEvent_ValidNewDate()
         {
-            var oldDate = DateTimeOffset.UtcNow;
+            var oldDate = DateTimeOffset.UtcNow.AddDays(-2);
             var expense = await AddExpense(100, oldDate);
 
             var ev = await AddEvent(oldDate.AddDays(-1), oldDate.AddDays(5));
@@ -170,7 +170,7 @@
         [Fact]
         public async Task Handle_ShouldThrow_WhenEvent_InvalidNewDate()
         {
-            var oldDate = DateTimeOffset.UtcNow;
+            var oldDate = DateTimeOffset.UtcNow.AddDays(-1);
             var expense = await AddExpense(100, oldDate);
 
             var ev = await AddEvent(oldDate.AddDays(-2), oldDate.AddDays(-1));
@@ -179,7 +179,7 @@
             Context.Update(expense);
             await SaveAndClearAsync();
 
-            var req = MakeRequest(150, oldDate.AddDays(2).Date);
+            var req = MakeRequest(150, oldDate.AddDays(-5).Date);
 
             var command = new UpdateExpenseCommand(req, _expenseId);
 
@@ -201,7 +201,7 @@
         [Fact]
         public async Task Handle_ShouldUpdateSavingGoal_WhenValidDate()
         {
-            var oldDate = DateTimeOffset.UtcNow;
+            var oldDate = DateTimeOffset.UtcNow.AddDays(-1);
             var expense = await AddExpense(100, oldDate);
 
             var saving = await AddSavingGoal();
@@ -240,7 +240,7 @@
             var oldDate = DateTimeOffset.UtcNow.Date;
             await AddExpense(100, oldDate);
 
-            var req = MakeRequest(100, oldDate.Date);
+            var req = MakeRequest(100, oldDate);
 
             var command = new UpdateExpenseCommand(req, _expenseId);
 
