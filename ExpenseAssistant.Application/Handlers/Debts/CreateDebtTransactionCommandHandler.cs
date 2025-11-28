@@ -19,14 +19,14 @@
 
             var category = await UnitOfWork.GetRepository<DefaultCategory>().
                 Entities.
-                FirstOrDefaultAsync(c => c.Id == param.CategoryId && !c.DeletedTime.HasValue && (c.Type == CategoryType.DebtCollection.ToString() || c.Type == CategoryType.Repay.ToString()))
+                FirstOrDefaultAsync(c => c.Id == param.CategoryId && !c.DeletedTime.HasValue && (c.Type == CategoryType.DebtCollection.ToString() || c.Type == CategoryType.Repay.ToString()), cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
 
             if (param.DebtId != null)
             {
                 var debt = await UnitOfWork.GetRepository<Debt>().
                     Entities.
-                    FirstOrDefaultAsync(d => d.Id == param.DebtId && d.UserId == userId && !d.DeletedTime.HasValue)
+                    FirstOrDefaultAsync(d => d.Id == param.DebtId && d.UserId == userId && !d.DeletedTime.HasValue, cancellationToken)
                     ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
                 debt.Remain -= param.Amount;

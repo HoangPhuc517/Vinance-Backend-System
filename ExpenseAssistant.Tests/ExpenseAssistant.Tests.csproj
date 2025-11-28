@@ -34,11 +34,12 @@
 		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.15" />
 	</ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\ExpenseAssistant.Application\ExpenseAssistant.Application.csproj" />
-		<ProjectReference Include="..\ExpenseAssistant.Domain\ExpenseAssistant.Domain.csproj" />
-		<ProjectReference Include="..\ExpenseAssistant.Infrastructure\ExpenseAssistant.Infrastructure.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ExpenseAssistant.Application\ExpenseAssistant.Application.csproj" />
+    <ProjectReference Include="..\ExpenseAssistant.Domain\ExpenseAssistant.Domain.csproj" />
+    <ProjectReference Include="..\ExpenseAssistant.Infrastructure\ExpenseAssistant.Infrastructure.csproj" />
+    <ProjectReference Include="..\ExpenseAssistant.Presentation\ExpenseAssistant.Presentation.csproj" />
+  </ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Xunit" />

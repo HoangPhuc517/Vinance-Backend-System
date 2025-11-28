@@ -31,8 +31,11 @@
 
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
-                var search = filter.Search.ToLower();
-                query = query.Where(s => s.Owner.ToLower().Contains(search));
+                var search = filter.Search.Trim();
+
+                query = query.Where(s =>
+                    s.Owner.Contains(search, StringComparison.OrdinalIgnoreCase)
+                );
             }
 
             if (!filter.IsPaid)

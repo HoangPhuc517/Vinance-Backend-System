@@ -122,6 +122,11 @@
                 TransactionFactory.CreateWithDebt(user.Id, categories[^1].Id, debt.Id),
                 TransactionFactory.CreateWithDebt(user.Id, categories[^1].Id, debt.Id)
             };
+
+            transactions[0].TransactionDate = new DateTimeOffset(2025, 11, 1, 17, 0, 0, TimeSpan.Zero);
+            transactions[1].TransactionDate = new DateTimeOffset(2025, 11, 4, 17, 0, 0, TimeSpan.Zero);
+            transactions[2].TransactionDate = new DateTimeOffset(2025, 11, 7, 17, 0, 0, TimeSpan.Zero);
+
             await context.Transactions.AddRangeAsync(transactions);
 
             await context.SaveChangesAsync();
@@ -134,12 +139,13 @@
             var result = await handler.Handle(query, CancellationToken.None);
 
             // Assert
-            var group = result.Items[0];
+            var group = result.Items[^1];
             var expense = group.Expenses[0];
 
-            Assert.Equal("Trả nợ", expense.Category.Name);
-            Assert.Equal(3, result.Items[0].Expenses.Count);
+            Assert.Equal("Mượn nợ", expense.Category.Name);
+            Assert.Equal(3, result.Items.Count);
             Assert.Equal(CategoryType.Borrow.ToString(), group.Expenses[^1].Category.Type);
+            Assert.Equal(new DateTimeOffset(2025, 11, 1, 17, 0, 0, TimeSpan.Zero), group.TransactionDate);
         }
     }
 }

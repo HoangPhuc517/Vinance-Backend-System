@@ -19,7 +19,7 @@
 
             var category = await UnitOfWork.GetRepository<DefaultCategory>().
                 Entities.
-                FirstOrDefaultAsync(c => c.Id == param.CategoryId && !c.DeletedTime.HasValue)
+                FirstOrDefaultAsync(c => c.Id == param.CategoryId && !c.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
 
             var debt = new Debt
