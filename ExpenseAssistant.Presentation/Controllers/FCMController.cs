@@ -6,7 +6,7 @@ namespace ExpenseAssistant.Presentation.Controllers
     [Route("api/fcm")]
     [ApiController]
     [Authorize]
-    public class FCMController(ISender sender) : ControllerBase
+    public class FcmController(ISender sender) : ControllerBase
     {
         [HttpPost("register-token")]
         public async Task<ActionResult<Guid>> RegisterDeviceToken(RegisterDeviceTokenRequest request)

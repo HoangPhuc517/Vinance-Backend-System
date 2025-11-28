@@ -11,7 +11,7 @@ namespace ExpenseAssistant.Application.Handlers.Advertises
         {
             try
             {
-                var advertiseActive = UnitOfWork.GetRepository<Advertise>().Entities.Where(s => !s.DeletedTime.HasValue && s.Status == AdvertiseStatus.Active.ToString());
+                var advertiseActive = await UnitOfWork.GetRepository<Advertise>().Entities.Where(s => !s.DeletedTime.HasValue && s.Status == AdvertiseStatus.Active.ToString()).ToListAsync(cancellationToken);
 
                 var response = Mapper.Map<List<ShowAdsForUserResponse>>(advertiseActive);
 

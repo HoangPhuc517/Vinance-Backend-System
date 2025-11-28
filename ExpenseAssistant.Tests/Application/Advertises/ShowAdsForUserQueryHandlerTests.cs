@@ -17,8 +17,8 @@
             var logger = MockingHelper.CreateMock<ILogger<ShowAdsForUserQueryHandler>>();
 
             var mapperMock = MockingHelper.CreateMock<IMapper>();
-            mapperMock.Setup(m => m.Map<List<ShowAdsForUserResponse>>(It.IsAny<IQueryable<Advertise>>()))
-                .Returns((IQueryable<Advertise> src) => 
+            mapperMock.Setup(m => m.Map<List<ShowAdsForUserResponse>>(It.IsAny<List<Advertise>>()))
+                .Returns((List<Advertise> src) => 
                     src.Select(e => new ShowAdsForUserResponse
                     {
                         Id = e.Id,
