@@ -8,6 +8,7 @@ namespace ExpenseAssistant.Domain.Entities
         public DateTimeOffset EndDate { get; set; }
         public bool IsAutoRenew { get; set; } = false;
         public string Source { get; set; } = string.Empty;
+        public bool IsActive { get; set; } = true;
 
         public Guid UserId { get; set; }
         public Guid SubscriptionId { get; set; }

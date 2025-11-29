@@ -49,6 +49,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IEventPublisher, EventPublisher>();
             services.AddScoped<IEstimateCalculatorUltil, EstimateCalculatorUltil>();
 			services.AddScoped<ISavingGoalUtil, SavingGoalUtil>();
+			services.AddScoped<IMembershipUtil, MembershipUtil>();
             services.AddHostedService<BackgroundWorker>();
             services.AddSingleton(TimeProvider.System);
 

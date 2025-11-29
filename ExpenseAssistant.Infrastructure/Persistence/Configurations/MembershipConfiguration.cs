@@ -22,6 +22,10 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .IsRequired()
                 .HasMaxLength(50);
 
+            builder.Property(m => m.IsActive)
+                .IsRequired()
+                .HasDefaultValue(true);
+
             builder.HasOne(m => m.User)
                 .WithMany(m => m.Memberships)
                 .HasForeignKey(m => m.UserId)
