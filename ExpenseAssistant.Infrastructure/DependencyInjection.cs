@@ -45,7 +45,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IPeriodicTransationUtil, PeriodicTransationUtil>();
 			services.AddScoped<IUserUtil, UserUtil>();
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
-			services.AddScoped<IFirebaseService, FirebaseService>();
+            services.AddHttpClient<IFirebaseService, FirebaseService>();
 			services.AddScoped<IEventPublisher, EventPublisher>();
             services.AddScoped<IEstimateCalculatorUltil, EstimateCalculatorUltil>();
 			services.AddScoped<ISavingGoalUtil, SavingGoalUtil>();

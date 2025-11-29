@@ -19,6 +19,7 @@ namespace ExpenseAssistant.Presentation
 			services.Configure<PayOSOptions>(configuration.GetSection(PayOSOptions.SectionName));
 			services.Configure<MomoOptions>(configuration.GetSection(MomoOptions.SectionName));
 			services.Configure<PaymentReturnOptions>(configuration.GetSection(PaymentReturnOptions.SectionName));
+			services.Configure<OAuthOptions>(configuration.GetSection(OAuthOptions.SectionName));
 
             // Bind options from .env
             services.Configure<SendGridOptions>(options =>
