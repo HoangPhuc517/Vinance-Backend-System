@@ -8,7 +8,6 @@
 	{
 
 		[HttpPost("create")]
-        [SwaggerRequestExample(typeof(CreateExpenseRequest), typeof(CreateExpenseExample))]
         public async Task<ActionResult<Guid>> CreateExpense([FromForm] CreateExpenseRequest model)
         {
             if (!ModelState.IsValid)
