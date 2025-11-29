@@ -227,6 +227,13 @@
             var result = await _handler.Handle(new HomeStatisticQuery(), default);
 
             result.Chart.Should().NotBeEmpty();
+            _calculatorUltil.Verify(x => x.GetEstimate(
+                                      It.IsAny<IUnitOfWork>(),
+                                      It.IsAny<DateTime>(),
+                                      It.IsAny<Guid>(),
+                                      It.IsAny<ICategoryUtil>(),
+                                      It.IsAny<IMapper>()
+                                   ), Times.Once);
         }
     }
 }
