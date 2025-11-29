@@ -46,7 +46,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
             if (existingTransaction != null)
             {
                 _logger.LogInformation("Transaction already exists for this webhook. TransactionId: {TransactionId}", existingTransaction.Id);
-                return "Gioa dịch đã được ghi nhận.";
+                return "Giao dịch đã được ghi nhận.";
             }
 			var transactionRequest = new CreateSavingTransactionRequest
 			{
