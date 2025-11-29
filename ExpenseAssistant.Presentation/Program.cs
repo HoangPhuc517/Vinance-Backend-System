@@ -1,5 +1,4 @@
-﻿
-using Coravel;
+﻿using Coravel;
 using DotNetEnv;
 using ExpenseAssistant.Infrastructure.Background.Jobs;
 using ExpenseAssistant.Infrastructure.Serialization;
@@ -101,6 +100,11 @@ app.Services.UseScheduler(scheduler =>
         .Schedule<CheckSavingGoalTimeJob>()
         .Hourly()
         .PreventOverlapping(nameof(CheckSavingGoalTimeJob));
+
+    scheduler
+        .Schedule<CheckMembershipTimeJob>()
+        .Hourly()
+        .PreventOverlapping(nameof(CheckMembershipTimeJob));
 })
 .LogScheduledTaskProgress();
 

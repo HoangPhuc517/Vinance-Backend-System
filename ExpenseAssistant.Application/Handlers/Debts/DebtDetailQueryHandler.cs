@@ -7,14 +7,14 @@
 
         public async Task<GetDebtDetailResponse> Handle(DebtDetailQuery request, CancellationToken cancellationToken)
         {
-            Guid? userId = UserContextService.GetUserId();
-            if (userId == null || userId == Guid.Empty)
-                throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+            Guid? userId = UserContextService.GetUserId() 
+                ?? throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
             var debt = await UnitOfWork.GetRepository<Debt>()
                 .Entities
                 .FirstOrDefaultAsync(s =>
                     s.Id == request.Id &&
+                    s.UserId == userId &&
                     !s.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
