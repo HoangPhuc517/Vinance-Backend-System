@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Infrastructure.Services;
-
-namespace ExpenseAssistant.Presentation.Controllers
+﻿namespace ExpenseAssistant.Presentation.Controllers
 {
     [Authorize]
     [Route("api/transaction")]
