@@ -1,5 +1,4 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ExpenseAssistant.Application.DTOs.Requests.Debt
 {
@@ -15,8 +14,7 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Debt
         [Required(ErrorMessage = "Ngày giao dịch là bắt buộc.")]
         [NotFutureDate]
         public DateTimeOffset TransactionDate { get; set; }
-        [Required(ErrorMessage = "Danh mục là bắt buộc.")]
-        public string? Owner { get; set; }
+        [FutureDate]
         public DateTimeOffset? EstimateDate { get; set; }
     }
 }

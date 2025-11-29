@@ -49,7 +49,7 @@ namespace ExpenseAssistant.Tests.Testing.Factories
 		public static List<Transaction> CreateMany(Guid userId, Guid categoryId, int count, decimal? amount = null, Guid? savingId = null, Guid? eventId = null, Guid? debtId = null)
 		{
 			var transactions = new List<Transaction>();
-			var baseDate = DateTimeOffset.UtcNow;
+			var baseDate = DateTimeOffset.UtcNow.ToUniversalTime();
 			for (int i = 0; i < count; i++)
 			{
 				transactions.Add(new TransactionBuilder()

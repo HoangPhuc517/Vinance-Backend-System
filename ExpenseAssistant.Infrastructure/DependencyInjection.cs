@@ -47,6 +47,8 @@ namespace ExpenseAssistant.Infrastructure
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
             services.AddHttpClient<IFirebaseService, FirebaseService>();
 			services.AddScoped<IEventPublisher, EventPublisher>();
+            services.AddScoped<IEstimateCalculatorUltil, EstimateCalculatorUltil>();
+			services.AddScoped<ISavingGoalUtil, SavingGoalUtil>();
             services.AddHostedService<BackgroundWorker>();
             services.AddSingleton(TimeProvider.System);
 
@@ -95,6 +97,8 @@ namespace ExpenseAssistant.Infrastructure
             services.AddTransient<CheckEventTimeJob>();
             services.AddTransient<CheckPeriodicTransactionJob>();
             services.AddTransient<CheckUserLastAccessTimeJob>();
+			services.AddTransient<CheckMembershipTimeJob>();
+			services.AddTransient<CheckSavingGoalTimeJob>();
         }
     }
 }

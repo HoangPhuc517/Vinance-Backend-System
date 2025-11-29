@@ -26,7 +26,7 @@ namespace ExpenseAssistant.Application.Handlers.Debts
                 .FirstOrDefaultAsync(d =>
                     d.Id == request.Id &&
                     d.UserId == userId &&
-                    !d.DeletedTime.HasValue)
+                    !d.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             var skip = (request.PageIndex - 1) * request.PageSize;
@@ -38,14 +38,14 @@ namespace ExpenseAssistant.Application.Handlers.Debts
                     t.DebtId == debt.Id &&
                     t.UserId == userId &&
                     !t.DeletedTime.HasValue)
-                .Select(t => t.TransactionDate.Date)
+                .Select(t => t.TransactionDate)
                 .Distinct()
                 .OrderByDescending(d => d);
 
             var dates = await dateQuery
                 .Skip(skip)
                 .Take(request.PageSize)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             // 2. Lấy transactions thuộc các ngày đã phân trang
             var transactions = await UnitOfWork.GetRepository<Transaction>()
@@ -54,9 +54,9 @@ namespace ExpenseAssistant.Application.Handlers.Debts
                     t.DebtId == debt.Id &&
                     t.UserId == userId &&
                     !t.DeletedTime.HasValue &&
-                    dates.Contains(t.TransactionDate.Date))
+                    dates.Contains(t.TransactionDate))
                 .OrderByDescending(t => t.CreatedTime)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             // 3. Map thành DTO
             var response = new BasePaginatedList<ExpenseListResponse>();
@@ -66,12 +66,12 @@ namespace ExpenseAssistant.Application.Handlers.Debts
             {
                 var group = new ExpenseListResponse
                 {
-                    TransactionDate = new DateTimeOffset(date, TimeSpan.Zero).ToOffset(TimeSpan.FromHours(7)),
+                    TransactionDate = date,
                     Expenses = new List<ExpenseResponse>()
                 };
 
                 var tranInDay = transactions
-                    .Where(t => t.TransactionDate.Date == date)
+                    .Where(t => t.TransactionDate.Date == date.Date)
                     .OrderByDescending(t => t.TransactionDate);
 
                 foreach (var tran in tranInDay)
@@ -83,7 +83,7 @@ namespace ExpenseAssistant.Application.Handlers.Debts
             }
 
             // 4. Category mapping
-            if (response.Items.Any())
+            if (response.Items.Count > 0)
             {
                 // DebtType: Borrow → CategoryType.Repay
                 // DebtType: Lend   → CategoryType.DebtCollection
@@ -97,7 +97,7 @@ namespace ExpenseAssistant.Application.Handlers.Debts
                     .Where(c =>
                         c.Type == debt.Type ||                  // Borrow / Lend
                         c.Type == categoryType.ToString())       // Repay / DebtCollection
-                    .ToDictionaryAsync(c => c.Id);
+                    .ToDictionaryAsync(c => c.Id, cancellationToken);
 
                 foreach (var dayGroup in response.Items)
                 {

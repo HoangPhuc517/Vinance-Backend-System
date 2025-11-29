@@ -5,11 +5,13 @@
         public Guid? CategoryId { get; set; }
         public GetCateType? CategoryType { get; set; }
         public string? CategoryName { get; set; }
-        public CategoryIsParentQuery(Guid? categoryId, GetCateType? categoryType, string? categoryName)
+        public bool? IsOrderByTime { get; set; }
+        public CategoryIsParentQuery(Guid? categoryId, GetCateType? categoryType, string? categoryName, bool? isOrderByTime)
         {
             CategoryId = categoryId;
             CategoryType = categoryType;
             CategoryName = categoryName;
+            IsOrderByTime = isOrderByTime;
         }
     }
 }

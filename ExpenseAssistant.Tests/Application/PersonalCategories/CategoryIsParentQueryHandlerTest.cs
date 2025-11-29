@@ -26,7 +26,7 @@
         {
             _mockUser.SetupReturn(x => x.GetUserId(), (Guid?)null);
 
-            var query = new CategoryIsParentQuery(null, null, null);
+            var query = new CategoryIsParentQuery(null, null, null, null);
 
             Func<Task> act = async () => await _handler.Handle(query, default);
 
@@ -38,7 +38,7 @@
         [Fact]
         public async Task Handle_ShouldThrow_WhenNoCategoriesFound()
         {
-            var query = new CategoryIsParentQuery(Guid.NewGuid(), null, "NotExist");
+            var query = new CategoryIsParentQuery(Guid.NewGuid(), null, "NotExist", null);
 
             Func<Task> act = async () => await _handler.Handle(query, default);
 
@@ -58,7 +58,7 @@
             await SaveAndClearAsync();
 
 
-            var query = new CategoryIsParentQuery(null, null, null);
+            var query = new CategoryIsParentQuery(null, null, null, null);
 
             var result = await _handler.Handle(query, default);
 
@@ -78,7 +78,7 @@
             await Context.PersonalCategories.AddAsync(child2);
             await SaveAndClearAsync();
 
-            var query = new CategoryIsParentQuery(parent.Id, null, null);
+            var query = new CategoryIsParentQuery(parent.Id, null, null, null);
 
             var result = await _handler.Handle(query, default);
 
@@ -97,7 +97,7 @@
             await Context.PersonalCategories.AddAsync(cate2);
             await SaveAndClearAsync();
 
-            var query = new CategoryIsParentQuery(null, GetCateType.Income, null);
+            var query = new CategoryIsParentQuery(null, GetCateType.Income, null, null);
 
             var result = await _handler.Handle(query, default);
 
@@ -116,7 +116,7 @@
             await Context.PersonalCategories.AddAsync(cate2);
             await SaveAndClearAsync();
 
-            var query = new CategoryIsParentQuery(null, null, "food");
+            var query = new CategoryIsParentQuery(null, null, "food", null);
 
             var result = await _handler.Handle(query, default);
 
@@ -137,7 +137,7 @@
             await Context.DefaultCategories.AddRangeAsync(borrow, lend, repay, debtCollection);
             await SaveAndClearAsync();
 
-            var query = new CategoryIsParentQuery(null, GetCateType.Debt, null);
+            var query = new CategoryIsParentQuery(null, GetCateType.Debt, null, null);
 
             var result = await _handler.Handle(query, default);
 

@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Presentation
+﻿using System.Reflection;
+
+namespace ExpenseAssistant.Presentation
 {
 	public static class DependencyInjection
 	{
@@ -66,8 +68,10 @@
 		{
 			services.AddSwaggerGen(c =>
 			{
+                var xmlFilename = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                c.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
 
-				c.SwaggerDoc("v1", new OpenApiInfo { Title = "Expense Assistant API", Version = "v1", Description = "**[Open Custom Swagger Documentation](/docs/index.html)**" });
+                c.SwaggerDoc("v1", new OpenApiInfo { Title = "Expense Assistant API", Version = "v1", Description = "**[Open Custom Swagger Documentation](/docs/index.html)**" });
 
 				c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
 				{

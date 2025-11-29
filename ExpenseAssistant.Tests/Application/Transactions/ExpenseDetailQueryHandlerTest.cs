@@ -81,7 +81,7 @@
             await SaveAndClearAsync();
 
             _mockCategoryUtil.Setup(x => x.GetCategoryAsync(_categoryId))
-                .ReturnsAsync((CategoryLookupResponse?)null);
+                !.ReturnsAsync((CategoryLookupResponse?)null);
 
             var query = new ExpenseDetailQuery(_expenseId);
 

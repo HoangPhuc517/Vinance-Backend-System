@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Application.Utils.StaticFunction;
-
-namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
+﻿namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 {
     public class OverviewStatisticQueryHandler : IRequestHandler<OverviewStatisticQuery, OverviewResponse>
     {
@@ -9,17 +6,20 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
         private readonly IUserContextService _userContextService;
         private readonly ILogger<OverviewStatisticQueryHandler> _logger;
         private readonly ICategoryUtil _categoryLookupService;
+        private readonly IMapper _mapper;
 
         public OverviewStatisticQueryHandler(
             IUnitOfWork unitOfWork,
             ILogger<OverviewStatisticQueryHandler> logger,
             IUserContextService userContextService,
-            ICategoryUtil categoryLookupService)
+            ICategoryUtil categoryLookupService,
+            IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _userContextService = userContextService;
             _categoryLookupService = categoryLookupService;
+            _mapper = mapper;
         }
 
         public async Task<OverviewResponse> Handle(
@@ -39,7 +39,7 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 
                 var userId = _userContextService.GetUserId();
                 if (userId == null || userId == Guid.Empty)
-                    throw new BaseException(StatusCodes.Status401Unauthorized, "User is not authenticated.");
+                    throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
                 var transactionRepo = _unitOfWork.GetRepository<Transaction>().Entities.AsNoTracking();
 
@@ -58,50 +58,108 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     return responseNull;
                 }
 
-
                 var categoryIds = transactions.Select(t => t.CategoryId).Distinct().ToList();
                 var categories = await _categoryLookupService.GetCategoriesAsync(categoryIds, userId);
 
+                var transMapped = _mapper.Map<List<ExpenseResponse>>(transactions);
+                foreach (var t in transMapped)
+                {
+                    if (categories.TryGetValue(t.Category.Id, out var category))
+                    {
+                        t.Category.Name = category.Name;
+                        t.Category.Icon = category.Icon;
+                        t.Category.Type = category.Type;
+                    }
+                    else
+                    {
+                        t.Category.Name = "Không xác định";
+                        t.Category.Icon = null;
+                        t.Category.Type = null;
+                    }
+                }
+
+                transMapped = transMapped.Where(_ => _.Category.Type == CategoryType.Income.ToString()
+                                                  || _.Category.Type == CategoryType.Saving.ToString()
+                                                  || _.Category.Type == CategoryType.Expense.ToString())
+                                         .ToList(); 
+                
+                if (transMapped.Count == 0)
+                {
+                    return new OverviewResponse();
+                }
+
                 var response = new OverviewResponse();
 
-                // Chọn loại chia theo PeriodType
-                IEnumerable<(DateTimeOffset Start, DateTimeOffset End, int Index)> periods = request.Request.PeriodType switch
+                if (request.Request.PeriodType == PeriodType.Monthly)
                 {
-                    PeriodType.Daily => TransactionStatisticHelper.SplitIntoDays(startDate.Value, endDate.Value),
-                    PeriodType.Weekly => TransactionStatisticHelper.SplitIntoWeeks(startDate.Value, endDate.Value),
-                    PeriodType.Monthly => TransactionStatisticHelper.SplitIntoMonths(startDate.Value, endDate.Value),
-                    _ => throw new BaseException(StatusCodes.Status400BadRequest, "Kiểu chu kỳ không hợp lệ.")
-                };
+                    var periods = TransactionStatisticHelper.SplitIntoMonths(startDate.Value.ToOffset(TimeSpan.FromHours(7)), endDate.Value.ToOffset(TimeSpan.FromHours(7)));
 
-                foreach (var (periodStart, periodEnd, index) in periods)
-                {
-                    var periodTransactions = transactions
-                            .Where(t =>
-                                t.TransactionDate.Date >= periodStart.Date &&
-                                t.TransactionDate.Date <= periodEnd.Date)
-                            .ToList();
-
-                    var periodData = new Period
+                    foreach (var (periodStart, periodEnd, index) in periods)
                     {
-                        Index = index,
-                        StartDate = periodStart,
-                        EndDate = periodEnd,
-                        Income = 0,
-                        Expense = 0
+                        var periodTransactions = transMapped
+                                .Where(t =>
+                                    t.TransactionDate.Date >= periodStart.ToUniversalTime().Date &&
+                                    t.TransactionDate.Date <= periodEnd.ToUniversalTime().Date)
+                                .ToList();
+
+                        var periodData = new Period
+                        {
+                            Index = index,
+                            StartDate = periodStart.ToUniversalTime(),
+                            EndDate = periodEnd.ToUniversalTime(),
+                            Income = 0,
+                            Expense = 0
+                        };
+
+                        foreach (var t in periodTransactions)
+                        {
+                            if (t.Category.Type == CategoryType.Income.ToString())
+                                periodData.Income += t.Amount;
+                            else if (t.Category.Type == CategoryType.Expense.ToString() || t.Category.Type == CategoryType.Saving.ToString())
+                                periodData.Expense += t.Amount;
+                        }
+
+                        response.Periods.Add(periodData);
+                    }
+                }
+
+                else
+                {
+                    // Chọn loại chia theo PeriodType
+                    IEnumerable<(DateTimeOffset Start, DateTimeOffset End, int Index)> periods = request.Request.PeriodType switch
+                    {
+                        PeriodType.Daily => TransactionStatisticHelper.SplitIntoDays(startDate.Value, endDate.Value),
+                        PeriodType.Weekly => TransactionStatisticHelper.SplitIntoWeeks(startDate.Value, endDate.Value),
+                        _ => throw new BaseException(StatusCodes.Status400BadRequest, "Kiểu chu kỳ không hợp lệ.")
                     };
 
-                    foreach (var t in periodTransactions)
+                    foreach (var (periodStart, periodEnd, index) in periods)
                     {
-                        if (!categories.TryGetValue(t.CategoryId, out var category))
-                            continue;
+                        var periodTransactions = transMapped
+                                .Where(t =>
+                                    t.TransactionDate.Date >= periodStart.Date &&
+                                    t.TransactionDate.Date <= periodEnd.Date)
+                                .ToList();
 
-                        if (category.Type == CategoryType.Income.ToString())
-                            periodData.Income += t.Amount;
-                        else if (category.Type == CategoryType.Expense.ToString() || category.Type == CategoryType.Saving.ToString())
-                            periodData.Expense += t.Amount;
+                        var periodData = new Period
+                        {
+                            Index = index,
+                            StartDate = periodStart,
+                            EndDate = periodEnd,
+                            Income = 0,
+                            Expense = 0
+                        };
+
+                        foreach (var t in periodTransactions)
+                        {
+                            if (t.Category.Type == CategoryType.Income.ToString())
+                                periodData.Income += t.Amount;
+                            else if (t.Category.Type == CategoryType.Expense.ToString() || t.Category.Type == CategoryType.Saving.ToString())
+                                periodData.Expense += t.Amount;
+                        }
+
+                        response.Periods.Add(periodData);
                     }
-
-                    response.Periods.Add(periodData);
                 }
 
                 response.IncomeTotal = response.Periods.Sum(p => p.Income);
