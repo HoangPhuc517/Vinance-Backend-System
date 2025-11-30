@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using ExpenseAssistant.Application.Mappers;
+﻿using ExpenseAssistant.Application.Mappers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ExpenseAssistant.Tests.Base

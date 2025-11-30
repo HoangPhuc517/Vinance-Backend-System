@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.Utils.Interface;
-
-namespace ExpenseAssistant.Application.Utils.Implements
+﻿namespace ExpenseAssistant.Application.Utils.Implements
 {
 	public class CategoryUtil : ICategoryUtil
     {
