@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
-
-namespace ExpenseAssistant.Application.Utils.Interface
+﻿namespace ExpenseAssistant.Application.Utils.Interface
 {
     public interface ICategoryUtil
     {

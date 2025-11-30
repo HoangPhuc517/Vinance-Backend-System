@@ -7,8 +7,6 @@ global using Microsoft.EntityFrameworkCore;
 global using System.Linq.Expressions;
 global using ExpenseAssistant.Domain.Entities;
 global using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-global using ExpenseAssistant.Application.DTOs.Requests;
-global using ExpenseAssistant.Application.DTOs.Responses;
 global using ExpenseAssistant.Application.Services;
 global using Microsoft.Extensions.Options;
 global using System.Security.Claims;
@@ -33,7 +31,7 @@ global using ExpenseAssistant.Application.Utils.Interface;
 global using System.Text.Json.Nodes;
 global using ExpenseAssistant.Domain.Stores;
 global using System.Net;
-global using Whisper.net;
 global using NAudio.Wave;
 global using Coravel.Invocable;
-
+global using ExpenseAssistant.Application.DTOs.Responses.Category;
+global using ExpenseAssistant.Application.DTOs.Responses.Expense;

@@ -1,4 +1,6 @@
-﻿
+using ExpenseAssistant.Application.Mappers;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace ExpenseAssistant.Tests.Base
 {
 	public abstract class BaseTest : IDisposable

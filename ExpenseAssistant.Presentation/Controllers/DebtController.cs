@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Commands.Debt;
-using ExpenseAssistant.Application.DTOs.Commons;
 using ExpenseAssistant.Application.DTOs.Requests.Debt;
 using ExpenseAssistant.Application.DTOs.Responses.Debt;
 using ExpenseAssistant.Application.Queries.Debt;

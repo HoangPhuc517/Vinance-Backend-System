@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Domain.Events;
-
-namespace ExpenseAssistant.Application.Utils.Interface
+﻿namespace ExpenseAssistant.Application.Utils.Interface
 {
     public interface IBudgetUtil
     {
