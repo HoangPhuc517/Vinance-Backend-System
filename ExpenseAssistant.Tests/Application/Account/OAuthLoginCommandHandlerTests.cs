@@ -1,11 +1,3 @@
-using ExpenseAssistant.Application.Commands.Account;
-using ExpenseAssistant.Application.Handlers.Account;
-using ExpenseAssistant.Domain.Enums;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
-using System.Security.Claims;
-
 namespace ExpenseAssistant.Tests.Application.Account
 {
 	public class OAuthLoginCommandHandlerTests : BaseTest
@@ -27,9 +19,36 @@ namespace ExpenseAssistant.Tests.Application.Account
 			return userManager;
 		}
 
-		private OAuthLoginCommandHandler CreateHandler(Mock<UserManager<User>> userManagerMock, Mock<IJwtTokenService> jwtTokenServiceMock)
+		private Mock<RoleManager<IdentityRole<Guid>>> CreateRoleManager()
 		{
-			return new OAuthLoginCommandHandler(userManagerMock.Object, jwtTokenServiceMock.Object);
+			var roleStoreMock = MockingHelper.CreateMock<IRoleStore<IdentityRole<Guid>>>();
+			var identityOptions = new IdentityOptions();
+			var optionsAccessor = Options.Create(identityOptions);
+
+			var roleManager = new Mock<RoleManager<IdentityRole<Guid>>>(
+				roleStoreMock.Object,
+				Enumerable.Empty<IRoleValidator<IdentityRole<Guid>>>(),
+				null!,
+				null!,
+				null!);
+
+			return roleManager;
+		}
+
+		private OAuthLoginCommandHandler CreateHandler(
+			Mock<UserManager<User>> userManagerMock, 
+			Mock<IJwtTokenService> jwtTokenServiceMock,
+			Mock<RoleManager<IdentityRole<Guid>>>? roleManagerMock = null,
+			IUnitOfWork? unitOfWork = null)
+		{
+			roleManagerMock ??= CreateRoleManager();
+			unitOfWork ??= UnitOfWork;
+
+			return new OAuthLoginCommandHandler(
+				userManagerMock.Object, 
+				roleManagerMock.Object,
+				jwtTokenServiceMock.Object,
+				unitOfWork);
 		}
 
 		private AuthenticateResult CreateAuthenticateResult(string? providerId = "provider123", string? email = "test@example.com", string? name = "Test User", string? picture = "https://example.com/pic.jpg")
@@ -68,7 +87,20 @@ namespace ExpenseAssistant.Tests.Application.Account
 			// Arrange
 			var userManagerMock = CreateUserManager();
 			var jwtTokenServiceMock = MockingHelper.CreateMock<IJwtTokenService>();
-			var handler = CreateHandler(userManagerMock, jwtTokenServiceMock);
+			var roleManagerMock = CreateRoleManager();
+
+			// Setup subscription và membership cho Basic subscription
+			var basicSubscription = new Subscription
+			{
+				Id = Guid.NewGuid(),
+				Name = "Basic",
+				Price = 0,
+				IsActive = true
+			};
+			await Context.Subscriptions.AddAsync(basicSubscription);
+			await Context.SaveChangesAsync();
+
+			var handler = CreateHandler(userManagerMock, jwtTokenServiceMock, roleManagerMock);
 
 			var authenticateResult = CreateAuthenticateResult("google123", "newuser@example.com", "New User");
 			var command = new OAuthLoginCommand(authenticateResult, OAuthProvider.Google);
@@ -84,6 +116,14 @@ namespace ExpenseAssistant.Tests.Application.Account
 
 			userManagerMock
 				.Setup(x => x.CreateAsync(It.IsAny<User>()))
+				.ReturnsAsync(IdentityResult.Success);
+
+			roleManagerMock
+				.Setup(x => x.RoleExistsAsync(It.IsAny<string>()))
+				.ReturnsAsync(true);
+
+			userManagerMock
+				.Setup(x => x.AddToRoleAsync(It.IsAny<User>(), It.IsAny<string>()))
 				.ReturnsAsync(IdentityResult.Success);
 
 			jwtTokenServiceMock

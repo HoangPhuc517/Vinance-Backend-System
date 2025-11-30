@@ -1,14 +1,3 @@
-using ExpenseAssistant.Application.Commands.SavingGoals;
-using ExpenseAssistant.Application.DTOs.Commons;
-using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
-using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
-using ExpenseAssistant.Application.Queries.SavingGoals;
-using ExpenseAssistant.Domain.Bases;
-using ExpenseAssistant.Domain.Enums.SavingGoal;
-using ExpenseAssistant.Domain.Enums.SavingType;
-using ExpenseAssistant.Presentation.Controllers;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseAssistant.Tests.Presentation
 {

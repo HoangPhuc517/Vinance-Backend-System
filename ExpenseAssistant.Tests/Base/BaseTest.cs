@@ -1,9 +1,9 @@
-﻿using ExpenseAssistant.Application.Mappers;
+using ExpenseAssistant.Application.Mappers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ExpenseAssistant.Tests.Base
 {
-    public abstract class BaseTest : IDisposable
+	public abstract class BaseTest : IDisposable
     {
         protected DatabaseContext Context { get; private set; }
         protected IUnitOfWork UnitOfWork { get; private set; }

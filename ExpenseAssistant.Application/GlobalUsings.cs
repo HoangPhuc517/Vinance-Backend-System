@@ -78,3 +78,5 @@ global using Microsoft.AspNetCore.Http;
 global using MediatR;
 global using MediatR.NotificationPublishers;
 global using AutoMapper;
+global using ExpenseAssistant.Application.DTOs.Responses.MemberShip;
+global using ExpenseAssistant.Domain.Enums.Feature;

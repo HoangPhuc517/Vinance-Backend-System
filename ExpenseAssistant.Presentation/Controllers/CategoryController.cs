@@ -1,4 +1,7 @@
-﻿namespace ExpenseAssistant.Presentation.Controllers
+﻿using ExpenseAssistant.Domain.Enums.Feature;
+using ExpenseAssistant.Presentation.Attributes;
+
+namespace ExpenseAssistant.Presentation.Controllers
 {
     [Authorize]
     [Route("api/category")]
@@ -41,6 +44,7 @@
         }
 
         [HttpPost("personal")]
+        [RequireFeature(FeatureType.CategoryLimit)]
         public async Task<ActionResult<Guid>> CreatePersonalCategory([FromForm] CreatePersonalCategoryRequest createPersonalCategoryRequest)
         {
             var command = new CreatePersonalCategoryCommand(createPersonalCategoryRequest);

@@ -7,12 +7,20 @@ namespace ExpenseAssistant.Application.Handlers.Account
 	public class OAuthLoginCommandHandler : IRequestHandler<OAuthLoginCommand, AuthenResponse>
 	{
 		private readonly UserManager<User> _userManager;
+		private readonly RoleManager<IdentityRole<Guid>> _roleManager;
 		private readonly IJwtTokenService _jwtTokenService;
+		private readonly IUnitOfWork _unitOfWork;
 
-		public OAuthLoginCommandHandler(UserManager<User> userManager, IJwtTokenService jwtTokenService)
+		public OAuthLoginCommandHandler(
+			UserManager<User> userManager, 
+			RoleManager<IdentityRole<Guid>> roleManager,
+			IJwtTokenService jwtTokenService,
+			IUnitOfWork unitOfWork)
 		{
 			_userManager = userManager;
+			_roleManager = roleManager;
 			_jwtTokenService = jwtTokenService;
+			_unitOfWork = unitOfWork;
 		}
 
 		public async Task<AuthenResponse> Handle(OAuthLoginCommand request, CancellationToken cancellationToken)
@@ -108,6 +116,33 @@ namespace ExpenseAssistant.Application.Handlers.Account
 			{
 				var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
 				throw new BaseException(StatusCodes.Status400BadRequest, $"Failed to create {provider} user: {errors}");
+			}
+
+			// Thêm role Member cho user mới
+			await _userManager.AddToRoleAsync(newUser, RoleEnum.Member.ToString());
+
+			// Tạo membership với gói Basic (Price = 0)
+			var basicSubscription = await _unitOfWork.GetRepository<Subscription>()
+				.Entities
+				.FirstOrDefaultAsync(s => s.Price == 0 && s.IsActive && !s.DeletedTime.HasValue);
+
+			if (basicSubscription != null)
+			{
+				var membership = new Membership
+				{
+					UserId = newUser.Id,
+					SubscriptionId = basicSubscription.Id,
+					StartDate = null,
+					EndDate = null,
+					IsAutoRenew = false,
+					Source = "System",
+					IsActive = true,
+					CreatedBy = "System",
+					LastUpdatedBy = "System"
+				};
+
+				await _unitOfWork.GetRepository<Membership>().InsertAsync(membership);
+				await _unitOfWork.SaveAsync();
 			}
 
 			return newUser;

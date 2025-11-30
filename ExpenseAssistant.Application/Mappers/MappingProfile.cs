@@ -3,7 +3,7 @@ using ExpenseAssistant.Application.DTOs.Responses.Subscription;
 
 namespace ExpenseAssistant.Application.Mappers
 {
-    public class MappingProfile : Profile
+	public class MappingProfile : Profile
 	{
 		public MappingProfile()
 		{

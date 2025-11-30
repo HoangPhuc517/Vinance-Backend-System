@@ -3,6 +3,8 @@ using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
 using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 using ExpenseAssistant.Application.Queries.SavingGoals;
 using ExpenseAssistant.Domain.Enums.SavingType;
+using ExpenseAssistant.Presentation.Attributes;
+using ExpenseAssistant.Domain.Enums.Feature;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
@@ -53,6 +55,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 		}
 
 		[HttpPost]
+		[RequireFeature(FeatureType.SavingsGoalLimit)]
 		public async Task<ActionResult<Guid>> CreateSavingGoal([FromBody] CreateSavingGoalRequest request)
 		{
 			var command = new CreateSavingGoalCommand(request);

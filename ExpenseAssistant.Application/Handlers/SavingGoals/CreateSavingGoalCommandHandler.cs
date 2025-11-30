@@ -1,4 +1,6 @@
 ﻿using ExpenseAssistant.Application.Commands.SavingGoals;
+using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Domain.Enums.Feature;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {
@@ -9,13 +11,20 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly ILogger<CreateSavingGoalCommandHandler> _logger;
 		private readonly IUserContextService _userContextService;
+		private readonly IFeaturePermissionUtil _featurePermissionUtil;
 
-		public CreateSavingGoalCommandHandler(IMapper mapper, IUnitOfWork unitOfWork, ILogger<CreateSavingGoalCommandHandler> logger, IUserContextService userContextService)
+		public CreateSavingGoalCommandHandler(
+			IMapper mapper, 
+			IUnitOfWork unitOfWork, 
+			ILogger<CreateSavingGoalCommandHandler> logger, 
+			IUserContextService userContextService,
+			IFeaturePermissionUtil featurePermissionUtil)
 		{
 			_mapper = mapper;
 			_unitOfWork = unitOfWork;
 			_logger = logger;
 			_userContextService = userContextService;
+			_featurePermissionUtil = featurePermissionUtil;
 		}
 
 		public async Task<Guid> Handle(CreateSavingGoalCommand request, CancellationToken cancellationToken)
@@ -56,6 +65,9 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 
 				await _unitOfWork.GetRepository<SavingGoal>().InsertAsync(savingGoal);
 				await _unitOfWork.SaveAsync();
+
+				// Tăng usage count sau khi tạo thành công
+				await _featurePermissionUtil.IncrementFeatureUsageAsync(userId.Value, FeatureType.SavingsGoalLimit);
 
 				_unitOfWork.CommitTransaction();
 

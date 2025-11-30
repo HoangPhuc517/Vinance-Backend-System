@@ -1,4 +1,7 @@
-﻿namespace ExpenseAssistant.Presentation.Controllers
+﻿using ExpenseAssistant.Presentation.Attributes;
+using ExpenseAssistant.Domain.Enums.Feature;
+
+namespace ExpenseAssistant.Presentation.Controllers
 {
     [Route("api/budget")]
     [ApiController]
@@ -12,6 +15,7 @@
         /// <param name="isReplace"></param>
         /// <returns></returns>
         [HttpPost]
+        [RequireFeature(FeatureType.BudgetLimit)]
         public async Task<ActionResult<Guid>> CreateBudgtet(BudgetRequest request, bool isReplace)
         {
             var command = new CreateBudgetCommand(request, isReplace);
