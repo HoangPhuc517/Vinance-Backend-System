@@ -120,8 +120,11 @@
 
             await Context.SavingGoals.AddAsync(saving);
 
+
             // add one transaction today
-            var now = DateTimeOffset.UtcNow.Date;
+            var day = DateTime.UtcNow.Day - 1;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+
             var tran = TransactionFactory.CreateWithSavingId(_userId, _expenseCate, saving.Id, 50000, now);
             await Context.Transactions.AddAsync(tran);
 
@@ -141,12 +144,9 @@
         [Fact]
         public async Task ShouldReturn_Income_And_Expense_ThisMonth()
         {
-            var now = new DateTimeOffset(
-                DateTime.Now.Year,
-                DateTime.Now.Month,
-                DateTime.Now.Day - 1,
-                10, 0, 0,
-                TimeSpan.FromHours(7));
+            // add one transaction today
+            var day = DateTime.UtcNow.Day - 1;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
 
             var t1 = TransactionFactory.CreateDefault(_userId, _incomeCate, 300000, now);
             var t2 = TransactionFactory.CreateDefault(_userId, _expenseCate, 200000, now);
@@ -168,12 +168,9 @@
         [Fact]
         public async Task ShouldReturn_CategoriesTop()
         {
-            var now = new DateTimeOffset(
-                DateTime.Now.Year,
-                DateTime.Now.Month,
-                DateTime.Now.Day - 1,
-                10, 0, 0,
-                TimeSpan.FromHours(7));
+            // add one transaction today
+            var day = DateTime.UtcNow.Day - 1;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
 
             for (int i = 1; i <= 5; i++)
             {

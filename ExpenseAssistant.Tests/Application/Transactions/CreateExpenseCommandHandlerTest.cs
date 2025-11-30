@@ -139,23 +139,29 @@
         {
             SetupValidCategory();
 
+            // add one transaction today
+            var day = DateTime.UtcNow.Day;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+
             var ev = new Event
             {
                 Id = Guid.NewGuid(),
                 UserId = _userId,
                 Amount = 1000000,
                 Status = EventStatus.Active.ToString(),
-                StartDate = DateTime.UtcNow.AddDays(10),
-                EndDate = DateTime.UtcNow.AddDays(12)
+                StartDate = now.AddDays(10),
+                EndDate = now.AddDays(12)
             };
 
             await Context.Events.AddAsync(ev);
             await SaveAndClearAsync();
 
+
+
             var command = new CreateExpenseCommand(new CreateExpenseRequest
             {
                 Amount = 100,
-                TransactionDate = DateTime.UtcNow.ToString("dd-MM-yyyy"),
+                TransactionDate = now.ToString("dd/MM/yyyy"),
                 CategoryId = _categoryId,
                 EventId = ev.Id
             });
@@ -244,7 +250,7 @@
             var command = new CreateExpenseCommand(new CreateExpenseRequest
             {
                 Amount = 200,
-                TransactionDate = DateTime.UtcNow.ToString("dd-MM-yyyy"),
+                TransactionDate = DateTime.UtcNow.ToString("dd/MM/yyyy"),
                 CategoryId = _categoryId,
                 SavingGoalId = savingGoalId
             });
@@ -285,7 +291,7 @@
             var transactionDto = new CreateExpenseRequest
             {
                 Amount = 150,
-                TransactionDate = DateTime.UtcNow.ToString("dd-MM-yyyy"),
+                TransactionDate = DateTime.UtcNow.ToString("dd/MM/yyyy"),
                 CategoryId = _categoryId,
                 Invoice = formFile
             };
@@ -317,7 +323,7 @@
             var command = new CreateExpenseCommand(new CreateExpenseRequest
             {
                 Amount = 80,
-                TransactionDate = DateTime.UtcNow.ToString("dd-MM-yyyy"),
+                TransactionDate = DateTime.UtcNow.ToString("dd/MM/yyyy"),
                 CategoryId = _categoryId
             });
 
@@ -333,7 +339,7 @@
         {
             SetupValidCategory();
 
-            var futureDate = DateTime.UtcNow.AddDays(1).ToString("dd-MM-yyyy");
+            var futureDate = DateTime.UtcNow.AddDays(1).ToString("dd/MM/yyyy");
 
             var command = new CreateExpenseCommand(new CreateExpenseRequest
             {
@@ -373,7 +379,7 @@
             var command = new CreateExpenseCommand(new CreateExpenseRequest
             {
                 Amount = 120,
-                TransactionDate = DateTime.UtcNow.ToString("dd-MM-yyyy"),
+                TransactionDate = DateTime.UtcNow.ToString("dd/MM/yyyy"),
                 CategoryId = _categoryId,
                 EventId = ev.Id
             });
