@@ -1,12 +1,9 @@
 ﻿using ExpenseAssistant.Application.DTOs.Requests.Account;
-using ExpenseAssistant.Application.DTOs.Requests.SystemConfigs;
-using ExpenseAssistant.Application.DTOs.Responses.Debt;
 using ExpenseAssistant.Application.DTOs.Responses.Subscription;
-using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
 
 namespace ExpenseAssistant.Application.Mappers
 {
-    public class MappingProfile : Profile
+	public class MappingProfile : Profile
 	{
 		public MappingProfile()
 		{

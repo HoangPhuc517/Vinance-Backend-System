@@ -4,6 +4,8 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ExpenseAssistant.Domain.Entities;
+using ExpenseAssistant.Domain.ValueObjects;
+using ExpenseAssistant.Domain.Enums.Feature;
 
 namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 {
@@ -20,7 +22,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 		SeedEntity(context, context.SavingTypes, "savingtype.json");
 		SeedEntity(context, context.ReportTypes, "reporttype.json");
 		SeedEntity(context, context.SystemConfigs, "systemconfig.json");
-		SeedEntity(context, context.Subscriptions, "subscription.json");
+		SeedSubscriptions(context);
 		SeedEntity(context, context.Advertises, "advertise.json");
 		SeedEntity(context, context.UserDevices, "userdevice.json");
 		SeedEntity(context, context.UserProfiles, "userprofile.json");
@@ -133,6 +135,96 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 					}
 
 					context.Invoices.AddRange(invoices);
+					context.SaveChanges();
+				}
+			}
+		}
+
+		private static void SeedSubscriptions(DatabaseContext context)
+		{
+			if (!context.Subscriptions.Any())
+			{
+				var jsonPath = ResolveSeedFilePath("subscription.json");
+				if (jsonPath != null)
+				{
+					var json = File.ReadAllText(jsonPath);
+					using var document = JsonDocument.Parse(json);
+					var subscriptions = new List<Subscription>();
+
+					foreach (var element in document.RootElement.EnumerateArray())
+					{
+						var subscription = new Subscription
+						{
+							Id = Guid.Parse(element.GetProperty("Id").GetString()!),
+							Name = element.GetProperty("Name").GetString()!,
+							Price = element.GetProperty("Price").GetDecimal(),
+							DurationInDays = element.GetProperty("DurationInDays").GetInt32(),
+							Description = element.TryGetProperty("Description", out var desc) ? desc.GetString() : null,
+							IsActive = element.GetProperty("IsActive").GetBoolean(),
+							CreatedBy = element.GetProperty("CreatedBy").GetString()!,
+							CreatedTime = element.GetProperty("CreatedTime").GetDateTimeOffset(),
+							LastUpdatedTime = element.GetProperty("LastUpdatedTime").GetDateTimeOffset(),
+							LastUpdatedBy = element.GetProperty("LastUpdatedBy").GetString()!
+						};
+
+						// Parse Features list
+						if (element.TryGetProperty("Features", out var features) && features.ValueKind == JsonValueKind.Array)
+						{
+							subscription.Features = features.EnumerateArray()
+								.Select(f => f.GetString()!)
+								.ToList();
+						}
+
+						// Parse FeaturePermissions
+						if (element.TryGetProperty("FeaturePermissions", out var featurePermissions) && featurePermissions.ValueKind == JsonValueKind.Array)
+						{
+							subscription.FeaturePermissions = featurePermissions.EnumerateArray()
+								.Select(fp =>
+								{
+									var featureTypeProp = fp.GetProperty("FeatureType");
+									FeatureType featureType;
+									
+									// Support both string enum and integer (for backward compatibility)
+									if (featureTypeProp.ValueKind == JsonValueKind.String)
+									{
+										var featureTypeString = featureTypeProp.GetString()!;
+										if (!Enum.TryParse<FeatureType>(featureTypeString, ignoreCase: true, out featureType))
+										{
+											throw new InvalidOperationException($"Invalid FeatureType: {featureTypeString}");
+										}
+									}
+									else
+									{
+										
+										featureType = (FeatureType)featureTypeProp.GetInt32();
+									}
+
+									return new FeaturePermission
+									{
+										FeatureType = featureType,
+										IsEnabled = fp.GetProperty("IsEnabled").GetBoolean(),
+										MaxLimit = fp.TryGetProperty("MaxLimit", out var maxLimit) && maxLimit.ValueKind != JsonValueKind.Null 
+											? maxLimit.GetInt32() 
+											: null
+									};
+								})
+								.ToList();
+						}
+
+						if (element.TryGetProperty("DeletedTime", out var deletedTime) && deletedTime.ValueKind != JsonValueKind.Null)
+						{
+							subscription.DeletedTime = deletedTime.GetDateTimeOffset();
+						}
+
+						if (element.TryGetProperty("DeletedBy", out var deletedBy) && deletedBy.ValueKind != JsonValueKind.Null)
+						{
+							subscription.DeletedBy = deletedBy.GetString();
+						}
+
+						subscriptions.Add(subscription);
+					}
+
+					context.Subscriptions.AddRange(subscriptions);
 					context.SaveChanges();
 				}
 			}

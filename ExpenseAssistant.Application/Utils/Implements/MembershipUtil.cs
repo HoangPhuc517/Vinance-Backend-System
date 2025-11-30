@@ -17,7 +17,7 @@
                 var now = DateTime.UtcNow;
                 var memberships = await _unitOfWork.GetRepository<Membership>()
                     .Entities
-                    .Where(s => s.EndDate < now && s.IsActive && !s.DeletedTime.HasValue)
+                    .Where(s => s.EndDate.HasValue && s.EndDate.Value < now && s.IsActive && !s.DeletedTime.HasValue)
                     .ToListAsync();
 
                 foreach (var member in memberships)

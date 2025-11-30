@@ -1,10 +1,3 @@
-using ExpenseAssistant.Application.Commands.Payments;
-using ExpenseAssistant.Application.DTOs.Requests.Momo;
-using ExpenseAssistant.Application.DTOs.Requests.PayOS;
-using ExpenseAssistant.Application.DTOs.Responses.PayOS;
-using ExpenseAssistant.Domain.Options;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 
 namespace ExpenseAssistant.Tests.Presentation
 {

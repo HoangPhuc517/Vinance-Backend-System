@@ -1,10 +1,3 @@
-using ExpenseAssistant.Application.Commands.SePay;
-using ExpenseAssistant.Application.DTOs.Requests.SePay;
-using ExpenseAssistant.Application.DTOs.Responses.SePay;
-using ExpenseAssistant.Application.Queries.SePay;
-using ExpenseAssistant.Presentation.Controllers;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseAssistant.Tests.Presentation
 {
