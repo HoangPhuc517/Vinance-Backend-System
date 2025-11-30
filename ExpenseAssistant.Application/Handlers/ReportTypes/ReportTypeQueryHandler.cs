@@ -24,8 +24,8 @@
                                                 includes: null,
                                                 pageSize: param.PageSize,
                                                 pageIndex: param.PageIndex,
-                                                orderBy: param.OrderByName == true ? (_ => _.Name) : null,
-                                                isDescending: param.OrderByName == null ? false : false,
+                                                orderBy: _ => _.Name,
+                                                isDescending: param.OrderByName == false,
                                                 cancellationToken: cancellationToken
                                              );
                 var result = _mapper.Map<BasePaginatedList<ReportTypeResponse>>(reportTypePagging);

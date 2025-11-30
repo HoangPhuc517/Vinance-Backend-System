@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.Queries.PeriodicTransactions;
-
-namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
+﻿namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
 {
     public class PeriodicTransactionQueryHandler : IRequestHandler<PeriodicTransactionQuery, BasePaginatedList<PeriodicTransactionResponse>>
     {

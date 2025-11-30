@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Infrastructure.Services;
-
-namespace ExpenseAssistant.Presentation.Controllers
+﻿namespace ExpenseAssistant.Presentation.Controllers
 {
     [Authorize]
     [Route("api/transaction")]
@@ -10,7 +8,6 @@ namespace ExpenseAssistant.Presentation.Controllers
 	{
 
 		[HttpPost("create")]
-        [SwaggerRequestExample(typeof(CreateExpenseRequest), typeof(CreateExpenseExample))]
         public async Task<ActionResult<Guid>> CreateExpense([FromForm] CreateExpenseRequest model)
         {
             if (!ModelState.IsValid)

@@ -17,9 +17,10 @@ namespace ExpenseAssistant.Application.Handlers.Reports
             {
                 var param = request.ReplyReportRequest;
                 var repo = _unitOfWork.GetRepository<Report>();
-                var reportEntity = repo.Entities
-                                         .FirstOrDefault(_ => _.Id == param.ReportId
-                                                           && !_.DeletedTime.HasValue);
+                var reportEntity = await repo.Entities
+                                         .FirstOrDefaultAsync(_ => _.Id == param.ReportId
+                                                                && !_.DeletedTime.HasValue,
+                                                                cancellationToken);
                 if (reportEntity == null)
                 {
                     throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);

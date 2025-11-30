@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Application.Utils.StaticFunction;
-
-namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
+﻿namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
 {
     public class TransactionStateStatisticQueryHandler
         : IRequestHandler<TransactionStateStatisticQuery, TransactionStateResponse>
@@ -47,8 +44,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     .AsNoTracking()
                     .Where(t => t.UserId == userId
                                 && !t.DeletedTime.HasValue
-                                && t.TransactionDate >= startDate
-                                && t.TransactionDate <= endDate)
+                                && t.TransactionDate.Date >= startDate!.Value.Date
+                                && t.TransactionDate.Date <= endDate!.Value.Date)
                     .ToListAsync(cancellationToken);
 
                 if (!transactions.Any())
@@ -94,7 +91,7 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss.CategoriesStatistic
                     {
                         Id = categoryPair.Value.Id,
                         Name = categoryPair.Value.Name,
-                        Icon = categoryPair.Value.Icon,
+                        Icon = categoryPair.Value?.Icon,
                         AmountTotal = totalAmount
                     });
 

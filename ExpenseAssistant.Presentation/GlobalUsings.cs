@@ -77,4 +77,7 @@ global using ExpenseAssistant.Application.DTOs.Requests.Membership;
 global using ExpenseAssistant.Application.Commands.Advertise;
 global using ExpenseAssistant.Application.DTOs.Requests.Advertise;
 global using ExpenseAssistant.Application.Queries.Advertise;
-
+global using ExpenseAssistant.Application.Commands.SystemConfigs;
+global using ExpenseAssistant.Application.DTOs.Requests.SystemConfigs;
+global using ExpenseAssistant.Application.Queries.SystemConfigs;
+global using ExpenseAssistant.Application.Utils.Interface;

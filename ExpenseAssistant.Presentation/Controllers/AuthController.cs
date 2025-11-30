@@ -3,12 +3,14 @@ using ExpenseAssistant.Application.DTOs.Requests;
 using ExpenseAssistant.Application.DTOs.Requests.Auth;
 using ExpenseAssistant.Application.DTOs.Responses.Auth;
 using ExpenseAssistant.Application.Services;
+using ExpenseAssistant.Domain.Options;
+using Microsoft.Extensions.Options;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
 	[Route("api/auth")]
 	[ApiController]
-	public class AuthController(ISender sender, IJwtTokenService jwtTokenService, IUserContextService userContextService, UserManager<User> userManager) : ControllerBase
+	public class AuthController(ISender sender, IJwtTokenService jwtTokenService, IUserContextService userContextService, UserManager<User> userManager, IOptions<OAuthOptions> oauthOptions) : ControllerBase
 	{
 		[HttpPost("login")]
 		[SwaggerRequestExample(typeof(LoginRequest), typeof(LoginRequestExample))]
@@ -51,15 +53,22 @@ namespace ExpenseAssistant.Presentation.Controllers
 		}
 
 		[HttpGet("oauth-callback")]
-		public async Task<ActionResult<AuthenResponse>> OAuthCallback(OAuthProvider provider)
+		public async Task<IActionResult> OAuthCallback(OAuthProvider provider)
 		{
 			var authenticateResult = await HttpContext.AuthenticateAsync(provider.ToString());
+			var callbackUrl = oauthOptions.Value.CallbackDeepLinkUrl;
+
 			if (!authenticateResult.Succeeded)
-				throw new BaseException(StatusCodes.Status400BadRequest, $"{provider} authentication failed");
+			{
+				var errorUrl = $"{callbackUrl}?error={Uri.EscapeDataString($"{provider} authentication failed")}";
+				return Redirect(errorUrl);
+			}
 
 			var command = new OAuthLoginCommand(authenticateResult, provider);
 			var result = await sender.Send(command);
-			return result;
+
+			var redirectUrl = $"{callbackUrl}?accessToken={Uri.EscapeDataString(result.AccessToken)}&refreshToken={Uri.EscapeDataString(result.RefreshToken)}";
+			return Redirect(redirectUrl);
 		}
 
 

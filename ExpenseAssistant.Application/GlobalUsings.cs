@@ -44,6 +44,7 @@ global using ExpenseAssistant.Application.Commands.Reports;
 global using ExpenseAssistant.Application.Commands.Debt;
 global using ExpenseAssistant.Application.Queries.Debt;
 global using ExpenseAssistant.Application.Queries.Account;
+global using ExpenseAssistant.Application.Queries.PeriodicTransactions;
 global using ExpenseAssistant.Application.Queries.DefaultCategorys;
 global using ExpenseAssistant.Application.Queries.PersonalCategorys;
 global using ExpenseAssistant.Application.Queries.Expense;

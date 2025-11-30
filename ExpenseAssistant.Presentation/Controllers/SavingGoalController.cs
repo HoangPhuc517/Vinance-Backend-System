@@ -8,7 +8,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 {
 	[Route("api/savinggoal")]
 	[ApiController]
-	[Authorize(Roles = RoleNames.Member)]
+	[Authorize]
 	public class SavingGoalController(ISender sender) : ControllerBase
 	{
 

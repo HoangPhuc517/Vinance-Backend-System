@@ -48,18 +48,10 @@
             return result;
         }
 
-        //[HttpGet("parent")]
-        //public async Task<List<CategoryLookupResponse>> GetPersonalCategories(string? searchName, CategoryType? type)
-        //{
-        //    var query = new CategoriesByUserIdCurrentQuery(searchName, type);
-        //    var result = await sender.Send(query);
-        //    return result;
-        //}
-
         [HttpGet()]
-        public async Task<List<CategoryIsParentResponse>> GetPersonalParentCategories(Guid? categoryParentId, GetCateType? type, string? searchName)
+        public async Task<List<CategoryIsParentResponse>> GetPersonalParentCategories(Guid? categoryParentId, GetCateType? type, string? searchName, bool? isOrderByTime)
         {
-            var query = new CategoryIsParentQuery(categoryParentId, type, searchName);
+            var query = new CategoryIsParentQuery(categoryParentId, type, searchName, isOrderByTime);
             var result = await sender.Send(query);
             return result;
         }

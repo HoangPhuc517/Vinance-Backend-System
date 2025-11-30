@@ -18,7 +18,11 @@
         public int Index { get; set; }
         public DateTimeOffset Date { get; set; }
         public decimal Income { get; set; }
+        public decimal DataOfIncome { get; set; }
         public decimal Expense { get; set; }
+        public decimal DataOfExpense { get; set; }
+        public decimal Estimate { get; set; }
+        public decimal DataOfEstimate { get; set; }
     }
 
     public class SavingGoalRender

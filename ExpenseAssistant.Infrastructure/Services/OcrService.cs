@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
-using ExpenseAssistant.Application.DTOs.Responses.Expense;
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 
 namespace ExpenseAssistant.Infrastructure.Services
 {
