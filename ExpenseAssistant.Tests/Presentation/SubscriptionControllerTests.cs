@@ -1,10 +1,3 @@
-using ExpenseAssistant.Application.DTOs.Requests.Subscription;
-using ExpenseAssistant.Application.DTOs.Responses.Subscription;
-using ExpenseAssistant.Application.Queries.Subscriptions;
-using ExpenseAssistant.Domain.Bases;
-using ExpenseAssistant.Presentation.Controllers;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 
 namespace ExpenseAssistant.Tests.Presentation
 {

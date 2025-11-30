@@ -1,17 +1,3 @@
-using ExpenseAssistant.Application.Commands.Account;
-using ExpenseAssistant.Application.DTOs.Requests;
-using ExpenseAssistant.Application.DTOs.Requests.Auth;
-using ExpenseAssistant.Application.DTOs.Responses.Auth;
-using ExpenseAssistant.Domain.Enums;
-using ExpenseAssistant.Domain.Options;
-using ExpenseAssistant.Presentation.Controllers;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using System.Security.Claims;
 
 namespace ExpenseAssistant.Tests.Presentation
 {

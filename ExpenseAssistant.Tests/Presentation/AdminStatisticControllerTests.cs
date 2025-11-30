@@ -1,17 +1,7 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Membership;
-using ExpenseAssistant.Application.DTOs.Responses.AdminStatistic;
-using ExpenseAssistant.Application.DTOs.Responses.Statistics;
-using Microsoft.AspNetCore.Mvc;
-using Moq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace ExpenseAssistant.Tests.Presentation
 {
-    public class AdminStatisticControllerTests
+	public class AdminStatisticControllerTests
     {
         private readonly Mock<ISender> _mockSender;
         private readonly AdminStatisticController _controller;
