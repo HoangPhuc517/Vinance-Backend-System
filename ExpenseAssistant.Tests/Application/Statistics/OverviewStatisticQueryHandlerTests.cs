@@ -78,7 +78,7 @@
         [Fact]
         public async Task ShouldThrow_WhenStartDateGreaterThanEndDate()
         {
-            var query = CreateQuery("01/02-2025", "01/01/2025");
+            var query = CreateQuery("01/02/2025", "01/01/2025");
 
             var ex = await Assert.ThrowsAsync<BaseException>(() =>
                 _handler.Handle(query, default));

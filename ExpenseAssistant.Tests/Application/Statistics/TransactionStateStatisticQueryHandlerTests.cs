@@ -25,8 +25,8 @@
         }
 
         private TransactionStateStatisticQuery CreateQuery(
-            string start = "01-01-2025",
-            string end = "05-01-2025",
+            string start = "01/01/2025",
+            string end = "05/01/2025",
             State state = State.Expense)
         {
             return new TransactionStateStatisticQuery(new TransactionStateRequest
