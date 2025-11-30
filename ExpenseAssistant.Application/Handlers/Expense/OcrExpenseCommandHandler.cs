@@ -1,24 +1,27 @@
-﻿
-using ExpenseAssistant.Application.Utils.Interface;
-
-namespace ExpenseAssistant.Application.Handlers.Expense
+﻿namespace ExpenseAssistant.Application.Handlers.Expense
 {
-    public class OcrExpenseCommandHandler : IRequestHandler<OcrExpenseCommand, ExpenseOcrResponse>
+	public class OcrExpenseCommandHandler : IRequestHandler<OcrExpenseCommand, ExpenseOcrResponse>
     {
         private readonly ILogger _logger;
         private readonly IOcrService _ocrService;
         private readonly IUserContextService _userContext;
         private readonly ICategoryUtil _categoryUtil;
-        public OcrExpenseCommandHandler(ILogger<OcrExpenseCommandHandler> logger,
+        private readonly IFeaturePermissionUtil _featurePermissionUtil;
+        
+        public OcrExpenseCommandHandler(
+            ILogger<OcrExpenseCommandHandler> logger,
             IOcrService ocrService,
             IUserContextService userContext,
-            ICategoryUtil categoryUtil)
+            ICategoryUtil categoryUtil,
+            IFeaturePermissionUtil featurePermissionUtil)
         {
             _logger = logger;
             _ocrService = ocrService;
             _userContext = userContext;
             _categoryUtil = categoryUtil;
+            _featurePermissionUtil = featurePermissionUtil;
         }
+        
         public async Task<ExpenseOcrResponse> Handle(OcrExpenseCommand request, CancellationToken cancellationToken)
         {
             try
@@ -32,6 +35,9 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 var categories = await _categoryUtil.GetCategoriesByUserIdAsync(userId);
 
                 var ocrResult = await _ocrService.ExpenseOcrProcess(request.InvoiceFile, categories);
+
+                // Increment OCR usage count after successful OCR
+                await _featurePermissionUtil.IncrementFeatureUsageAsync(userId.Value, FeatureType.OcrExpense);
 
                 return ocrResult;
             }

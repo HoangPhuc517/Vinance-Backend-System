@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Tests.Application.Utils
+﻿using ExpenseAssistant.Domain.Events;
+
+namespace ExpenseAssistant.Tests.Application.Utils
 {
     public class BudgetUtilTests : BaseTest
     {
@@ -6,10 +8,274 @@
         {
             uowMock ??= MockingHelper.CreateMock<IUnitOfWork>();
             uowMock.Setup(u => u.GetRepository<Budget>()).Returns(new GenericRepository<Budget>(context));
+            uowMock.Setup(u => u.GetRepository<User>()).Returns(new GenericRepository<User>(context));
             uowMock.Setup(u => u.SaveAsync()).Returns(context.SaveChangesAsync());
 
             var loggerMock = new Mock<ILogger<BudgetUtil>>();
             return new BudgetUtil(loggerMock.Object, uowMock.Object);
+        }
+
+        [Fact]
+        public async Task CheckBudgetAsync_ShouldUpdateAndReturnNotification_WhenOverBudget()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var budget = new Budget
+            {
+                Id = Guid.NewGuid(),
+                UserId = Guid.NewGuid(),
+                CategoryId = Guid.NewGuid(),
+                Amount = 100,
+                AmountUsed = 90,
+                StartDate = DateTime.Today.AddDays(-5),
+                EndDate = DateTime.Today.AddDays(5)
+            };
+
+            var user = UserFactory.CreateDefault();
+            user.Id = budget.UserId;
+            user.UserDevices = new List<UserDevice>
+            {
+                new() { DeviceToken = "token-1" }
+            };
+
+            context.Set<Budget>().Add(budget);
+            context.Set<User>().Add(user);
+            await context.SaveChangesAsync();
+
+            var uowMock = MockingHelper.CreateMock<IUnitOfWork>();
+
+            var util = CreateUtil(context, uowMock);
+
+            var transactionEvent = new TransactionCreatedEvent(
+                categoryId: budget.CategoryId,
+                userId: budget.UserId,
+                amount: 20,
+                transactionDate: DateTime.Today
+            );
+
+            var (users, messages) = await util.CheckBudgetAsync(transactionEvent);
+
+            // ✅ ASSERT
+            budget.AmountUsed.Should().Be(110);
+            users.Should().Contain("token-1");
+            Assert.Equal("Bạn đã chi tiêu vượt quá ngân sách.", messages[0]);
+        }
+
+        [Fact]
+        public async Task CheckBudgetAsync_ShouldUpdateAndReturnNotification_When90PercentBudget()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var budget = new Budget
+            {
+                Id = Guid.NewGuid(),
+                UserId = Guid.NewGuid(),
+                CategoryId = Guid.NewGuid(),
+                Amount = 100,
+                AmountUsed = 70,
+                StartDate = DateTime.Today.AddDays(-5),
+                EndDate = DateTime.Today.AddDays(5)
+            };
+
+            var user = UserFactory.CreateDefault();
+            user.Id = budget.UserId;
+            user.UserDevices = new List<UserDevice>
+            {
+                new() { DeviceToken = "token-1" }
+            };
+
+            context.Set<Budget>().Add(budget);
+            context.Set<User>().Add(user);
+            await context.SaveChangesAsync();
+
+            var uowMock = MockingHelper.CreateMock<IUnitOfWork>();
+
+            var util = CreateUtil(context, uowMock);
+
+            var transactionEvent = new TransactionCreatedEvent(
+                categoryId: budget.CategoryId,
+                userId: budget.UserId,
+                amount: 20,
+                transactionDate: DateTime.Today
+            );
+
+            var (users, messages) = await util.CheckBudgetAsync(transactionEvent);
+
+            // ✅ ASSERT
+            budget.AmountUsed.Should().Be(90);
+            users.Should().Contain("token-1");
+            Assert.Equal("Bạn sắp chi tiêu vượt quá ngân sách rồi!", messages[0]);
+        }
+
+        [Fact]
+        public async Task CheckBudgetAsync_ShouldUpdateAndReturnNotification_When50PercentBudget()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var budget = new Budget
+            {
+                Id = Guid.NewGuid(),
+                UserId = Guid.NewGuid(),
+                CategoryId = Guid.NewGuid(),
+                Amount = 100,
+                AmountUsed = 30,
+                StartDate = DateTime.Today.AddDays(-5),
+                EndDate = DateTime.Today.AddDays(5)
+            };
+
+            var user = UserFactory.CreateDefault();
+            user.Id = budget.UserId;
+            user.UserDevices = new List<UserDevice>
+            {
+                new() { DeviceToken = "token-1" }
+            };
+
+            context.Set<Budget>().Add(budget);
+            context.Set<User>().Add(user);
+            await context.SaveChangesAsync();
+
+            var uowMock = MockingHelper.CreateMock<IUnitOfWork>();
+
+            var util = CreateUtil(context, uowMock);
+
+            var transactionEvent = new TransactionCreatedEvent(
+                categoryId: budget.CategoryId,
+                userId: budget.UserId,
+                amount: 20,
+                transactionDate: DateTime.Today
+            );
+
+            var (users, messages) = await util.CheckBudgetAsync(transactionEvent);
+
+            // ✅ ASSERT
+            budget.AmountUsed.Should().Be(50);
+            users.Should().Contain("token-1");
+            Assert.Equal("Bạn đã chi tiêu được nửa ngân sách.", messages[0]);
+        }
+
+        [Fact]
+        public async Task CheckBudgetAsync_ShouldNotSendNotification_WhenNotOverBudget()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var budget = new Budget
+            {
+                Id = Guid.NewGuid(),
+                UserId = Guid.NewGuid(),
+                CategoryId = Guid.NewGuid(),
+                Amount = 100,
+                AmountUsed = 30,
+                StartDate = DateTime.Today.AddDays(-1),
+                EndDate = DateTime.Today.AddDays(1)
+            };
+
+            context.Set<Budget>().Add(budget);
+            await context.SaveChangesAsync();
+
+            var uowMock = MockingHelper.CreateMock<IUnitOfWork>();
+
+            var util = CreateUtil(context, uowMock);
+
+            var transactionEvent = new TransactionCreatedEvent(
+                categoryId: budget.CategoryId,
+                userId: budget.UserId,
+                amount: 10,
+                transactionDate: DateTimeOffset.Now
+            );
+
+            var (users, messages) = await util.CheckBudgetAsync(transactionEvent);
+
+            users.Should().BeEmpty();
+            messages.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task CheckBudgetAsync_ShouldReturnEmpty_WhenNoBudgetFound()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var uowMock = MockingHelper.CreateMock<IUnitOfWork>();
+
+            var util = CreateUtil(context, uowMock);
+
+
+            var transactionEvent = new TransactionCreatedEvent(
+                categoryId: Guid.NewGuid(),
+                userId: Guid.NewGuid(),
+                amount: 20,
+                transactionDate: DateTimeOffset.Now
+            );
+
+
+            var (users, messages) = await util.CheckBudgetAsync(transactionEvent);
+
+            users.Should().BeEmpty();
+            messages.Should().BeEmpty();
+        }
+
+        [Fact]
+        public async Task CheckBudgetAsync_ShouldThrowBaseException_WhenSaveFails()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var budget = new Budget
+            {
+                Id = Guid.NewGuid(),
+                UserId = Guid.NewGuid(),
+                CategoryId = Guid.NewGuid(),
+                Amount = 100,
+                AmountUsed = 90,
+                StartDate = DateTime.Today.AddDays(-1),
+                EndDate = DateTime.Today.AddDays(1)
+            };
+
+            context.Set<Budget>().Add(budget);
+            await context.SaveChangesAsync();
+
+            var uowMock = MockingHelper.CreateMock<IUnitOfWork>();
+            uowMock.Setup(u => u.GetRepository<Budget>()).Returns(new GenericRepository<Budget>(context));
+            uowMock.Setup(u => u.GetRepository<User>()).Returns(new GenericRepository<User>(context));
+            uowMock.Setup(u => u.GetRepository<Budget>()).Returns(new GenericRepository<Budget>(context));
+            uowMock.Setup(u => u.SaveAsync()).ThrowsAsync(new Exception("DB Error"));
+            var loggerMock = new Mock<ILogger<BudgetUtil>>();
+
+            var util = new BudgetUtil(loggerMock.Object, uowMock.Object);
+
+            var transactionEvent = new TransactionCreatedEvent(
+                categoryId: budget.CategoryId,
+                userId: budget.UserId,
+                amount: 20,
+                transactionDate: DateTimeOffset.Now
+            );
+
+            var act = async () => await util.CheckBudgetAsync(transactionEvent);
+
+            await act.Should().ThrowAsync<BaseException>()
+                .Where(e => e.ErrorCode == StatusCodes.Status500InternalServerError);
         }
 
         [Fact]

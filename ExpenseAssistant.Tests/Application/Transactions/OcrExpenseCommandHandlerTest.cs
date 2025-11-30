@@ -1,10 +1,15 @@
-﻿namespace ExpenseAssistant.Tests.Application.Transactions
+﻿using ExpenseAssistant.Application.Services;
+using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Domain.Enums.Feature;
+
+namespace ExpenseAssistant.Tests.Application.Transactions
 {
     public class OcrExpenseCommandHandlerTest : BaseTest
     {
         private readonly Mock<IUserContextService> _mockUser;
         private readonly Mock<ICategoryUtil> _mockCategory;
         private readonly Mock<IOcrService> _mockOcrService;
+        private readonly Mock<IFeaturePermissionUtil> _mockFeaturePermissionUtil;
         private readonly ILogger<OcrExpenseCommandHandler> _logger;
 
         private readonly OcrExpenseCommandHandler _handler;
@@ -16,6 +21,7 @@
             _mockUser = new Mock<IUserContextService>();
             _mockCategory = new Mock<ICategoryUtil>();
             _mockOcrService = new Mock<IOcrService>();
+            _mockFeaturePermissionUtil = new Mock<IFeaturePermissionUtil>();
 
             _logger = LoggerFactory.CreateLogger<OcrExpenseCommandHandler>();
 
@@ -23,7 +29,8 @@
                 _logger,
                 _mockOcrService.Object,
                 _mockUser.Object,
-                _mockCategory.Object
+                _mockCategory.Object,
+                _mockFeaturePermissionUtil.Object
             );
         }
 
@@ -90,6 +97,10 @@
             _mockOcrService.Setup(s =>
                 s.ExpenseOcrProcess(It.IsAny<IFormFile>(), It.IsAny<List<CategoryLookupResponse>>()))
                 .ReturnsAsync(ocrResult);
+
+            _mockFeaturePermissionUtil.Setup(s =>
+                s.IncrementFeatureUsageAsync(_userId, It.IsAny<FeatureType>()))
+                .Returns(Task.CompletedTask);
 
             var cmd = new OcrExpenseCommand(CreateFakeFormFile());
 

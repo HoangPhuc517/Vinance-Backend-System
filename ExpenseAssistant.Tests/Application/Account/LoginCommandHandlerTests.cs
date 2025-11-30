@@ -110,7 +110,7 @@ namespace ExpenseAssistant.Tests.Application.Account
 
             signInManagerMock
                 .Setup(x => x.PasswordSignInAsync(user, loginRequest.Password, false, It.IsAny<bool>()))
-                .ReturnsAsync(SignInResult.Success);
+                .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
 
             jwtTokenServiceMock
                 .Setup(x => x.GenerateJwtToken(user))
@@ -179,7 +179,7 @@ namespace ExpenseAssistant.Tests.Application.Account
 
             signInManagerMock
                 .Setup(x => x.PasswordSignInAsync(user, loginRequest.Password, false, It.IsAny<bool>()))
-                .ReturnsAsync(SignInResult.TwoFactorRequired);
+                .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.TwoFactorRequired);
 
             userManagerMock
                 .Setup(x => x.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultPhoneProvider))
@@ -240,7 +240,7 @@ namespace ExpenseAssistant.Tests.Application.Account
 
             signInManagerMock
                 .Setup(x => x.PasswordSignInAsync(user, loginRequest.Password, false, It.IsAny<bool>()))
-                .ReturnsAsync(SignInResult.LockedOut);
+                .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.LockedOut);
 
             // Act & Assert
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
@@ -286,7 +286,7 @@ namespace ExpenseAssistant.Tests.Application.Account
 
             signInManagerMock
                 .Setup(x => x.PasswordSignInAsync(user, loginRequest.Password, false, It.IsAny<bool>()))
-                .ReturnsAsync(SignInResult.Failed);
+                .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Failed);
 
             // Act & Assert
             var ex = await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
@@ -333,7 +333,7 @@ namespace ExpenseAssistant.Tests.Application.Account
 
             signInManagerMock
                 .Setup(x => x.PasswordSignInAsync(user, loginRequest.Password, false, It.IsAny<bool>()))
-                .ReturnsAsync(SignInResult.Failed);
+                .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Failed);
 
             // Act & Assert
             var ex = await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
@@ -466,7 +466,7 @@ namespace ExpenseAssistant.Tests.Application.Account
 
             signInManagerMock
                 .Setup(x => x.PasswordSignInAsync(user, loginRequest.Password, false, It.IsAny<bool>()))
-                .ReturnsAsync(SignInResult.Success);
+                .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
 
             // Act
             await handler.Handle(command, CancellationToken.None);

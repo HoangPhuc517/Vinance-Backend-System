@@ -91,27 +91,11 @@ namespace ExpenseAssistant.Infrastructure.Services
             return uploadedUrls;
         }
 
-
-        public async Task MoveImageToBlogFolder(string publicId)
-        {
-            // Lấy tên file không tính folder
-            var fileName = publicId.Split('/').Last();
-
-            var newPublicId = $"blog/{fileName}";
-
-            var renameParams = new RenameParams(publicId, newPublicId);
-
-            var result = await _cloudinary.RenameAsync(renameParams);
-
-            if (result.Error != null)
-                throw new BaseException(StatusCodes.Status400BadRequest, $"Failed to upload image {fileName} to Cloudinary");
-        }
-
         public async Task<Dictionary<string, string>> ReplaceImageUrls(string html, string json)
         {
             var urls = new List<string>();
 
-            var regex = new Regex(@"https:\/\/res\.cloudinary\.com[^""]+");
+            var regex = new Regex(@"https:\/\/res\.cloudinary\.com[^""]+", RegexOptions.None, TimeSpan.FromMilliseconds(100));
 
             urls.AddRange(regex.Matches(html).Select(m => m.Value));
             urls.AddRange(regex.Matches(json).Select(m => m.Value));
@@ -136,14 +120,14 @@ namespace ExpenseAssistant.Infrastructure.Services
             return newUrls;
         }
 
-        public string ExtractPublicId(string url)
+        public static string ExtractPublicId(string url)
         {
             // Tách phần sau `/upload/`
             var parts = url.Split(new[] { "/upload/" }, StringSplitOptions.None);
             var path = parts[1]; // temp/uploads/xxx.jpg
 
             // Bỏ version nếu có
-            if (path.StartsWith("v"))
+            if (path.StartsWith('v'))
                 path = path[(path.IndexOf('/') + 1)..]; // bỏ vxxxx/
 
             // Bỏ extension
@@ -259,7 +243,7 @@ namespace ExpenseAssistant.Infrastructure.Services
         }
 
 
-        private string ExtractPublicIdFromUrl(string url)
+        public static string ExtractPublicIdFromUrl(string url)
         {
             if (string.IsNullOrWhiteSpace(url))
                 throw new ArgumentException("Invalid Cloudinary URL");
@@ -270,12 +254,8 @@ namespace ExpenseAssistant.Infrastructure.Services
 
             var path = parts[1];
 
-            var regex = new Regex(@"^v\d+/");
+            var regex = new Regex(@"^v\d+/", RegexOptions.None, TimeSpan.FromMilliseconds(100));
             path = regex.Replace(path, string.Empty);
-
-            //var lastDot = path.LastIndexOf('.');
-            //if (lastDot > 0)
-            //    path = path[..lastDot];
 
             return path;
         }

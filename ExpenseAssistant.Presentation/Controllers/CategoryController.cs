@@ -1,4 +1,7 @@
-﻿namespace ExpenseAssistant.Presentation.Controllers
+﻿using ExpenseAssistant.Domain.Enums.Feature;
+using ExpenseAssistant.Presentation.Attributes;
+
+namespace ExpenseAssistant.Presentation.Controllers
 {
     [Authorize]
     [Route("api/category")]
@@ -41,20 +44,13 @@
         }
 
         [HttpPost("personal")]
+        [RequireFeature(FeatureType.CategoryLimit)]
         public async Task<ActionResult<Guid>> CreatePersonalCategory([FromForm] CreatePersonalCategoryRequest createPersonalCategoryRequest)
         {
             var command = new CreatePersonalCategoryCommand(createPersonalCategoryRequest);
             var result = await sender.Send(command);
             return result;
         }
-
-        //[HttpGet("parent")]
-        //public async Task<List<CategoryLookupResponse>> GetPersonalCategories(string? searchName, CategoryType? type)
-        //{
-        //    var query = new CategoriesByUserIdCurrentQuery(searchName, type);
-        //    var result = await sender.Send(query);
-        //    return result;
-        //}
 
         [HttpGet()]
         public async Task<List<CategoryIsParentResponse>> GetPersonalParentCategories(Guid? categoryParentId, GetCateType? type, string? searchName, bool? isOrderByTime)

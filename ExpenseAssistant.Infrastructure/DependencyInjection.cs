@@ -1,5 +1,6 @@
 ﻿using Coravel;
 using ExpenseAssistant.Application.Background;
+using ExpenseAssistant.Application.Services;
 using ExpenseAssistant.Application.Utils.Implements;
 using ExpenseAssistant.Application.Utils.Interface;
 using ExpenseAssistant.Infrastructure.Background;
@@ -32,6 +33,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IWhisperService, WhisperService>();
 			services.AddScoped<IGeminiService, GeminiService>();
 			services.AddScoped<IUserContextService, UserContextService>();
+			services.AddScoped<IFeaturePermissionUtil, FeaturePermissionUtil>();
 			services.AddScoped<IRsaService, RsaService>();
 			services.AddScoped<ICategoryUtil, CategoryUtil>();
 			services.AddScoped<IOcrService, OcrService>();
@@ -49,6 +51,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IEventPublisher, EventPublisher>();
             services.AddScoped<IEstimateCalculatorUltil, EstimateCalculatorUltil>();
 			services.AddScoped<ISavingGoalUtil, SavingGoalUtil>();
+			services.AddScoped<IMembershipUtil, MembershipUtil>();
             services.AddHostedService<BackgroundWorker>();
             services.AddSingleton(TimeProvider.System);
 

@@ -1,4 +1,7 @@
-﻿namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
+﻿using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Domain.Enums.Feature;
+
+namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
     public class CreatePersonalCategoryCommandHandler : IRequestHandler<CreatePersonalCategoryCommand, Guid>
     {
@@ -6,12 +9,20 @@
         private readonly IMapper _mapper;
         private readonly ICategoryUtil _categoryLookupService;
         private readonly IUserContextService _userContextService;
-        public CreatePersonalCategoryCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, IUserContextService userContextService)
+        private readonly IFeaturePermissionUtil _featurePermissionUtil;
+
+        public CreatePersonalCategoryCommandHandler(
+            IUnitOfWork unitOfWork, 
+            IMapper mapper, 
+            ICategoryUtil categoryLookupService, 
+            IUserContextService userContextService,
+            IFeaturePermissionUtil featurePermissionUtil)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _categoryLookupService = categoryLookupService;
             _userContextService = userContextService;
+            _featurePermissionUtil = featurePermissionUtil;
         }
 
         public async Task<Guid> Handle(CreatePersonalCategoryCommand request, CancellationToken cancellationToken)
@@ -66,6 +77,9 @@
 
                 await _unitOfWork.GetRepository<PersonalCategory>().InsertAsync(personalCategoryEntity);
                 await _unitOfWork.SaveAsync();
+
+                // Tăng usage count sau khi tạo thành công
+                await _featurePermissionUtil.IncrementFeatureUsageAsync(userId.Value, FeatureType.CategoryLimit);
 
                 return personalCategoryEntity.Id;
             }

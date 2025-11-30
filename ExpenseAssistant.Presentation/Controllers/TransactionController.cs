@@ -1,4 +1,5 @@
-﻿using ExpenseAssistant.Infrastructure.Services;
+﻿using ExpenseAssistant.Presentation.Attributes;
+using ExpenseAssistant.Domain.Enums.Feature;
 
 namespace ExpenseAssistant.Presentation.Controllers
 {
@@ -10,7 +11,6 @@ namespace ExpenseAssistant.Presentation.Controllers
 	{
 
 		[HttpPost("create")]
-        [SwaggerRequestExample(typeof(CreateExpenseRequest), typeof(CreateExpenseExample))]
         public async Task<ActionResult<Guid>> CreateExpense([FromForm] CreateExpenseRequest model)
         {
             if (!ModelState.IsValid)
@@ -23,6 +23,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpPost("ocr")]
+        [RequireFeature(FeatureType.OcrExpense)]
         public async Task<ActionResult<ExpenseOcrResponse>> ExpenseOcr([FromForm] OcrExpenseRequest file)
         {
             if (!ModelState.IsValid)
@@ -68,6 +69,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 
 		[HttpPost("transcribe")]
 		[Consumes("multipart/form-data")]
+		[RequireFeature(FeatureType.VoiceInput)]
 		public async Task<IActionResult> SpeechToText(IFormFile audio)
 		{
 			if (audio == null || audio.Length == 0)
@@ -81,6 +83,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 		}
 
 		[HttpPost("parse-text")]
+		[RequireFeature(FeatureType.ChatInput)]
 		public async Task<string> TextToJson([FromForm] TextToJsonRequest request)
 		{
 			var command = new TextToTransactionCommand(request);

@@ -88,7 +88,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
             }
         }
 
-        private string GenerateBudgetNotificationMessage(decimal amoutUsed, decimal amout)
+        public static string GenerateBudgetNotificationMessage(decimal amoutUsed, decimal amout)
         {
             if (amoutUsed >= amout)
             {

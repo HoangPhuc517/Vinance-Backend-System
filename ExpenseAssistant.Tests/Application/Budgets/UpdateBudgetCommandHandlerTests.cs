@@ -68,8 +68,11 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 Assert.Equal(newCategory.Id, updated.CategoryId);
                 Assert.Equal(500, updated.Amount);
                 Assert.Equal("Updated", updated.Note);
-                Assert.Equal(request.StartDate.ToUniversalTime().Date, updated.StartDate.Date);
-                Assert.Equal(request.EndDate.ToUniversalTime().AddDays(1).AddTicks(-1).Date, updated.EndDate.Date);
+                var expectedStartDate = new DateTimeOffset(request.StartDate.Date).ToUniversalTime();
+                var expectedEndDate = new DateTimeOffset(request.EndDate.Date.AddDays(1).AddTicks(-1)).ToUniversalTime();
+
+                Assert.Equal(expectedStartDate.Date, updated.StartDate.Date);
+                Assert.Equal(expectedEndDate.Date, updated.EndDate.Date);
             }
         }
 

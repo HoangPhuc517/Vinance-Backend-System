@@ -1,5 +1,4 @@
-﻿
-namespace ExpenseAssistant.Infrastructure.Services
+﻿namespace ExpenseAssistant.Infrastructure.Services
 {
 	public class EmailService : IEmailService
 	{
@@ -43,7 +42,14 @@ namespace ExpenseAssistant.Infrastructure.Services
                 button_url = confirmationLink,
             });
 
-            await client.SendEmailAsync(msg);
+            try
+            {
+                await client.SendEmailAsync(msg);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fail when send email to user {Message}", ex.Message);
+            }
         }
 
         public async Task SendEmailAsync(string toEmail, string subject, string message)
@@ -52,7 +58,15 @@ namespace ExpenseAssistant.Infrastructure.Services
             var from = new EmailAddress(_sendGridOptions.SenderEmail, _sendGridOptions.SenderName);
             var to = new EmailAddress(toEmail);
             var msg = MailHelper.CreateSingleEmail(from, to, subject, message, message);
-            await client.SendEmailAsync(msg);
+
+            try
+            {
+                await client.SendEmailAsync(msg);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fail when send email to user {Message}", ex.Message);
+            }
         }
 
         public async Task SendTemplateEmailAsync(string toEmail, string toName, string templateId, object dynamicData)
@@ -62,7 +76,15 @@ namespace ExpenseAssistant.Infrastructure.Services
             var to = new EmailAddress(toEmail, toName);
 
             var msg = MailHelper.CreateSingleTemplateEmail(from, to, templateId, dynamicData);
-            await client.SendEmailAsync(msg);
+
+            try
+            {
+                await client.SendEmailAsync(msg);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fail when send email to user {Message}", ex.Message);
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 using ExpenseAssistant.Application.Commands.SePay;
+using System.Text.RegularExpressions;
 
 namespace ExpenseAssistant.Application.Handlers.SePay
 {
@@ -114,7 +115,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
                 
                 var hexString = parts[parts.Length - 1].Trim();
                 
-                if (hexString.Length == 32 && System.Text.RegularExpressions.Regex.IsMatch(hexString, @"^[0-9A-Fa-f]+$"))
+                if (hexString.Length == 32 && Regex.IsMatch(hexString, @"^[0-9A-Fa-f]+$"))
                 {
                     var bytes = Convert.FromHexString(hexString);
                     if (bytes.Length == 16)
