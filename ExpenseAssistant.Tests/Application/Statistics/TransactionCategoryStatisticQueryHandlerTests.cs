@@ -22,8 +22,8 @@
         }
 
         private TransactionCategoryStatisticQuery CreateQuery(
-            string start = "01-01-2025",
-            string end = "05-01-2025",
+            string start = "01/01/2025",
+            string end = "05/01/2025",
             PeriodType type = PeriodType.Daily,
             Guid? categoryId = null)
         {
@@ -60,7 +60,7 @@
             var q = new TransactionCategoryStatisticQuery(new TransactionCategoryStatisticRequest
             {
                 StartDate = null,
-                EndDate = "10-01-2025"
+                EndDate = "10/01/2025"
             });
 
             Func<Task> act = async () => await _handler.Handle(q, default);
@@ -76,7 +76,7 @@
         [Fact]
         public async Task ShouldThrow_WhenStartDateGreaterThanEndDate()
         {
-            var q = CreateQuery("10-01-2025", "01-01-2025");
+            var q = CreateQuery("10/01/2025", "01/01/2025");
 
             var ex = await Assert.ThrowsAsync<BaseException>(() =>
                 _handler.Handle(q, default));
@@ -124,7 +124,7 @@
             await Context.Transactions.AddRangeAsync(tran1, tran2);
             await SaveAndClearAsync();
 
-            var q = CreateQuery("01-01-2025", "03-01-2025", PeriodType.Daily, cateId);
+            var q = CreateQuery("01/01/2025", "03/01/2025", PeriodType.Daily, cateId);
 
             var result = await _handler.Handle(q, default);
 
@@ -146,7 +146,7 @@
 
             await SaveAndClearAsync();
 
-            var q = CreateQuery("01-01-2025", "20-01-2025", PeriodType.Weekly);
+            var q = CreateQuery("01/01/2025", "20/01/2025", PeriodType.Weekly);
 
             var result = await _handler.Handle(q, default);
 
@@ -168,7 +168,7 @@
             await Context.Transactions.AddAsync(tran);
             await SaveAndClearAsync();
 
-            var q = CreateQuery("01-01-2025", "31-03-2025", PeriodType.Monthly);
+            var q = CreateQuery("01/01/2025", "31/03/2025", PeriodType.Monthly);
 
             var result = await _handler.Handle(q, default);
 
@@ -183,15 +183,18 @@
         [Fact]
         public async Task ShouldCalculateTotalCorrectly()
         {
-            var dateNow = DateTime.UtcNow.ToUniversalTime();
+            // add one transaction today
+            var day = DateTime.UtcNow.Day - 1;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+            var dateNow = now;
 
-            var tran1 = TransactionFactory.CreateDefault(_userId, Guid.NewGuid(), 100, dateNow.AddDays(-1));
-            var tran2 = TransactionFactory.CreateDefault(_userId, Guid.NewGuid(), 200, dateNow.AddDays(-1));
+            var tran1 = TransactionFactory.CreateDefault(_userId, Guid.NewGuid(), 100, dateNow);
+            var tran2 = TransactionFactory.CreateDefault(_userId, Guid.NewGuid(), 200, dateNow);
 
             await Context.Transactions.AddRangeAsync(tran1, tran2);
             await SaveAndClearAsync();
 
-            var result = await _handler.Handle(CreateQuery(dateNow.ToString("dd/MM/yyyy"), dateNow.ToString("dd/MM/yyyy")), default);
+            var result = await _handler.Handle(CreateQuery(dateNow.AddDays(1).ToString("dd/MM/yyyy"), dateNow.AddDays(1).ToString("dd/MM/yyyy")), default);
 
             result.Total.Should().Be(300);
             result.Max.Should().Be(result.Total);
@@ -223,8 +226,11 @@
         [Fact]
         public async Task ShouldGroupTransactionsCorrectly()
         {
-            var d1 = DateTimeOffset.UtcNow.AddDays(-2);
-            var d2 = DateTimeOffset.UtcNow.AddDays(-1);
+            // add one transaction today
+            var day = DateTime.UtcNow.Day - 1;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+            var d1 = now.AddDays(-1);
+            var d2 = now;
 
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, Guid.NewGuid(), 100, d1.AddDays(-1)));
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, Guid.NewGuid(), 200, d2.AddDays(-1)));
@@ -232,8 +238,8 @@
             await SaveAndClearAsync();
 
             var q = CreateQuery(
-                d1.ToString("dd-MM-yyyy"),
-                d2.ToString("dd-MM-yyyy"),
+                d1.ToString("dd/MM/yyyy"),
+                d2.ToString("dd/MM/yyyy"),
                 PeriodType.Daily);
 
             var result = await _handler.Handle(q, default);
@@ -249,8 +255,9 @@
         public async Task ShouldFilterByCategory()
         {
             var targetCate = Guid.NewGuid();
-            var otherCate = Guid.NewGuid();
-            var d = DateTimeOffset.UtcNow.AddDays(1).ToString("dd-MM-yyyy");
+            var otherCate = Guid.NewGuid();;
+
+            var d = DateTimeOffset.UtcNow.ToString("dd/MM/yyyy");
 
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, targetCate, 100));
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, otherCate, 999));

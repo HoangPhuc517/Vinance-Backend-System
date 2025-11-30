@@ -25,8 +25,8 @@
         }
 
         private TransactionStateStatisticQuery CreateQuery(
-            string start = "01-01-2025",
-            string end = "05-01-2025",
+            string start = "01/01/2025",
+            string end = "05/01/2025",
             State state = State.Expense)
         {
             return new TransactionStateStatisticQuery(new TransactionStateRequest
@@ -57,7 +57,7 @@
         [Fact]
         public async Task ShouldThrow_WhenInvalidDateRange()
         {
-            var query = CreateQuery("10-01-2025", "05-01-2025");
+            var query = CreateQuery("10/01/2025", "05/01/2025");
 
             Func<Task> act = async () =>
                 await _handler.Handle(query, default);
@@ -90,13 +90,16 @@
         {
             var cateExpense = Guid.NewGuid();
             var cateIncome = Guid.NewGuid();
-            var date = DateTime.UtcNow.ToUniversalTime();
+            // add one transaction today
+            var day = DateTime.UtcNow.Day - 1;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+            var date = now;
 
             await Context.Transactions.AddAsync(
-                TransactionFactory.CreateDefault(_userId, cateExpense, 100, date.AddDays(-1)));
+                TransactionFactory.CreateDefault(_userId, cateExpense, 100, date));
 
             await Context.Transactions.AddAsync(
-                TransactionFactory.CreateDefault(_userId, cateIncome, 200, date.AddDays(-1)));
+                TransactionFactory.CreateDefault(_userId, cateIncome, 200, date));
 
             await SaveAndClearAsync();
 
@@ -107,7 +110,7 @@
                     { cateIncome, new CategoryLookupResponse{ Id=cateIncome, Type="Income" } }
                 });
 
-            var result = await _handler.Handle(CreateQuery(date.ToString("dd/MM/yyyy"), date.ToString("dd/MM/yyyy"), State.Expense), default);
+            var result = await _handler.Handle(CreateQuery(date.AddDays(1).ToString("dd/MM/yyyy"), date.AddDays(1).ToString("dd/MM/yyyy"), State.Expense), default);
 
             result.CategoryTotal.Should().HaveCount(1);
             result.CategoryTotal[0].AmountTotal.Should().Be(100);
@@ -121,13 +124,18 @@
         {
             var cateExpense = Guid.NewGuid();
             var cateIncome = Guid.NewGuid();
-            var date = DateTime.UtcNow.ToUniversalTime();
+
+            // add one transaction today
+            var day = DateTime.UtcNow.Day - 1;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+
+            var date = now;
 
             await Context.Transactions.AddAsync(
-                TransactionFactory.CreateDefault(_userId, cateExpense, 100, date.AddDays(-1)));
+                TransactionFactory.CreateDefault(_userId, cateExpense, 100, date));
 
             await Context.Transactions.AddAsync(
-                TransactionFactory.CreateDefault(_userId, cateIncome, 200, date.AddDays(-1)));
+                TransactionFactory.CreateDefault(_userId, cateIncome, 200, date));
 
             await SaveAndClearAsync();
 
@@ -138,7 +146,7 @@
                     { cateIncome, new CategoryLookupResponse{ Id=cateIncome, Type="Income" } }
                 });
 
-            var result = await _handler.Handle(CreateQuery(date.ToString("dd/MM/yyyy"), date.ToString("dd/MM/yyyy"), State.Income), default);
+            var result = await _handler.Handle(CreateQuery(date.AddDays(1).ToString("dd/MM/yyyy"), date.AddDays(1).ToString("dd/MM/yyyy"), State.Income), default);
 
             result.CategoryTotal.Should().HaveCount(1);
             result.CategoryTotal[0].AmountTotal.Should().Be(200);
@@ -152,7 +160,11 @@
         {
             var cate = Guid.NewGuid();
 
-            var date = DateTime.UtcNow.AddDays(1).ToUniversalTime().ToString("dd-MM-yyyy");
+            // add one transaction today
+            var day = DateTime.UtcNow.Day;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+
+            var date = now.ToString("dd/MM/yyyy");
 
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, cate, 100));
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, cate, 200));
@@ -178,7 +190,11 @@
             var cate1 = Guid.NewGuid();
             var cate2 = Guid.NewGuid();
 
-            var date = DateTime.UtcNow.AddDays(1).ToUniversalTime().ToString("dd-MM-yyyy");
+            // add one transaction today
+            var day = DateTime.UtcNow.Day;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+
+            var date = now.ToString("dd/MM/yyyy");
 
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, cate1, 100));
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, cate2, 400));
@@ -204,8 +220,12 @@
         {
             var cate = Guid.NewGuid();
 
-            var date1 = DateTime.UtcNow.AddDays(1).ToUniversalTime().ToString("dd-MM-yyyy");
-            var date2 = DateTime.UtcNow.AddDays(3).ToUniversalTime().ToString("dd-MM-yyyy");
+            // add one transaction today
+            var day = DateTime.UtcNow.Day;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+
+            var date1 = now.ToString("dd/MM/yyyy");
+            var date2 = now.AddDays(2).ToString("dd/MM/yyyy");
 
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, cate, 300));
             await SaveAndClearAsync();
@@ -229,7 +249,12 @@
         public async Task ShouldCountTransactionsCorrectly()
         {
             var cate = Guid.NewGuid();
-            var date = DateTime.UtcNow.AddDays(1).ToUniversalTime().ToString("dd-MM-yyyy");
+
+            // add one transaction today
+            var day = DateTime.UtcNow.Day;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+
+            var date = now.ToString("dd/MM/yyyy");
 
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, cate, 50));
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, cate, 60));

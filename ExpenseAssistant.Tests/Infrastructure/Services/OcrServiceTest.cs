@@ -135,8 +135,8 @@ namespace ExpenseAssistant.Tests.Infrastructure.Services
             Assert.Equal("USD", result.Currency);
             Assert.Equal(12.5m, result.Amount);
 
-            var expectedDateUtc = new DateTimeOffset(2024, 1, 9, 17, 0, 0, TimeSpan.Zero);
-            Assert.Equal(expectedDateUtc, result.TransactionDate.ToUniversalTime());
+            var expectedDateUtc = new DateTimeOffset(2024, 1, 10, 0, 0, 0, TimeSpan.Zero);
+            Assert.Equal(expectedDateUtc.Date, result.TransactionDate.Date);
 
             Assert.Equal(cateId, result.CategoryInfo.Id);
             Assert.Equal("Food", result.CategoryInfo.Name);

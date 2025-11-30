@@ -78,8 +78,11 @@ namespace ExpenseAssistant.Infrastructure.Services
                 if (decimal.TryParse(amountStr, out var amount))
                     expenseOcrResponse.Amount = amount;
 
-                if (DateTimeOffset.TryParse(dateStr, out var transactionDate))
-                    expenseOcrResponse.TransactionDate = transactionDate.Date;
+                if (DateTime.TryParse(dateStr, out var transactionDate))
+                {
+                    var fixedDate = new DateTimeOffset(transactionDate, TimeSpan.FromHours(0));
+                    expenseOcrResponse.TransactionDate = fixedDate.Date;
+                }
 
                 if (bool.TryParse(needRescan, out var rescan))
                 {
