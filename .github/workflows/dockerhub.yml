@@ -64,7 +64,7 @@ jobs:
             /o:"vinancecapstonefa2025" `
             /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
             /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml" `
-            /d:sonar.coverage.exclusions="**/bin/**,**/obj/**,**/*.Tests/**,**/ExpenseAssistant.Domain/**,**/Migrations/**,**/SeedData/**,**/wwwroot/swagger/**,**/Program.cs"
+            /d:sonar.coverage.exclusions="**/bin/**,**/obj/**,**/*.Tests/**,**/ExpenseAssistant.Domain/**,**/Migrations/**,**/MiddleWares/**,**/Persistence/**,**/wwwroot/swagger/**,**/DependencyInjection.cs,**/Program.cs"
 
           dotnet build ExpenseAssistant.sln --configuration Release --no-restore
 

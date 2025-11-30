@@ -50,6 +50,7 @@ namespace ExpenseAssistant.Infrastructure
             services.AddScoped<IEstimateCalculatorUltil, EstimateCalculatorUltil>();
 			services.AddScoped<ISavingGoalUtil, SavingGoalUtil>();
 			services.AddScoped<IMembershipUtil, MembershipUtil>();
+			services.AddScoped<IDebtUtil, DebtUtil>();
             services.AddHostedService<BackgroundWorker>();
             services.AddSingleton(TimeProvider.System);
 
@@ -100,6 +101,7 @@ namespace ExpenseAssistant.Infrastructure
             services.AddTransient<CheckUserLastAccessTimeJob>();
 			services.AddTransient<CheckMembershipTimeJob>();
 			services.AddTransient<CheckSavingGoalTimeJob>();
+			services.AddTransient<CheckDebtTimeJob>();
         }
     }
 }
