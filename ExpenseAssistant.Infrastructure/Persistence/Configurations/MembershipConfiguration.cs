@@ -8,11 +8,9 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
 
             builder.HasKey(m => m.Id);
 
-            builder.Property(m => m.StartDate)
-                .IsRequired();
+            builder.Property(m => m.StartDate);
 
-            builder.Property(m => m.EndDate)
-                .IsRequired();
+            builder.Property(m => m.EndDate);
 
             builder.Property(m => m.IsAutoRenew)
                 .IsRequired()
@@ -25,6 +23,22 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.Property(m => m.IsActive)
                 .IsRequired()
                 .HasDefaultValue(true);
+
+            builder.Property(m => m.OcrUsageCount)
+                .IsRequired()
+                .HasDefaultValue(0);
+
+            builder.Property(m => m.BudgetUsageCount)
+                .IsRequired()
+                .HasDefaultValue(0);
+
+            builder.Property(m => m.SavingGoalUsageCount)
+                .IsRequired()
+                .HasDefaultValue(0);
+
+            builder.Property(m => m.CategoryUsageCount)
+                .IsRequired()
+                .HasDefaultValue(0);
 
             builder.HasOne(m => m.User)
                 .WithMany(m => m.Memberships)

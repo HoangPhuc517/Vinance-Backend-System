@@ -1,10 +1,5 @@
-using ExpenseAssistant.Application.DTOs.Requests.Subscription;
-using ExpenseAssistant.Application.DTOs.Responses.Subscription;
-using ExpenseAssistant.Application.Queries.Subscriptions;
-using ExpenseAssistant.Domain.Bases;
-using ExpenseAssistant.Presentation.Controllers;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+using ExpenseAssistant.Application.Services;
+using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Tests.Presentation
 {
@@ -15,11 +10,29 @@ namespace ExpenseAssistant.Tests.Presentation
 			return MockingHelper.CreateMock<ISender>();
 		}
 
-		private SubscriptionController CreateController(Mock<ISender>? senderMock = null)
+		private Mock<IFeaturePermissionUtil> CreateFeaturePermissionUtilMock()
+		{
+			return MockingHelper.CreateMock<IFeaturePermissionUtil>();
+		}
+
+		private Mock<IUserContextService> CreateUserContextServiceMock()
+		{
+			return MockingHelper.CreateMock<IUserContextService>();
+		}
+
+		private SubscriptionController CreateController(
+			Mock<ISender>? senderMock = null,
+			Mock<IFeaturePermissionUtil>? featurePermissionUtilMock = null,
+			Mock<IUserContextService>? userContextServiceMock = null)
 		{
 			senderMock ??= CreateSenderMock();
+			featurePermissionUtilMock ??= CreateFeaturePermissionUtilMock();
+			userContextServiceMock ??= CreateUserContextServiceMock();
 
-			var controller = new SubscriptionController(senderMock.Object);
+			var controller = new SubscriptionController(
+				senderMock.Object,
+				featurePermissionUtilMock.Object,
+				userContextServiceMock.Object);
 
 			// Setup HttpContext for controller
 			var httpContext = new DefaultHttpContext();

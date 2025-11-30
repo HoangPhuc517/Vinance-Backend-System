@@ -225,7 +225,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
                     var membershipFaker = new Faker<Membership>()
                         .RuleFor(m => m.Id, f => Guid.NewGuid())
                         .RuleFor(m => m.StartDate, f => ToUtc(f.Date.Past(1)))
-                        .RuleFor(m => m.EndDate, (f, m) => ToUtc(m.StartDate.DateTime.AddDays(f.Random.Int(30, 365))))
+                        .RuleFor(m => m.EndDate, (f, m) => m.StartDate.HasValue ? ToUtc(m.StartDate.Value.DateTime.AddDays(f.Random.Int(30, 365))) : null)
                         .RuleFor(m => m.IsAutoRenew, f => f.Random.Bool())
                         .RuleFor(m => m.UserId, f => f.PickRandom(users).Id)
                         .RuleFor(m => m.SubscriptionId, f => f.PickRandom(subscriptions).Id)

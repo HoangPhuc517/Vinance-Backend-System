@@ -1,11 +1,15 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Budgets
+﻿using ExpenseAssistant.Application.Utils.Interface;
+using ExpenseAssistant.Domain.Enums.Feature;
+
+namespace ExpenseAssistant.Application.Handlers.Budgets
 {
-    public class CreateBudgetCommandHandler(ILogger<CreateBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, IMapper mapper) : IRequestHandler<CreateBudgetCommand, Guid>
+    public class CreateBudgetCommandHandler(ILogger<CreateBudgetCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, IMapper mapper, IFeaturePermissionUtil featurePermissionUtil) : IRequestHandler<CreateBudgetCommand, Guid>
     {
         private ILogger<CreateBudgetCommandHandler> Logger => logger;
         private IUserContextService UserContextService => userContextService;
         private IMapper Mapper => mapper;
         private IUnitOfWork UnitOfWork => unitOfWork;
+        private IFeaturePermissionUtil FeaturePermissionUtil => featurePermissionUtil;
 
         public async Task<Guid> Handle(CreateBudgetCommand request, CancellationToken cancellationToken)
         {
@@ -66,6 +70,9 @@
                 {
                     await UnitOfWork.GetRepository<Budget>().InsertAsync(budget);
                     await UnitOfWork.SaveAsync();
+                    
+                    // Tăng usage count sau khi tạo thành công
+                    await FeaturePermissionUtil.IncrementFeatureUsageAsync(userId.Value, FeatureType.BudgetLimit);
                 }
 
                 return budget.Id;

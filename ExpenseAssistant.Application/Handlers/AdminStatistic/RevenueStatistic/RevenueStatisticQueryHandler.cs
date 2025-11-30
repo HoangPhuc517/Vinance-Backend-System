@@ -49,7 +49,7 @@ namespace ExpenseAssistant.Application.Handlers.AdminStatistic.RevenueStatistic
                     .Entities
                     .Where(m => !m.DeletedTime.HasValue
                         && m.CreatedTime >= fromDate.Value
-                        && m.CreatedTime <= toDate.Value)
+                        && m.CreatedTime <= toDate.Value && m.Subscription.Price != 0)
                     .Include(m => m.Subscription)
                     .ToListAsync(cancellationToken);
 
@@ -61,7 +61,7 @@ namespace ExpenseAssistant.Application.Handlers.AdminStatistic.RevenueStatistic
                     .Entities
                     .Where(m => !m.DeletedTime.HasValue
                         && m.CreatedTime >= previousFromDate
-                        && m.CreatedTime <= previousToDate)
+                        && m.CreatedTime <= previousToDate && m.Subscription.Price != 0)
                     .Include(m => m.Subscription)
                     .ToListAsync(cancellationToken);
 
