@@ -48,15 +48,6 @@
                 {
                     existingBudget.Note = budget.Note;
                     existingBudget.Amount = budget.Amount;
-                    existingBudget.AmountUsed = await UnitOfWork.GetRepository<Transaction>()
-                        .Entities
-                        .AsNoTracking()
-                        .Where(s =>
-                            s.UserId == budget.UserId &&
-                            s.CategoryId == budget.CategoryId &&
-                            s.TransactionDate >= budget.StartDate &&
-                            s.TransactionDate <= budget.EndDate)
-                        .SumAsync(s => s.Amount, cancellationToken: cancellationToken);
                     existingBudget.UpdateModifiedProperties(null, userId.ToString());
                     budget.Id = existingBudget.Id;
 
@@ -64,6 +55,16 @@
                 }
                 else
                 {
+                    budget.AmountUsed = await UnitOfWork.GetRepository<Transaction>()
+                            .Entities
+                            .AsNoTracking()
+                            .Where(s =>
+                                s.UserId == budget.UserId &&
+                                s.CategoryId == budget.CategoryId &&
+                                s.TransactionDate >= budget.StartDate &&
+                                s.TransactionDate <= budget.EndDate &&
+                                !s.DeletedTime.HasValue)
+                            .SumAsync(s => s.Amount, cancellationToken: cancellationToken);
                     await UnitOfWork.GetRepository<Budget>().InsertAsync(budget);
                     await UnitOfWork.SaveAsync();
                 }
