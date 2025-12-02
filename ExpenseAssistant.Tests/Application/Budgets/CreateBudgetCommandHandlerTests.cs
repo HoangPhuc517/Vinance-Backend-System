@@ -309,8 +309,15 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 var mapper = new Mapper(mapperConfig);
 
                 var logger = MockingHelper.CreateMock<ILogger<CreateBudgetCommandHandler>>();
+                var featurePermissionUtilMock = MockingHelper.CreateMock<IFeaturePermissionUtil>();
+                featurePermissionUtilMock
+                    .Setup(x => x.CanUseFeatureAsync(user.Id, It.IsAny<FeatureType>()))
+                    .ReturnsAsync((true, (string?)null));
+                featurePermissionUtilMock
+                    .Setup(x => x.IncrementFeatureUsageAsync(user.Id, It.IsAny<FeatureType>()))
+                    .Returns(Task.CompletedTask);
 
-                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper);
+                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper, featurePermissionUtilMock.Object);
 
                 // Act
                 var result = await handler.Handle(command, CancellationToken.None);

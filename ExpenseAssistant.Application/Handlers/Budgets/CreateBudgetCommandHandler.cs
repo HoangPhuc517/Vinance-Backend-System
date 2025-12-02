@@ -1,5 +1,4 @@
-﻿using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Enums.Feature;
+﻿using ExpenseAssistant.Domain.Enums.Feature;
 
 namespace ExpenseAssistant.Application.Handlers.Budgets
 {
