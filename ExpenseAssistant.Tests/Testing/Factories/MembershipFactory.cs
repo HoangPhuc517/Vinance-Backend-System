@@ -2,12 +2,13 @@ namespace ExpenseAssistant.Tests.Testing.Factories
 {
 	public static class MembershipFactory
 	{
-		public static Membership Create(User user, Subscription subscription, DateTimeOffset? createdTime = null)
+		public static Membership Create(User user, Subscription subscription, DateTimeOffset? createdTime = null, bool isActive = true)
 		{
 			var builder = new MembershipBuilder()
 				.WithUser(user)
 				.WithSubscription(subscription)
-				.WithSource("Momo");
+				.WithSource("Momo")
+				.WithIsActive(isActive);
 
 			if (createdTime.HasValue)
 				builder.WithCreatedTime(createdTime.Value);

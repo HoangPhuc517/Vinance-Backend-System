@@ -124,8 +124,9 @@
                 }
 
                 // ------------------ UPDATE EXPENSE ------------------
-                _mapper.Map(param, expense);
-
+                
+                expense.Note = param.Note;
+                expense.Amount = param.Amount;
                 expense.TransactionDate = newDate!.Value;
                 expense.UpdateModifiedProperties(null, expense.UserId.ToString());
 

@@ -51,13 +51,13 @@ namespace ExpenseAssistant.Tests.Testing.Builders
             return this;
         }
 
-        public MembershipBuilder WithStartDate(DateTimeOffset startDate)
+        public MembershipBuilder WithStartDate(DateTimeOffset? startDate)
         {
             _membership.StartDate = startDate;
             return this;
         }
 
-        public MembershipBuilder WithEndDate(DateTimeOffset endDate)
+        public MembershipBuilder WithEndDate(DateTimeOffset? endDate)
         {
             _membership.EndDate = endDate;
             return this;
@@ -79,6 +79,36 @@ namespace ExpenseAssistant.Tests.Testing.Builders
         {
             _membership.CreatedTime = createdTime;
             _membership.LastUpdatedTime = createdTime;
+            return this;
+        }
+
+        public MembershipBuilder WithIsActive(bool isActive)
+        {
+            _membership.IsActive = isActive;
+            return this;
+        }
+
+        public MembershipBuilder WithOcrUsageCount(int count)
+        {
+            _membership.OcrUsageCount = count;
+            return this;
+        }
+
+        public MembershipBuilder WithBudgetUsageCount(int count)
+        {
+            _membership.BudgetUsageCount = count;
+            return this;
+        }
+
+        public MembershipBuilder WithSavingGoalUsageCount(int count)
+        {
+            _membership.SavingGoalUsageCount = count;
+            return this;
+        }
+
+        public MembershipBuilder WithCategoryUsageCount(int count)
+        {
+            _membership.CategoryUsageCount = count;
             return this;
         }
 

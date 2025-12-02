@@ -1,15 +1,18 @@
 using ExpenseAssistant.Application.Commands.SavingGoals;
 using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
 using ExpenseAssistant.Application.Handlers.SavingGoals;
+using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Tests.Application.SavingGoals
 {
 	public class CreateSavingGoalCommandHandlerTests : BaseTest
 	{
 		private CreateSavingGoalCommandHandler CreateHandler(
-			Mock<IUserContextService>? userContextServiceMock = null)
+			Mock<IUserContextService>? userContextServiceMock = null,
+			Mock<IFeaturePermissionUtil>? featurePermissionUtilMock = null)
 		{
 			userContextServiceMock ??= MockingHelper.CreateMock<IUserContextService>();
+			featurePermissionUtilMock ??= MockingHelper.CreateMock<IFeaturePermissionUtil>();
 
 			var logger = LoggerFactory.CreateLogger<CreateSavingGoalCommandHandler>();
 
@@ -17,7 +20,8 @@ namespace ExpenseAssistant.Tests.Application.SavingGoals
 				Mapper,
 				UnitOfWork,
 				logger,
-				userContextServiceMock.Object);
+				userContextServiceMock.Object,
+				featurePermissionUtilMock.Object);
 		}
 
 		[Fact]

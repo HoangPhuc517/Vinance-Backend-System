@@ -237,6 +237,10 @@
         [Fact]
         public async Task Handle_ShouldUpdate_WhenAmountAndDateNotChanged()
         {
+            // add one transaction today
+            var day = DateTime.UtcNow.Day - 1;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+
             var oldDate = DateTimeOffset.UtcNow.Date;
             await AddExpense(100, oldDate);
 

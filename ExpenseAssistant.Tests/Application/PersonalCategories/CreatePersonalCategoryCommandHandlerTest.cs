@@ -1,17 +1,29 @@
-﻿namespace ExpenseAssistant.Tests.Application.PersonalCategories
+﻿using ExpenseAssistant.Application.Utils.Interface;
+
+namespace ExpenseAssistant.Tests.Application.PersonalCategories
 {
     public class CreatePersonalCategoryCommandHandlerTest : BaseTest
     {
         private readonly CreatePersonalCategoryCommandHandler _handler;
         private readonly Mock<IUserContextService> _mockUser;
+        private readonly Mock<IFeaturePermissionUtil> _mockFeaturePermissionUtil;
 
         private readonly Guid _userId = Guid.NewGuid();
 
         public CreatePersonalCategoryCommandHandlerTest()
         {
             _mockUser = MockingHelper.CreateMock<IUserContextService>();
+            _mockFeaturePermissionUtil = MockingHelper.CreateMock<IFeaturePermissionUtil>();
 
             _mockUser.SetupReturn(x => x.GetUserId(), _userId);
+
+            // Setup default mock behavior for feature permission
+            _mockFeaturePermissionUtil
+                .Setup(x => x.CanUseFeatureAsync(_userId, It.IsAny<FeatureType>()))
+                .ReturnsAsync((true, (string?)null));
+            _mockFeaturePermissionUtil
+                .Setup(x => x.IncrementFeatureUsageAsync(_userId, It.IsAny<FeatureType>()))
+                .Returns(Task.CompletedTask);
 
             var categoryUtil = new CategoryUtil(UnitOfWork);
 
@@ -19,7 +31,8 @@
                 UnitOfWork,
                 Mapper,
                 categoryUtil,
-                _mockUser.Object
+                _mockUser.Object,
+                _mockFeaturePermissionUtil.Object
             );
         }
 

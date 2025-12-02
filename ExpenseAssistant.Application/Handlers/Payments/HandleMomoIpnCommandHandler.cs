@@ -95,6 +95,19 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 					throw new BaseException(StatusCodes.Status404NotFound, "Người dùng không tồn tại.");
 				}
 
+				// Vô hiệu hóa tất cả membership active cũ của user
+				var activeMemberships = await _unitOfWork.GetRepository<Membership>()
+					.Entities
+					.Where(m => m.UserId == mapping.UserId 
+						&& m.IsActive 
+						&& !m.DeletedTime.HasValue)
+					.ToListAsync(cancellationToken);
+
+				foreach (var activeMembership in activeMemberships)
+				{
+					activeMembership.IsActive = false;
+				}
+
 				var startDate = DateTimeOffset.UtcNow;
 				var endDate = startDate.AddDays(subscription.DurationInDays);
 
@@ -106,8 +119,7 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 					EndDate = endDate,
 					IsAutoRenew = false,
 					Source = PaymentSource.Momo.ToString(),
-					CreatedTime = DateTimeOffset.UtcNow,
-					LastUpdatedTime = DateTimeOffset.UtcNow
+					IsActive = true,
 				};
 
 				await _unitOfWork.GetRepository<Membership>().InsertAsync(membership);

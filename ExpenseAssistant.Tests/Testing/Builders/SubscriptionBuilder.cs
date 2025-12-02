@@ -1,3 +1,5 @@
+using ExpenseAssistant.Domain.Enums.Feature;
+using ExpenseAssistant.Domain.ValueObjects;
 
 namespace ExpenseAssistant.Tests.Testing.Builders
 {
@@ -54,6 +56,18 @@ namespace ExpenseAssistant.Tests.Testing.Builders
         public SubscriptionBuilder WithIsActive(bool isActive)
         {
             _subscription.IsActive = isActive;
+            return this;
+        }
+
+        public SubscriptionBuilder WithFeaturePermissions(List<FeaturePermission> featurePermissions)
+        {
+            _subscription.FeaturePermissions = featurePermissions;
+            return this;
+        }
+
+        public SubscriptionBuilder WithDescription(string description)
+        {
+            _subscription.Description = description;
             return this;
         }
 

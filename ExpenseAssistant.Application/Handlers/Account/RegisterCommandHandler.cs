@@ -61,9 +61,31 @@
                 IdentityResult? result = await _userManager.CreateAsync(newUser, request.RegisterRequest.Password);
 				if (result.Succeeded)
 				{
-
 					await _emailService.SendConfirmEmailAsync(newUser.Email);
 					await _userManager.AddToRoleAsync(newUser, RoleEnum.Member.ToString());
+
+					// Tạo membership với gói Basic (Price = 0)
+					var basicSubscription = await _unitOfWork.GetRepository<Subscription>()
+						.Entities
+						.FirstOrDefaultAsync(s => s.Price == 0 && s.IsActive && !s.DeletedTime.HasValue, cancellationToken);
+
+					if (basicSubscription != null)
+					{
+						var membership = new Membership
+						{
+							UserId = newUser.Id,
+							SubscriptionId = basicSubscription.Id,
+							StartDate = null,
+							EndDate = null,
+							IsAutoRenew = false,
+							Source = "System",
+							IsActive = true,
+							CreatedBy = "System",
+							LastUpdatedBy = "System"
+						};
+
+						await _unitOfWork.GetRepository<Membership>().InsertAsync(membership);
+					}
 				}
 				else
 				{

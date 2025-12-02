@@ -1,13 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ExpenseAssistant.Tests.Presentation
+﻿namespace ExpenseAssistant.Tests.Presentation
 {
-    public class BlogControllerTests
+	public class BlogControllerTests
     {
         private readonly Mock<ISender> _senderMock;
         private readonly BlogController _controller;

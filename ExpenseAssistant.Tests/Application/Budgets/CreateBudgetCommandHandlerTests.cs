@@ -1,10 +1,7 @@
-﻿using ExpenseAssistant.Application.Commands.Budget;
-using ExpenseAssistant.Application.Mappers;
-using Microsoft.Extensions.Logging.Abstractions;
-
+﻿
 namespace ExpenseAssistant.Tests.Application.Budgets
 {
-    public class CreateBudgetCommandHandlerTests : BaseTest
+	public class CreateBudgetCommandHandlerTests : BaseTest
     {
         [Fact]
         public async Task CreateBudget_ShouldCreateBudget_WithCorrectUtcDates()
@@ -51,8 +48,15 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 var mapper = new Mapper(mapperConfig);
 
                 var logger = MockingHelper.CreateMock<ILogger<CreateBudgetCommandHandler>>();
+                var featurePermissionUtilMock = MockingHelper.CreateMock<IFeaturePermissionUtil>();
+                featurePermissionUtilMock
+                    .Setup(x => x.CanUseFeatureAsync(user.Id, It.IsAny<FeatureType>()))
+                    .ReturnsAsync((true, (string?)null));
+                featurePermissionUtilMock
+                    .Setup(x => x.IncrementFeatureUsageAsync(user.Id, It.IsAny<FeatureType>()))
+                    .Returns(Task.CompletedTask);
 
-                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper);
+                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper, featurePermissionUtilMock.Object);
 
                 // Act
                 var result = await handler.Handle(command, CancellationToken.None);
@@ -125,8 +129,12 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 var mapper = new Mapper(mapperConfig);
 
                 var logger = MockingHelper.CreateMock<ILogger<CreateBudgetCommandHandler>>();
+                var featurePermissionUtilMock = MockingHelper.CreateMock<IFeaturePermissionUtil>();
+                featurePermissionUtilMock
+                    .Setup(x => x.CanUseFeatureAsync(user.Id, It.IsAny<FeatureType>()))
+                    .ReturnsAsync((true, (string?)null));
 
-                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper);
+                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper, featurePermissionUtilMock.Object);
 
                 // Act
                 var ex = await Assert.ThrowsAsync<BaseException>(() => handler.Handle(command, CancellationToken.None));
@@ -157,7 +165,8 @@ namespace ExpenseAssistant.Tests.Application.Budgets
             };
             var command = new CreateBudgetCommand(request, false);
             var logger = MockingHelper.CreateMock<ILogger<CreateBudgetCommandHandler>>();
-            var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow.Object, mapper.Object);
+            var featurePermissionUtilMock = MockingHelper.CreateMock<IFeaturePermissionUtil>();
+            var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow.Object, mapper.Object, featurePermissionUtilMock.Object);
 
             // Act + Assert
             var ex = await Assert.ThrowsAsync<BaseException>(() =>
@@ -213,8 +222,15 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 var mapper = new Mapper(mapperConfig);
 
                 var logger = MockingHelper.CreateMock<ILogger<CreateBudgetCommandHandler>>();
+                var featurePermissionUtilMock = MockingHelper.CreateMock<IFeaturePermissionUtil>();
+                featurePermissionUtilMock
+                    .Setup(x => x.CanUseFeatureAsync(user.Id, It.IsAny<FeatureType>()))
+                    .ReturnsAsync((true, (string?)null));
+                featurePermissionUtilMock
+                    .Setup(x => x.IncrementFeatureUsageAsync(user.Id, It.IsAny<FeatureType>()))
+                    .Returns(Task.CompletedTask);
 
-                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper);
+                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper, featurePermissionUtilMock.Object);
 
                 // Act
                 var result = await handler.Handle(command, CancellationToken.None);
@@ -369,8 +385,12 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 var mapper = new Mapper(mapperConfig);
 
                 var logger = MockingHelper.CreateMock<ILogger<CreateBudgetCommandHandler>>();
+                var featurePermissionUtilMock = MockingHelper.CreateMock<IFeaturePermissionUtil>();
+                featurePermissionUtilMock
+                    .Setup(x => x.CanUseFeatureAsync(user.Id, It.IsAny<FeatureType>()))
+                    .ReturnsAsync((true, (string?)null));
 
-                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper);
+                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper, featurePermissionUtilMock.Object);
 
                 // Act
                 var result = await handler.Handle(command, CancellationToken.None);
