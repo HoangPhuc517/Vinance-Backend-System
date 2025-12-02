@@ -174,7 +174,7 @@ namespace ExpenseAssistant.Tests.Application.Budgets
             var result = BudgetDetailQueryHandler.CalculateStatisticData(budget);
 
             // Assert
-            Assert.Equal(budget.Amount / (decimal)(budget.EndDate - budget.StartDate).TotalDays, result.ExpectedTotalSpending);
+            Assert.Equal(result.ActualAverageDailySpending * (decimal)(budget.EndDate.Date - budget.StartDate.Date).TotalDays, result.ExpectedTotalSpending);
             Assert.Equal(0, result.ActualAverageDailySpending);
             Assert.Equal(budget.Amount / (decimal)(budget.EndDate - budget.StartDate).TotalDays, result.RecommendedDailySpending);
         }
@@ -196,11 +196,11 @@ namespace ExpenseAssistant.Tests.Application.Budgets
             // Act
             var result = BudgetDetailQueryHandler.CalculateStatisticData(budget);
 
-            var elapsed = (decimal)(today - budget.StartDate).TotalDays;
-            var remaining = (decimal)(budget.EndDate - today).TotalDays;
+            var elapsed = (decimal)(today.Date - budget.StartDate.Date).TotalDays;
+            var remaining = (decimal)(budget.EndDate.Date - today.Date).TotalDays;
 
             // Assert
-            Assert.Equal(budget.Amount / (decimal)(budget.EndDate - budget.StartDate).TotalDays, result.ExpectedTotalSpending);
+            Assert.Equal(result.ActualAverageDailySpending * (decimal)(budget.EndDate.Date - budget.StartDate.Date).TotalDays, result.ExpectedTotalSpending);
 
             Assert.Equal(budget.AmountUsed / elapsed, result.ActualAverageDailySpending, 4);
 
@@ -224,10 +224,10 @@ namespace ExpenseAssistant.Tests.Application.Budgets
             // Act
             var result = BudgetDetailQueryHandler.CalculateStatisticData(budget);
 
-            var totalDays = (decimal)(budget.EndDate - budget.StartDate).TotalDays;
+            var totalDays = (decimal)(budget.EndDate.Date - budget.StartDate.Date).TotalDays;
 
             // Assert
-            Assert.Equal(budget.Amount / totalDays, result.ExpectedTotalSpending);
+            Assert.Equal(result.ActualAverageDailySpending * totalDays, result.ExpectedTotalSpending);
             Assert.Equal(budget.AmountUsed / totalDays, result.ActualAverageDailySpending);
             Assert.Equal(0, result.RecommendedDailySpending);
         }

@@ -33,7 +33,8 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                     s.UserId == budget.UserId &&
                     s.CategoryId == budget.CategoryId &&
                     s.TransactionDate >= budget.StartDate &&
-                    s.TransactionDate <= budget.EndDate)
+                    s.TransactionDate <= budget.EndDate && 
+                    !s.DeletedTime.HasValue)
                 .GroupBy(s => s.TransactionDate.Date)
                 .Select(d => new
                 {
@@ -51,15 +52,9 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                 .Select(day => new DailyExpenseDto
                 {
                     TransactionDate = day,
-                    Amount = dailyExpenses.FirstOrDefault(r => r.TransactionDate == day)?.Amount ?? 0
+                    Amount = dailyExpenses.FirstOrDefault(r => r.TransactionDate.Date == day.Date)?.Amount ?? 0
                 })
                 .ToList();
-
-            result.MaxAmount = result.DailyExpenses.Max(d => d.Amount);
-            if (result.MaxAmount < budget.Amount)
-            {
-                result.MaxAmount = budget.Amount;
-            }
 
             var calculateStatisticData = CalculateStatisticData(budget);
 
@@ -67,12 +62,21 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             result.ActualAverageDailySpending = calculateStatisticData.ActualAverageDailySpending;
             result.RecommendedDailySpending = calculateStatisticData.RecommendedDailySpending;
 
+            if (result.ExpectedTotalSpending < budget.Amount)
+            {
+                result.MaxAmount = budget.Amount;
+            }
+            else
+            {
+                result.MaxAmount = result.ExpectedTotalSpending;
+            }
+
             var today = DateTimeOffset.UtcNow;
 
             decimal currentData = 0;
             foreach (var dailyExpense in result.DailyExpenses)
             {
-                if (dailyExpense.TransactionDate < today)
+                if (dailyExpense.TransactionDate.Date < today.Date)
                 {
                     currentData += dailyExpense.Amount;
                     dailyExpense.Data = currentData;
@@ -117,9 +121,9 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             var today = DateTimeOffset.UtcNow;
             var estimateDate = budget.EndDate < today ? budget.EndDate : today;
 
-            var totalDays = (decimal)(budget.EndDate - budget.StartDate).TotalDays;
-            var elapsedDays = (decimal)(estimateDate - budget.StartDate).TotalDays;
-            var remainingDays = (decimal)(budget.EndDate - today).TotalDays;
+            var totalDays = (decimal)(budget.EndDate.Date - budget.StartDate.Date).TotalDays;
+            var elapsedDays = (decimal)(estimateDate.Date - budget.StartDate.Date).TotalDays;
+            var remainingDays = (decimal)(budget.EndDate.Date - today.Date).TotalDays;
 
             // Tránh chia với 0
             if (totalDays <= 0) totalDays = 1;
@@ -131,8 +135,6 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             // Tính estimate chi tiêu
             var isNotStarted = today < budget.StartDate;
             var isEnded = today > budget.EndDate;
-
-            result.ExpectedTotalSpending = budget.Amount / totalDays;
 
             if (isEnded)
             {
@@ -149,6 +151,8 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                 result.ActualAverageDailySpending = budget.AmountUsed / elapsedDays;
                 result.RecommendedDailySpending = remainingBudget / remainingDays;
             }
+
+            result.ExpectedTotalSpending = result.ActualAverageDailySpending * totalDays;
 
             return result;
         }

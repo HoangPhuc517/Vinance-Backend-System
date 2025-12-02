@@ -246,7 +246,96 @@ namespace ExpenseAssistant.Tests.Application.Budgets
         }
 
         [Fact]
-        public async Task CreateBudget_ShouldRecalculateAmountUsed_WhenForceReplaceAndTransactionsExist()
+        public async Task CreateBudget_ShouldRecalculateAmountUsed_WhenTransactionsExist()
+        {
+            // Arrange
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()) // DB riêng cho test
+                 .Options;
+            var user = UserFactory.CreateDefault(Guid.NewGuid());
+            var category = DefaultCategoryFactory.CreateDefault();
+
+            var transactions = new List<Transaction>
+                {
+                new Transaction
+                {
+                    User = user,
+                    CategoryId = category.Id,
+                    Amount = 100,
+                    TransactionDate = new DateTimeOffset(2025, 10, 9, 17, 0, 0, TimeSpan.Zero).AddDays(4)
+                },
+                new Transaction
+                {
+                    User = user,
+                    CategoryId = category.Id,
+                    Amount = 50,
+                    TransactionDate = new DateTimeOffset(2025, 10, 9, 17, 0, 0, TimeSpan.Zero).AddDays(5)
+                }
+            };
+
+            using (var context = new DatabaseContext(options))
+            {
+                // Add data to in-memory DB
+                context.Users.Add(user);
+                context.DefaultCategories.Add(category);
+                context.Transactions.AddRange(transactions);
+                await context.SaveChangesAsync();
+            }
+            using (var context = new DatabaseContext(options))
+            {
+                var request = new BudgetRequest
+                {
+                    CategoryId = category.Id,
+                    Amount = 500,
+                    StartDate = new DateTimeOffset(2025, 10, 10, 0, 0, 0, TimeSpan.FromHours(7)),
+                    EndDate = new DateTimeOffset(2025, 10, 20, 0, 0, 0, TimeSpan.FromHours(7)),
+                    Note = "Updated Budget"
+                };
+                var command = new CreateBudgetCommand(request, false);
+
+                // Mock user service
+                var userMock = MockingHelper.CreateMock<IUserContextService>();
+                userMock.Setup(x => x.GetUserId()).Returns(user.Id);
+
+                // Use real UnitOfWork with InMemory DbContext
+                var uow = new UnitOfWork(context);
+
+                // Mapper
+                var mapperConfig = new MapperConfiguration(
+                    cfg => cfg.AddProfile<MappingProfile>(),
+                    NullLoggerFactory.Instance
+                );
+
+                var mapper = new Mapper(mapperConfig);
+
+                var logger = MockingHelper.CreateMock<ILogger<CreateBudgetCommandHandler>>();
+                var featurePermissionUtilMock = MockingHelper.CreateMock<IFeaturePermissionUtil>();
+                featurePermissionUtilMock
+                    .Setup(x => x.CanUseFeatureAsync(user.Id, It.IsAny<FeatureType>()))
+                    .ReturnsAsync((true, (string?)null));
+                featurePermissionUtilMock
+                    .Setup(x => x.IncrementFeatureUsageAsync(user.Id, It.IsAny<FeatureType>()))
+                    .Returns(Task.CompletedTask);
+
+                var handler = new CreateBudgetCommandHandler(logger.Object, userMock.Object, uow, mapper, featurePermissionUtilMock.Object);
+
+                // Act
+                var result = await handler.Handle(command, CancellationToken.None);
+
+                await context.SaveChangesAsync();
+
+                var budget = await context.Budgets.FirstAsync();
+
+                // Assert
+                Assert.Equal(150, budget.AmountUsed);
+                Assert.Equal(request.Note, budget.Note);
+                Assert.Equal(500, budget.Amount);
+                Assert.Equal(result, budget.Id);
+            }
+        }
+
+        [Fact]
+        public async Task CreateBudget_ShouldReplaceSuccessfull()
         {
             // Arrange
             var options = new DbContextOptionsBuilder<DatabaseContext>()
@@ -267,31 +356,12 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 Amount = 200
             };
 
-            var transactions = new List<Transaction>
-                {
-                new Transaction
-                {
-                    User = user,
-                    CategoryId = category.Id,
-                    Amount = 100,
-                    TransactionDate = existing.StartDate.AddDays(4)
-                },
-                new Transaction
-                {
-                    User = user,
-                    CategoryId = category.Id,
-                    Amount = 50,
-                    TransactionDate = existing.StartDate.AddDays(5)
-                }
-            };
-
             using (var context = new DatabaseContext(options))
             {
                 // Add data to in-memory DB
                 context.Users.Add(user);
                 context.DefaultCategories.Add(category);
                 context.Budgets.Add(existing);
-                context.Transactions.AddRange(transactions);
                 await context.SaveChangesAsync();
             }
             using (var context = new DatabaseContext(options))
@@ -337,12 +407,10 @@ namespace ExpenseAssistant.Tests.Application.Budgets
                 var budget = await context.Budgets.FirstAsync();
 
                 // Assert
-                Assert.Equal(150, budget.AmountUsed);
                 Assert.Equal(request.Note, budget.Note);
                 Assert.Equal(500, budget.Amount);
                 Assert.Equal(result, budget.Id);
             }
         }
-
     }
 }
