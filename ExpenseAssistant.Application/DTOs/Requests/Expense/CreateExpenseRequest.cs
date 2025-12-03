@@ -18,6 +18,7 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 
         [AllowedImage]
         public IFormFile? Invoice { get; set; }
+        public string? ImageType { get; set; }
         public string? AseKey { get; set; }
 
         public Guid? EventId { get; set; }

@@ -114,18 +114,14 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 if (file != null && file.Length > 0)
                 {
-                    var aesKey = Convert.FromBase64String(_rsaService.Decrypt(param.AseKey!));
-
-                    var imageByte = 
-
                     using var ms = new MemoryStream();
                     await file.CopyToAsync(ms);
 
                     var invoice = new Invoice
                     {
                         ImageByte = ms.ToArray(),
-                        Type = file.ContentType,
-                        AESKey = "",
+                        Type = param.ImageType!,
+                        AESKey = param.AseKey!,
                         SizeNumberKb = (file.Length) / 1024.0,
                         TransactionId = expense.Id
                     };

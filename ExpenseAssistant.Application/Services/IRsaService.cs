@@ -4,5 +4,6 @@
     {
         string Encrypt(string plainText);
         string Decrypt(string base64Cipher);
+        byte[] DecryptImage(byte[] encryptedBytes, byte[] aesKey);
     }
 }
