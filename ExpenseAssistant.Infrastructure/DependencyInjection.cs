@@ -5,6 +5,7 @@ using ExpenseAssistant.Application.Utils.Implements;
 using ExpenseAssistant.Application.Utils.Interface;
 using ExpenseAssistant.Infrastructure.Background;
 using ExpenseAssistant.Infrastructure.Background.Jobs;
+using ExpenseAssistant.Infrastructure.Providers;
 using ExpenseAssistant.Infrastructure.Serialization;
 using ExpenseAssistant.Infrastructure.Services;
 using Net.payOS;
@@ -54,7 +55,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IMembershipUtil, MembershipUtil>();
 			services.AddScoped<IDebtUtil, DebtUtil>();
             services.AddHostedService<BackgroundWorker>();
-            services.AddSingleton(TimeProvider.System);
+            services.AddSingleton<TimeProvider, ConfigurableTimeProvider>();
 
             services.AddSingleton(sp =>
 			{

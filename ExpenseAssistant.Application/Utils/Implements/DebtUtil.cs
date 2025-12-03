@@ -5,18 +5,20 @@
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<DebtUtil> _logger;
         private readonly IFirebaseService _firebaseService;
-        public DebtUtil(IUnitOfWork unitOfWork, ILogger<DebtUtil> logger, IFirebaseService firebaseService)
+        private readonly TimeProvider _timeProvider;
+        public DebtUtil(IUnitOfWork unitOfWork, ILogger<DebtUtil> logger, IFirebaseService firebaseService, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _firebaseService = firebaseService;
+            _timeProvider = timeProvider;
         }
 
         public async Task CheckEstimateDateAndSendNoti()
         {
             try
             {
-                var now = DateTime.UtcNow;
+                var now = _timeProvider.GetUtcNow();
                 var userDevices = await _unitOfWork.GetRepository<Debt>()
                 .Entities
                 .Where(s =>

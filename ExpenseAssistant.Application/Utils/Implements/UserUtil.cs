@@ -4,10 +4,12 @@
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UserUtil> _logger;
-        public UserUtil(IUnitOfWork unitOfWork, ILogger<UserUtil> logger)
+        private readonly TimeProvider _timeProvider;
+        public UserUtil(IUnitOfWork unitOfWork, ILogger<UserUtil> logger, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _timeProvider = timeProvider;
         }
 
         public async Task CheckUserLastAccessTime()
