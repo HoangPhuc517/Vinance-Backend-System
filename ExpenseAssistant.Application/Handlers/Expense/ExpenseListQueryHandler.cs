@@ -53,7 +53,7 @@
                     : query.OrderByDescending(x => x.TransactionDate);
 
                 // Group by date
-                var grouped = query.GroupBy(x => x.TransactionDate.Date)
+                var grouped = query.GroupBy(x => x.TransactionDate)
                                    .Select(g => new ExpenseListEntityResponse
                                    {
                                        TransactionDate = g.Key,
