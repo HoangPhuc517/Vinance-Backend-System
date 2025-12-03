@@ -18,6 +18,7 @@ namespace ExpenseAssistant.Application.DTOs.Responses.SavingGoals
 
 	public class SavingTypeDetail
 	{
+		public Guid Id { get; set; }
 		public string Name { get; set; } 
 		public string? Icon { get; set; }
 	}
