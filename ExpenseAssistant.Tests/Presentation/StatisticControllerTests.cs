@@ -160,8 +160,7 @@
                 TotalBalance = 5000,
                 IncomeThisMonth = 2000,
                 ExpenseThisMonth = 1500,
-                MaxIncomeAmount = 300,
-                MaxExpenseAmount = 250,
+                MaxAmount = 3000,
                 SavingGoals =
                 {
                     new SavingGoalRender
@@ -202,6 +201,7 @@
             Assert.Equal(1, data.SavingGoals.Count);
             Assert.Equal(1, data.Chart.Count);
             Assert.Equal(1, data.CategoriesTops.Count);
+            Assert.Equal(3000, data.MaxAmount);
 
             _senderMock.Verify(
                 s => s.Send(It.IsAny<HomeStatisticQuery>(), default),
