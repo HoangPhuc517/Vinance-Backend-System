@@ -1,6 +1,4 @@
 ﻿using ExpenseAssistant.Application.Commands.SavingGoals;
-using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Enums.Feature;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {
@@ -48,19 +46,23 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 											.Entities
 											.FirstOrDefaultAsync(t => t.Id == request.goalRequest.SavingTypeId) ?? throw new BaseException(StatusCodes.Status404NotFound, "Loại tiết kiệm không khả dụng.");
 
+				var IsUseType = await _unitOfWork.GetRepository<SavingGoal>()
+											.Entities
+											.AnyAsync(t => t.SavingTypeId == request.goalRequest.SavingTypeId);
 
-				if (request.goalRequest.StartDate.Date < DateTimeOffset.UtcNow.Date)
+
+				if (IsUseType)
 				{
-					throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu phải không được là ngày ở quá khứ.");
-				}
-
-
-				if (request.goalRequest.StartDate >= request.goalRequest.EndDate)
-				{
-					throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu phải trước ngày kết thúc.");
+					throw new BaseException(StatusCodes.Status400BadRequest, "Loại tiết kiệm đã được sử dụng cho mục tiêu khác.");
 				}
 
 				var savingGoal = _mapper.Map<SavingGoal>(request.goalRequest);
+
+				if (request.goalRequest.StartDate.Date > DateTimeOffset.UtcNow.Date)
+				{
+					savingGoal.Status = SavingGoalStatus.NotStarted.ToString();
+				}
+
 				savingGoal.UserId = (Guid)userId;
 
 				await _unitOfWork.GetRepository<SavingGoal>().InsertAsync(savingGoal);
