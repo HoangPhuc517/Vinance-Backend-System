@@ -10,6 +10,8 @@ namespace ExpenseAssistant.Application.DTOs.Requests.SavingGoals
 		[MaxLength(500, ErrorMessage = "Ghi chú không được vượt quá 500 ký tự.")]
 		public string? Note { get; set; }
 		public DateTimeOffset? StartDate { get; set; }
+
+		[DateRange(nameof(StartDate))]
 		public DateTimeOffset? EndDate { get; set; }
 
 		[EnumDataType(typeof(SavingGoalStatus), ErrorMessage = "Trạng thái phải theo dạng đúng")]
