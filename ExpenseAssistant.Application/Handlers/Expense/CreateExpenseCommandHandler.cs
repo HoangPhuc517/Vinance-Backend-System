@@ -11,7 +11,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
         private readonly ICategoryUtil _categoryLookupService;
         private readonly IBalanceUtil _balanceUtil;
         private readonly IEventPublisher _eventPublisher;
-        private readonly IRsaService _rsaService;
 
         public CreateExpenseCommandHandler(ILogger<CreateExpenseCommandHandler> logger,
             IUserContextService userContextService,
@@ -19,8 +18,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             IUnitOfWork unitOfWork,
             ICategoryUtil categoryLookupService,
             IBalanceUtil balanceUtil,
-            IEventPublisher eventPublisher,
-            IRsaService rsaService)
+            IEventPublisher eventPublisher)
         {
             _logger = logger;
             _userContextService = userContextService;
@@ -29,7 +27,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             _categoryLookupService = categoryLookupService;
             _balanceUtil = balanceUtil;
             _eventPublisher = eventPublisher;
-            _rsaService = rsaService;
         }
 
         public async Task<Guid> Handle(CreateExpenseCommand request, CancellationToken cancellationToken)
