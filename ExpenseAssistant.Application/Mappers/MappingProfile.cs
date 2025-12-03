@@ -39,7 +39,8 @@ namespace ExpenseAssistant.Application.Mappers
 
             #region Transaction Mappings
             CreateMap<CreateExpenseRequest, Transaction>()
-                .ForMember(dest => dest.Invoice, opt => opt.Ignore());
+                .ForMember(dest => dest.Invoice, opt => opt.Ignore())
+                .ForMember(dest => dest.TransactionDate, opt => opt.Ignore());
 
             CreateMap<Transaction, ExpenseResponse>()
                 .ForMember(dest => dest.Category,
@@ -52,8 +53,6 @@ namespace ExpenseAssistant.Application.Mappers
                     opt => opt.MapFrom(src => src.CategoryId != null
                         ? new CategoryInfo { Id = src.CategoryId }
                         : new CategoryInfo { Id = Guid.Empty }));
-
-            CreateMap<UpdateExpenseRequest, Transaction>();
 
             CreateMap<BasePaginatedList<Transaction>, BasePaginatedList<ExpenseResponse>>();
 

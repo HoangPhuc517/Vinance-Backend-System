@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Statisticss
+﻿using ExpenseAssistant.Application.DTOs.Responses.Statistics;
+
+namespace ExpenseAssistant.Application.Handlers.Statisticss
 {
     public class HomeStatisticQueryHandler : IRequestHandler<HomeStatisticQuery, HomeStatisticResponse>
     {
@@ -199,10 +201,15 @@
                         DataOfEstimate = dateOfEstimate += estimateI
                     };
                     result.Chart.Add(periodOfDate);
-
-                    result.MaxIncomeAmount = result.Chart.Max(c => c.Income);
-                    result.MaxExpenseAmount = result.Chart.Max(c => c.Expense);
                 }
+
+                result.MaxAmount = new[]
+                {
+                    result.Chart.Max(c => c.DataOfIncome),
+                    result.Chart.Max(c => c.DataOfExpense),
+                    result.Chart.Max(c => c.DataOfEstimate)
+                }.Max();
+
 
                 return result;
             }

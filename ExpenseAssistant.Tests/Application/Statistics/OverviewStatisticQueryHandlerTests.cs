@@ -26,8 +26,8 @@
         }
 
         private OverviewStatisticQuery CreateQuery(
-            string start = "01-01-2025",
-            string end = "10-01-2025",
+            string start = "01/01/2025",
+            string end = "10/01/2025",
             PeriodType type = PeriodType.Daily)
         {
             return new OverviewStatisticQuery(new OverviewRequest
@@ -62,7 +62,7 @@
             var query = new OverviewStatisticQuery(new OverviewRequest
             {
                 StartDate = null,
-                EndDate = "10-01-2025",
+                EndDate = "10/01/2025",
                 PeriodType = PeriodType.Daily
             });
 
@@ -78,7 +78,7 @@
         [Fact]
         public async Task ShouldThrow_WhenStartDateGreaterThanEndDate()
         {
-            var query = CreateQuery("01-02-2025", "01-01-2025");
+            var query = CreateQuery("01/02/2025", "01/01/2025");
 
             var ex = await Assert.ThrowsAsync<BaseException>(() =>
                 _handler.Handle(query, default));
@@ -116,7 +116,7 @@
 
             var cateId = Guid.NewGuid();
 
-            var query = CreateQuery("01-01-2025", "05-01-2025", PeriodType.Daily);
+            var query = CreateQuery("01/01/2025", "05/01/2025", PeriodType.Daily);
 
             var tran = TransactionFactory.CreateDefault(
                 _userId,
@@ -170,7 +170,7 @@
             await Context.Transactions.AddAsync(t);
             await SaveAndClearAsync();
 
-            var query = CreateQuery("01-01-2025", "20-01-2025", PeriodType.Weekly);
+            var query = CreateQuery("01/01/2025", "20/01/2025", PeriodType.Weekly);
 
             _mockCategory.Setup(x => x.GetCategoriesAsync(It.IsAny<List<Guid>>(), _userId))
                          .ReturnsAsync((List<Guid> ids, Guid _) =>
@@ -236,7 +236,7 @@
                    return dict;
                });
 
-            var query = CreateQuery("01-01-2025", "31-03-2025", PeriodType.Monthly);
+            var query = CreateQuery("01/01/2025", "31/03/2025", PeriodType.Monthly);
 
             var result = await _handler.Handle(query, default);
 
@@ -319,8 +319,12 @@
         {
             var cateExpense = Guid.NewGuid();
 
-            var startDate = DateTime.UtcNow.AddDays(-1);
-            var endDate = DateTime.UtcNow;
+            // add one transaction today
+            var day = DateTime.UtcNow.Day - 1;
+            var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+
+            var startDate = now.AddDays(-1);
+            var endDate = now;
 
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, cateExpense, 100, startDate.AddDays(-1)));
             await Context.Transactions.AddAsync(TransactionFactory.CreateDefault(_userId, cateExpense, 200, endDate.AddDays(-1)));
