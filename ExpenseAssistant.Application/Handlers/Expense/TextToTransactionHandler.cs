@@ -1,4 +1,9 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Expense
+﻿using System;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+
+namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class TextToTransactionHandler : IRequestHandler<TextToTransactionCommand, string>
     {
@@ -6,12 +11,14 @@
         private readonly IGeminiService _geminiService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserContextService _userContextService;
-        public TextToTransactionHandler(IGeminiService geminiService, IUnitOfWork unitOfWork, IUserContextService userContextService)
+		private readonly HttpClient _httpClient;
+		public TextToTransactionHandler(IGeminiService geminiService, IUnitOfWork unitOfWork, IUserContextService userContextService, HttpClient httpClient)
         {
             _geminiService = geminiService;
             _unitOfWork = unitOfWork;
             _userContextService = userContextService;
-        }
+			_httpClient = httpClient;
+		}
         public async Task<string> Handle(TextToTransactionCommand request, CancellationToken cancellationToken)
         {
             var userId = _userContextService.GetUserId();
@@ -35,8 +42,22 @@
             categoriesResult.AddRange(personalCategories.Select(c =>
                 new CategoryDefine { Id = c.Id, Name = c.Name }));
 
+            var url = "https://ocr-module-l1rn.onrender.com";
 
-            return await _geminiService.ClassifyExpensesAsync(request.data.Promp, request.data.EmotionAI.ToString(), categoriesResult);
+			var payload = new
+			{
+				prompt = request.data.Promp,
+				emotion = request.data.EmotionAI.ToString(),
+				categories = categoriesResult
+			};
+
+			var json = JsonSerializer.Serialize(payload);
+			var response = await _httpClient.PostAsync(
+	url,
+	new StringContent(json, Encoding.UTF8, "application/json")
+);
+			var result = await response.Content.ReadAsStringAsync();
+            return result;
         }
     }
 }
