@@ -42,7 +42,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             categoriesResult.AddRange(personalCategories.Select(c =>
                 new CategoryDefine { Id = c.Id, Name = c.Name }));
 
-            var url = "https://ocr-module-l1rn.onrender.com";
+            var url = "https://ocr-module-l1rn.onrender.com/classify-expense";
 
 			var payload = new
 			{
