@@ -24,16 +24,22 @@ jobs:
           dotnet-version: '8.x'
 
       - name: Build with dotnet
-        run: dotnet build --configuration Release
+        run: dotnet build ExpenseAssistant.sln --configuration Release
 
       - name: dotnet publish
-        run: dotnet publish -c Release -o "${{env.DOTNET_ROOT}}/myapp"
+        run: dotnet publish ExpenseAssistant.sln -c Release -o ./myapp
+
+      - name: Verify output folder
+        run: Get-ChildItem -Path ./myapp -Force
+      
+      - name: Ensure output exists before uploading
+        run: if (!(Test-Path -Path ./myapp)) { throw "Output directory ./myapp not found" }
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: .net-app
-          path: ${{env.DOTNET_ROOT}}/myapp
+          path: ./myapp
 
   deploy:
     runs-on: windows-latest
@@ -52,4 +58,5 @@ jobs:
           app-name: 'vinance'
           slot-name: 'Production'
           package: .
+
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_1806B63DCC31409DB856F12E4B8C42DD }}
