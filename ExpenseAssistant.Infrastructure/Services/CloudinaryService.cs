@@ -101,7 +101,7 @@ namespace ExpenseAssistant.Infrastructure.Services
             urls.AddRange(regex.Matches(json).Select(m => m.Value));
 
             urls = urls.Distinct().ToList();
-            var tempImages = urls.Where(x => x.Contains("/temp/")).ToList();
+            var tempImages = urls.Where(x => x.Contains("temp/")).ToList();
 
             var newUrls = new Dictionary<string, string>();
 
@@ -145,7 +145,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                .MaxResults(500)
                .ExecuteAsync();
 
-            if (searchResult.Resources == null || !searchResult.Resources.Any())
+            if (searchResult.Resources == null || searchResult.Resources.Count > 0)
                 return;
 
             foreach (var item in searchResult.Resources)

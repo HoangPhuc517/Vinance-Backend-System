@@ -37,8 +37,8 @@
             budget.Note = updateBudgetRequest.Note;
             budget.CategoryId = updateBudgetRequest.CategoryId;
             budget.Amount = updateBudgetRequest.Amount;
-            budget.StartDate = new DateTimeOffset(updateBudgetRequest.StartDate.Date).ToUniversalTime();
-            budget.EndDate = new DateTimeOffset(updateBudgetRequest.EndDate.Date.AddDays(1).AddTicks(-1)).ToUniversalTime();
+            budget.StartDate = new DateTimeOffset(updateBudgetRequest.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
+            budget.EndDate = new DateTimeOffset(updateBudgetRequest.EndDate.Date.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
             budget.AmountUsed = await UnitOfWork.GetRepository<Transaction>()
                 .Entities
                 .AsNoTracking()
@@ -46,7 +46,8 @@
                     s.UserId == budget.UserId &&
                     s.CategoryId == budget.CategoryId &&
                     s.TransactionDate >= budget.StartDate &&
-                    s.TransactionDate <= budget.EndDate)
+                    s.TransactionDate <= budget.EndDate &&
+                    !s.DeletedTime.HasValue)
                 .SumAsync(s => s.Amount, cancellationToken: cancellationToken);
 
             budget.UpdateModifiedProperties(null, userId.ToString());

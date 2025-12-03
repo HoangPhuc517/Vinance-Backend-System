@@ -4,17 +4,19 @@
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<SavingGoalUtil> _logger;
-        public SavingGoalUtil(IUnitOfWork unitOfWork, ILogger<SavingGoalUtil> logger)
+        private readonly TimeProvider _timeProvider;
+        public SavingGoalUtil(IUnitOfWork unitOfWork, ILogger<SavingGoalUtil> logger, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _timeProvider = timeProvider;
         }
 
         public async Task CheckAndUpdateStatus()
         {
             try
             {
-                var now = DateTime.UtcNow;
+                var now = _timeProvider.GetUtcNow();
                 var endSavingGoals = await _unitOfWork.GetRepository<SavingGoal>()
                     .Entities
                     .Where(b => b.EndDate < now && !b.DeletedTime.HasValue)

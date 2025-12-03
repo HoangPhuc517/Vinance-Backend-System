@@ -3,10 +3,11 @@ using ExpenseAssistant.Domain.Events;
 
 namespace ExpenseAssistant.Application.Utils.Implements
 {
-    public class BudgetUtil(ILogger<BudgetUtil> logger, IUnitOfWork unitOfWork) : IBudgetUtil
+    public class BudgetUtil(ILogger<BudgetUtil> logger, IUnitOfWork unitOfWork, TimeProvider timeProvider) : IBudgetUtil
     {
         private ILogger<BudgetUtil> Logger => logger;
         private IUnitOfWork UnitOfWork => unitOfWork;
+        private TimeProvider TimeProvider => timeProvider;
 
         public async Task<(List<string> UserDeviceToken, List<string> Messages)> CheckBudgetAsync(TransactionCreatedEvent transaction)
         {
@@ -58,7 +59,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
         {
             try
             {
-                var now = DateTime.UtcNow;
+                var now = TimeProvider.GetUtcNow();
                 var endBudgets = await UnitOfWork.GetRepository<Budget>()
                     .Entities
                     .Where(b => b.EndDate < now && !b.DeletedTime.HasValue)

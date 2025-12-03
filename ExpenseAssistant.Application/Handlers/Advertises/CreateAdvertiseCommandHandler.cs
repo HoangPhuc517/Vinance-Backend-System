@@ -1,4 +1,5 @@
-﻿using ExpenseAssistant.Domain.Enums.Budget;
+﻿using ExpenseAssistant.Domain.Entities;
+using ExpenseAssistant.Domain.Enums.Budget;
 
 namespace ExpenseAssistant.Application.Handlers.Advertises
 {
@@ -20,6 +21,7 @@ namespace ExpenseAssistant.Application.Handlers.Advertises
 
             var advertise = Mapper.Map<Advertise>(createAdvertiseRequest);
             advertise.StartDate = new DateTimeOffset(advertise.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime(); 
+            advertise.EndDate = new DateTimeOffset(advertise.EndDate.Date.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
             var today = DateTimeOffset.UtcNow.Date;
 
             if (advertise.StartDate > today)

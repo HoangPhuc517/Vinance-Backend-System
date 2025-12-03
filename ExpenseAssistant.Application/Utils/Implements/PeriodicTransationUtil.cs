@@ -4,10 +4,12 @@
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<PeriodicTransationUtil> _logger;
-        public PeriodicTransationUtil(IUnitOfWork unitOfWork, ILogger<PeriodicTransationUtil> logger)
+        private readonly TimeProvider _timeProvider;
+        public PeriodicTransationUtil(IUnitOfWork unitOfWork, ILogger<PeriodicTransationUtil> logger, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _timeProvider = timeProvider;
         }
 
         public async Task CheckAndCreateTransaction()
@@ -15,7 +17,7 @@
             _unitOfWork.BeginTransaction();
             try
             {
-                var now = DateTimeOffset.UtcNow;
+                var now = _timeProvider.GetUtcNow();
                 var periodicTransactions = await _unitOfWork.GetRepository<PeriodicTransaction>()
                     .Entities
                     .Where(p => p.TransactionDate.Date == now.Date && !p.DeletedTime.HasValue && p.IsActive)

@@ -9,7 +9,8 @@
             uowMock.Setup(u => u.SaveAsync()).Returns(context.SaveChangesAsync());
 
             var loggerMock = new Mock<ILogger<EventUtil>>();
-            return new EventUtil(uowMock.Object, loggerMock.Object);
+            var timeProviderMock = new Mock<TimeProvider>();
+            return new EventUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
         }
 
         [Fact]
