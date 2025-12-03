@@ -15,8 +15,9 @@
                 .Returns(context.SaveChangesAsync());
 
             var loggerMock = new Mock<ILogger<SavingGoalUtil>>();
+            var timeProviderMock = new Mock<TimeProvider>();
 
-            return new SavingGoalUtil(uowMock.Object, loggerMock.Object);
+            return new SavingGoalUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
         }
 
         [Fact]
@@ -148,8 +149,9 @@
                 .Throws(new Exception("DB Failed"));
 
             var loggerMock = new Mock<ILogger<SavingGoalUtil>>();
+            var timeProviderMock = new Mock<TimeProvider>();
 
-            var util = new SavingGoalUtil(uowMock.Object, loggerMock.Object);
+            var util = new SavingGoalUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
 
             // Act
             var act = async () => await util.CheckAndUpdateStatus();

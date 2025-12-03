@@ -1,6 +1,4 @@
 ﻿using ExpenseAssistant.Application.Commands.SavingGoals;
-using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Enums.Feature;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {
@@ -14,9 +12,9 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 		private readonly IFeaturePermissionUtil _featurePermissionUtil;
 
 		public CreateSavingGoalCommandHandler(
-			IMapper mapper, 
-			IUnitOfWork unitOfWork, 
-			ILogger<CreateSavingGoalCommandHandler> logger, 
+			IMapper mapper,
+			IUnitOfWork unitOfWork,
+			ILogger<CreateSavingGoalCommandHandler> logger,
 			IUserContextService userContextService,
 			IFeaturePermissionUtil featurePermissionUtil)
 		{
@@ -38,7 +36,7 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				var hasBankAccount = await _unitOfWork.GetRepository<Bank>()
 											.Entities
 											.AnyAsync(b => b.UserId == userId);
-				
+
 				if (!hasBankAccount)
 				{
 					throw new BaseException(StatusCodes.Status400BadRequest, "Vui lòng liên kết tài khoản ngân hàng.");
@@ -48,19 +46,29 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 											.Entities
 											.FirstOrDefaultAsync(t => t.Id == request.goalRequest.SavingTypeId) ?? throw new BaseException(StatusCodes.Status404NotFound, "Loại tiết kiệm không khả dụng.");
 
+				var isUsedType = await _unitOfWork.GetRepository<SavingGoal>()
+													.Entities
+													.AnyAsync(t =>
+														t.SavingTypeId == request.goalRequest.SavingTypeId &&
+														t.UserId == userId &&
+														(t.Status == SavingGoalStatus.Active.ToString() ||
+														 t.Status == SavingGoalStatus.NotStarted.ToString() ||
+														 t.Status == SavingGoalStatus.Paused.ToString())
+													);
 
-				if (request.goalRequest.StartDate.Date < DateTimeOffset.UtcNow.Date)
+				if (isUsedType)
 				{
-					throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu phải không được là ngày ở quá khứ.");
+					throw new BaseException(StatusCodes.Status400BadRequest, "Loại tiết kiệm đã được sử dụng cho mục tiêu khác.");
 				}
 
-
-				if (request.goalRequest.StartDate >= request.goalRequest.EndDate)
-				{
-					throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu phải trước ngày kết thúc.");
-				}
 
 				var savingGoal = _mapper.Map<SavingGoal>(request.goalRequest);
+
+				if (request.goalRequest.StartDate.Date > DateTimeOffset.UtcNow.Date)
+				{
+					savingGoal.Status = SavingGoalStatus.NotStarted.ToString();
+				}
+
 				savingGoal.UserId = (Guid)userId;
 
 				await _unitOfWork.GetRepository<SavingGoal>().InsertAsync(savingGoal);

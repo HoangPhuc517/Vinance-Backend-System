@@ -14,8 +14,9 @@
                    .Returns(new GenericRepository<Debt>(context));
 
             var loggerMock = new Mock<ILogger<DebtUtil>>();
+            var timeProviderMock = new Mock<TimeProvider>();
 
-            return new DebtUtil(uowMock.Object, loggerMock.Object, firebaseMock.Object);
+            return new DebtUtil(uowMock.Object, loggerMock.Object, firebaseMock.Object, timeProviderMock.Object);
         }
 
         [Fact]

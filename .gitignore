@@ -30,10 +30,12 @@ TestResults/
 
 *.bin
 
-ExpenseAssistant.Presentation/appsettings.json
-ExpenseAssistant.Presentation/appsettings.*.json
-!ExpenseAssistant.Presentation/appsettings.json.example
-!ExpenseAssistant.Presentation/appsettings.*.json.example
+**/appsettings.json
+**/appsettings.*.json
+!**/appsettings.json.example
+!**/appsettings.*.json.example
+
+**/firebase-adminsdk.json
 
 # RSA Keys
 *.pem

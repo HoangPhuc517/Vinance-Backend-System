@@ -31,41 +31,28 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 												.Entities
 												.FirstOrDefaultAsync(s => s.Id == request.Id && s.UserId == userId) ?? throw new BaseException(StatusCodes.Status404NotFound, "Không tìm thấy mục tiết kiệm của bạn");
 
-				if (request.UpdateSaving.SavingTypeId.HasValue)
+				if (request.UpdateSaving.SavingTypeId.HasValue && request.UpdateSaving.SavingTypeId != saving.SavingTypeId)
 				{
 					var type = await _unitOfWork.GetRepository<SavingType>()
 												.Entities
 												.FirstOrDefaultAsync(t => t.Id == request.UpdateSaving.SavingTypeId.Value) ?? throw new BaseException(StatusCodes.Status404NotFound, "Loại tiết kiệm không khả dụng");
-				}
 
-				if (request.UpdateSaving.StartDate.HasValue)
-				{
-					if (request.UpdateSaving.StartDate.Value.Date < DateTimeOffset.UtcNow.Date)
-						throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu không được là ngày ở quá khứ.");
+					var isUsedType = await _unitOfWork.GetRepository<SavingGoal>()
+													.Entities
+													.AnyAsync(t =>
+														t.SavingTypeId == request.UpdateSaving.SavingTypeId &&
+														t.UserId == userId &&
+														(t.Status == SavingGoalStatus.Active.ToString() ||
+														 t.Status == SavingGoalStatus.NotStarted.ToString() ||
+														 t.Status == SavingGoalStatus.Paused.ToString())
+													);
 
-					if(request.UpdateSaving.EndDate == null && request.UpdateSaving.StartDate.Value.Date >= saving.EndDate)
+					if (isUsedType)
 					{
-						throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu đang trễ hơn ngày kết thúc trước đó.");
+						throw new BaseException(StatusCodes.Status400BadRequest, "Loại tiết kiệm đã được sử dụng cho mục tiêu khác.");
 					}
 				}
-
-				if (request.UpdateSaving.EndDate.HasValue)
-				{
-					if (request.UpdateSaving.EndDate.Value.Date < DateTimeOffset.UtcNow.Date)
-						throw new BaseException(StatusCodes.Status400BadRequest, "Ngày kết thúc không được là ngày ở quá khứ.");
-
-					if (request.UpdateSaving.StartDate == null && request.UpdateSaving.EndDate.Value.Date >= saving.StartDate)
-					{
-						throw new BaseException(StatusCodes.Status400BadRequest, "Ngày kết thúc đang sớm hơn ngày bắt đầu trước đó.");
-					}
-				}
-
-				if (request.UpdateSaving.StartDate.HasValue && request.UpdateSaving.EndDate.HasValue &&
-					request.UpdateSaving.StartDate.Value >= request.UpdateSaving.EndDate.Value)
-				{
-					throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu phải trước ngày kết thúc.");
-				}
-
+				
 				_mapper.Map(request.UpdateSaving, saving);
 				saving.UpdateModifiedProperties(null, userId.ToString());
 
