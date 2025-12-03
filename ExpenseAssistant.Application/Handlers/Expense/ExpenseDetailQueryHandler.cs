@@ -4,16 +4,16 @@
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly IRsaService _rsaService;
+        //private readonly IRsaService _rsaService;
         private readonly ICategoryUtil _categoryLookupService;
         private readonly ILogger<ExpenseDetailQueryHandler> _logger;
-        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, ILogger<ExpenseDetailQueryHandler> logger, IRsaService rsaService)
+        public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, ILogger<ExpenseDetailQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _categoryLookupService = categoryLookupService;
             _logger = logger;
-            _rsaService = rsaService;
+            //_rsaService = rsaService;
         }
         public async Task<ExpenseDetailResponse> Handle(ExpenseDetailQuery request, CancellationToken cancellationToken)
         {
@@ -39,16 +39,16 @@
                 expenseDetailResponse.Category.Icon = category?.Icon;
                 expenseDetailResponse.Category.Type = category?.Type;
 
-                if (transaction.Invoice != null)
-                {
-                    // xử lý ảnh.
-                    var aesKey = Convert.FromBase64String(_rsaService.Decrypt(transaction.Invoice.AESKey));
+                //if (transaction.Invoice != null)
+                //{
+                //    // xử lý ảnh.
+                //    //var aesKey = Convert.FromBase64String(_rsaService.Decrypt(transaction.Invoice.AESKey));
 
-                    var decryptedBytes = _rsaService.DecryptImage(transaction.Invoice.ImageByte, aesKey);
+                //    //var decryptedBytes = _rsaService.DecryptImage(transaction.Invoice.ImageByte, aesKey);
 
-                    expenseDetailResponse.InvoiceBase64 =
-                        $"data:{transaction.Invoice.Type};base64,{Convert.ToBase64String(decryptedBytes)}";
-                }
+                //    //expenseDetailResponse.InvoiceBase64 =
+                //    //    $"data:{transaction.Invoice.Type};base64,{Convert.ToBase64String(decryptedBytes)}";
+                //}
 
                 return expenseDetailResponse;
             }
