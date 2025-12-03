@@ -62,7 +62,7 @@
         {
             var command = new UserClickLinkCommand(id);
             var result = await sender.Send(command, cancellationToken);
-            return Redirect(result);
+            return Ok(result);
         }
     }
 }

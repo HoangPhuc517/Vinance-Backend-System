@@ -6,17 +6,19 @@ namespace ExpenseAssistant.Application.Utils.Implements
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<EventUtil> _logger;
-        public EventUtil(IUnitOfWork unitOfWork, ILogger<EventUtil> logger)
+        private readonly TimeProvider _timeProvider;
+        public EventUtil(IUnitOfWork unitOfWork, ILogger<EventUtil> logger, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _timeProvider = timeProvider;
         }
 
         public async Task CheckAndUpdateStatus()
         {
             try
             {
-                var now = DateTime.UtcNow;
+                var now = _timeProvider.GetUtcNow();
                 var endEventUtils = await _unitOfWork.GetRepository<Event>()
                     .Entities
                     .Where(b => b.EndDate < now && !b.DeletedTime.HasValue)

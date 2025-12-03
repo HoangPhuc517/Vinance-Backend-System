@@ -40,6 +40,7 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
                     s.UserId == userId &&
                     s.CategoryId == budget.CategoryId &&
                     s.StartDate == budget.StartDate &&
+                    !s.DeletedTime.HasValue &&
                     s.EndDate == budget.EndDate, cancellationToken: cancellationToken);
 
             if (existingBudget != null && !request.ForceReplace)
