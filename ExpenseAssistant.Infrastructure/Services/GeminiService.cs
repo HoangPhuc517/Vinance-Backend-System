@@ -47,7 +47,12 @@ Cà Phê
 LƯU Ý QUAN TRỌNG: 
 - Mỗi item trong detail phải có category là object gồm id (UUID) và name (string). ID và name phải khớp chính xác với danh sách categories đã cung cấp.
 - Mỗi item trong detail phải có date (ngày chi tiêu) theo định dạng YYYY-MM-DD HH:mm:ss. Nếu người dùng không nói về ngày cụ thể, sử dụng ngày hiện tại {date}.
-- Field note chứa mô tả về hành động chi tiêu (ví dụ: Đi chợ, mua đồ, xem phim, đá bóng,..)";
+- Field note chứa mô tả về hành động chi tiêu (ví dụ: Đi chợ, mua đồ, xem phim, đá bóng,..)
+- TUYỆT ĐỐI KHÔNG BÙA THÊM THÔNG TIN: chỉ dùng dữ kiện người dùng cung cấp. Nếu thiếu số tiền hoặc thiếu loại chi tiêu thì KHÔNG ĐƯỢC tạo record giả.
+- Nếu không thể xác định được cả SỐ TIỀN lẫn CATEGORY từ lời người dùng, hãy trả về JSON với: detail = [], total = 0 và advice yêu cầu người dùng cung cấp rõ số tiền/categor. Ví dụ: ""Tôi cần biết số tiền và danh mục chi tiêu để giúp bạn ghi lại giao dịch.""
+- Nếu chỉ xác định được số tiền nhưng không xác định được category (hoặc ngược lại) thì coi như thiếu thông tin -> áp dụng quy tắc ở trên.
+- Không sử dụng kiến thức bên ngoài hoặc tự phỏng đoán ngày giờ, số tiền, danh mục khi người dùng không nêu rõ.
+- Nếu nội dung người dùng nói KHÔNG LIÊN QUAN đến chi tiêu / thu chi (ví dụ: tâm sự, hỏi chuyện, nói về thời tiết, công việc, chuyện tình cảm, v.v.) thì KHÔNG ĐƯỢC tạo bất kỳ item chi tiêu nào. Khi đó hãy trả về: detail = [], total = 0 và advice giải thích ngắn gọn rằng bạn chỉ ghi nhận được các giao dịch chi tiêu/thu nhập, hãy yêu cầu người dùng mô tả giao dịch (số tiền + danh mục) nếu họ muốn ghi lại.";
 
 
 			var body = new
