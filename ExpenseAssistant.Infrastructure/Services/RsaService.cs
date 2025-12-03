@@ -41,5 +41,21 @@
 
             return Encoding.UTF8.GetString(decrypted);
         }
+
+        public byte[] DecryptImage(byte[] encryptedBytes, byte[] aesKey)
+        {
+            byte[] iv = encryptedBytes.Take(16).ToArray();
+
+            byte[] cipher = encryptedBytes.Skip(16).ToArray();
+
+            using var aes = Aes.Create();
+            aes.Key = aesKey;
+            aes.IV = iv;
+            aes.Mode = CipherMode.CBC;
+            aes.Padding = PaddingMode.PKCS7;
+
+            using var decryptor = aes.CreateDecryptor();
+            return decryptor.TransformFinalBlock(cipher, 0, cipher.Length);
+        }
     }
 }

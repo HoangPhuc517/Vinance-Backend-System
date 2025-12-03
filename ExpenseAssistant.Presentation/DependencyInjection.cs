@@ -210,7 +210,7 @@ namespace ExpenseAssistant.Presentation
 			{
 				options.AddPolicy("AllowSpecificOrigins", policy =>
 				{
-					policy.WithOrigins("http://localhost:5173")
+					policy.WithOrigins("http://localhost:5173", "https://vinance-delta.vercel.app")
 						  .AllowAnyMethod()
 						  .AllowAnyHeader()
 						  .AllowCredentials();

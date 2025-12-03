@@ -12,9 +12,9 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 		private readonly IFeaturePermissionUtil _featurePermissionUtil;
 
 		public CreateSavingGoalCommandHandler(
-			IMapper mapper, 
-			IUnitOfWork unitOfWork, 
-			ILogger<CreateSavingGoalCommandHandler> logger, 
+			IMapper mapper,
+			IUnitOfWork unitOfWork,
+			ILogger<CreateSavingGoalCommandHandler> logger,
 			IUserContextService userContextService,
 			IFeaturePermissionUtil featurePermissionUtil)
 		{
@@ -36,7 +36,7 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				var hasBankAccount = await _unitOfWork.GetRepository<Bank>()
 											.Entities
 											.AnyAsync(b => b.UserId == userId);
-				
+
 				if (!hasBankAccount)
 				{
 					throw new BaseException(StatusCodes.Status400BadRequest, "Vui lòng liên kết tài khoản ngân hàng.");
@@ -46,15 +46,21 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 											.Entities
 											.FirstOrDefaultAsync(t => t.Id == request.goalRequest.SavingTypeId) ?? throw new BaseException(StatusCodes.Status404NotFound, "Loại tiết kiệm không khả dụng.");
 
-				var IsUseType = await _unitOfWork.GetRepository<SavingGoal>()
-											.Entities
-											.AnyAsync(t => t.SavingTypeId == request.goalRequest.SavingTypeId);
+				var isUsedType = await _unitOfWork.GetRepository<SavingGoal>()
+													.Entities
+													.AnyAsync(t =>
+														t.SavingTypeId == request.goalRequest.SavingTypeId &&
+														t.UserId == userId &&
+														(t.Status == SavingGoalStatus.Active.ToString() ||
+														 t.Status == SavingGoalStatus.NotStarted.ToString() ||
+														 t.Status == SavingGoalStatus.Paused.ToString())
+													);
 
-
-				if (IsUseType)
+				if (isUsedType)
 				{
 					throw new BaseException(StatusCodes.Status400BadRequest, "Loại tiết kiệm đã được sử dụng cho mục tiêu khác.");
 				}
+
 
 				var savingGoal = _mapper.Map<SavingGoal>(request.goalRequest);
 
