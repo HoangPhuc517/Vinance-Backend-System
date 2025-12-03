@@ -84,7 +84,7 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 					activeMembership.IsActive = false;
 				}
 
-				var startDate = DateTimeOffset.UtcNow;
+				var startDate = DateTimeOffset.UtcNow.ToUniversalTime();
 				var endDate = startDate.AddDays(subscription.DurationInDays);
 
 				var membership = new Membership

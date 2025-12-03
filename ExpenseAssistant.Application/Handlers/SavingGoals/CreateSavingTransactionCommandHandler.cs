@@ -44,7 +44,7 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				transaction.UserId = (Guid)userId;
 				transaction.SavingGoalId = saving.Id;
 				transaction.CategoryId = savingcate.Id;
-				transaction.TransactionDate = DateTimeOffset.UtcNow;
+				transaction.TransactionDate = DateTimeOffset.UtcNow.ToUniversalTime();
 				await _unitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
 
 				await _balanceUtil.AdjustBalanceAsync(userId.Value, transaction.Amount, BalanceEnum.Minus);
