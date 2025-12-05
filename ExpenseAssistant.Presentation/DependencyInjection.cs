@@ -20,15 +20,8 @@ namespace ExpenseAssistant.Presentation
 			services.Configure<MomoOptions>(configuration.GetSection(MomoOptions.SectionName));
 			services.Configure<PaymentReturnOptions>(configuration.GetSection(PaymentReturnOptions.SectionName));
 			services.Configure<OAuthOptions>(configuration.GetSection(OAuthOptions.SectionName));
+			services.Configure<SendGridOptions>(configuration.GetSection(SendGridOptions.SectionName));
 
-            // Bind options from .env
-            services.Configure<SendGridOptions>(options =>
-            {
-                options.ApiKey = Environment.GetEnvironmentVariable("SENDGRID_API_KEY");
-                options.SenderEmail = Environment.GetEnvironmentVariable("SENDGRID_SENDER_EMAIL");
-                options.SenderName = Environment.GetEnvironmentVariable("SENDGRID_SENDER_NAME");
-                options.ConfirmLink = Environment.GetEnvironmentVariable("CONFIRM_MAIL_LINK");
-            });
 
 
             services.AddApplicationDI()
