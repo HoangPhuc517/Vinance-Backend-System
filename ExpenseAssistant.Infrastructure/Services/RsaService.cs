@@ -23,7 +23,7 @@
                 throw new Exception("Plain text input is null");
 
             using var rsa = RSA.Create();
-            rsa.ImportFromPem(File.ReadAllText(_rsaOptions.PublicKeyPath));
+            rsa.ImportFromPem(_rsaOptions.PublicKeyPath);
 
             var data = Encoding.UTF8.GetBytes(plainText);
             var encrypted = rsa.Encrypt(data, RSAEncryptionPadding.Pkcs1);
@@ -34,7 +34,7 @@
         public string Decrypt(string base64Cipher)
         {
             using var rsa = RSA.Create();
-            rsa.ImportFromPem(File.ReadAllText(_rsaOptions.PrivateKeyPath));
+            rsa.ImportFromPem(_rsaOptions.PrivateKeyPath);
 
             var data = Convert.FromBase64String(base64Cipher);
             var decrypted = rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
