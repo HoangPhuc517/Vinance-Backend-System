@@ -35,8 +35,6 @@ TestResults/
 !**/appsettings.json.example
 !**/appsettings.*.json.example
 
-**/firebase-adminsdk.json
-
 # RSA Keys
 *.pem
 *.key
