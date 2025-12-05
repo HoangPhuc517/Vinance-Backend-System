@@ -4,17 +4,19 @@
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<AdvertiseUtil> _logger;
-        public AdvertiseUtil(IUnitOfWork unitOfWork, ILogger<AdvertiseUtil> logger)
+        private readonly TimeProvider _timeProvider;
+        public AdvertiseUtil(IUnitOfWork unitOfWork, ILogger<AdvertiseUtil> logger, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _timeProvider = timeProvider;
         }
 
         public async Task CheckAndUpdateStatus()
         {
             try
             {
-                var now = DateTime.UtcNow;
+                var now = _timeProvider.GetUtcNow();
                 var endAdvertises = await _unitOfWork.GetRepository<Advertise>()
                     .Entities
                     .Where(b => b.EndDate < now && !b.DeletedTime.HasValue)

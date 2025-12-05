@@ -39,8 +39,9 @@
             unitOfWorkMock.Setup(u => u.CommitTransaction());
             unitOfWorkMock.Setup(u => u.RollBack());
             unitOfWorkMock.Setup(u => u.SaveAsync()).Returns(Task.CompletedTask);
+            var timeProviderMock = new Mock<TimeProvider>();
 
-            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>());
+            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object);
 
             // Act
             await util.CheckAndCreateTransaction();
@@ -93,8 +94,9 @@
             unitOfWorkMock.Setup(u => u.CommitTransaction());
             unitOfWorkMock.Setup(u => u.RollBack());
             unitOfWorkMock.Setup(u => u.SaveAsync()).Returns(Task.CompletedTask);
+            var timeProviderMock = new Mock<TimeProvider>();
 
-            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>());
+            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object);
 
             // Act
             await util.CheckAndCreateTransaction();
@@ -152,8 +154,9 @@
             unitOfWorkMock.Setup(u => u.CommitTransaction());
             unitOfWorkMock.Setup(u => u.RollBack());
             unitOfWorkMock.Setup(u => u.SaveAsync()).Returns(Task.CompletedTask);
+            var timeProviderMock = new Mock<TimeProvider>();
 
-            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>());
+            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object);
 
             // Act
             await util.CheckAndCreateTransaction();

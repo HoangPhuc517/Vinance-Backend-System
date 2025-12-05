@@ -15,8 +15,9 @@
                 .Returns(context.SaveChangesAsync());
 
             var loggerMock = new Mock<ILogger<MembershipUtil>>();
+            var timeProviderMock = new Mock<TimeProvider>();
 
-            return new MembershipUtil(uowMock.Object, loggerMock.Object);
+            return new MembershipUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
         }
 
         [Fact]
@@ -140,8 +141,9 @@
                 .Throws(new Exception("DB Failed"));
 
             var loggerMock = new Mock<ILogger<MembershipUtil>>();
+            var timeProviderMock = new Mock<TimeProvider>();
 
-            var util = new MembershipUtil(uowMock.Object, loggerMock.Object);
+            var util = new MembershipUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
 
             // Act
             var act = async () => await util.CheckAndUpdateStatus();

@@ -15,7 +15,8 @@
             uowMock.Setup(u => u.SaveAsync()).Returns(context.SaveChangesAsync());
 
             var loggerMock = new Mock<ILogger<UserUtil>>();
-            return new UserUtil(uowMock.Object, loggerMock.Object);
+            var timeProviderMock = new Mock<TimeProvider>();
+            return new UserUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
         }
 
         [Fact]
@@ -45,7 +46,8 @@
             uowMock.Setup(u => u.SaveAsync()).Returns(context.SaveChangesAsync());
 
             var loggerMock = new Mock<ILogger<UserUtil>>();
-            var util = new UserUtil(uowMock.Object, loggerMock.Object);
+            var timeProviderMock = new Mock<TimeProvider>();
+            var util = new UserUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
 
             await util.CheckUserLastAccessTime();
 

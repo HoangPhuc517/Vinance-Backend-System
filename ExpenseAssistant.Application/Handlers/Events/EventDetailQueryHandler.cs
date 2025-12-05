@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Queries.Event;
-using ExpenseAssistant.Application.Utils.Interface;
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
@@ -65,7 +64,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
                     {
                         result.TransactionGroups.Add(new TransactionDateGroup
                         {
-                            TransactionDate = transaction.TransactionDate.Date
+                            TransactionDate = transaction.TransactionDate
                         });
                     }
                     result.TransactionGroups[^1].Transactions.Add(new EventTransaction

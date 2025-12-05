@@ -85,37 +85,37 @@ app.Services.UseScheduler(scheduler =>
 {
     scheduler
         .Schedule<CheckBudgetTimeJob>()
-        .Hourly()
+        .EveryMinute()
         .PreventOverlapping(nameof(CheckBudgetTimeJob));
 
     scheduler
         .Schedule<CheckAdvertiseTimeJob>()
-        .Hourly()
+        .EveryMinute()
         .PreventOverlapping(nameof(CheckAdvertiseTimeJob));
 
     scheduler
         .Schedule<CheckEventTimeJob>()
-        .Hourly()
+        .EveryMinute()
         .PreventOverlapping(nameof(CheckEventTimeJob));
 
     scheduler
         .Schedule<CheckPeriodicTransactionJob>()
-        .Hourly()
+        .EveryMinute()
         .PreventOverlapping(nameof(CheckPeriodicTransactionJob));
 
     scheduler
         .Schedule<CheckUserLastAccessTimeJob>()
-        .Hourly()
+        .EveryMinute()
         .PreventOverlapping(nameof(CheckUserLastAccessTimeJob));
 
     scheduler
         .Schedule<CheckSavingGoalTimeJob>()
-        .Hourly()
+        .EveryMinute()
         .PreventOverlapping(nameof(CheckSavingGoalTimeJob));
 
     scheduler
         .Schedule<CheckMembershipTimeJob>()
-        .Hourly()
+        .EveryMinute()
         .PreventOverlapping(nameof(CheckMembershipTimeJob));
 })
 .LogScheduledTaskProgress();
@@ -126,10 +126,10 @@ app.UseStaticFiles();
 app.UseCors("AllowSpecificOrigins");
 
 
-if (app.Environment.IsProduction())
-{
-    app.UseHttpsRedirection();
-}
+//if (app.Environment.IsProduction())
+//{
+//    app.UseHttpsRedirection();
+//}
 
 
 app.UseMiddleware<GlobalExceptionMiddleware>();

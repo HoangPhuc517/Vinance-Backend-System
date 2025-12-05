@@ -12,7 +12,8 @@ namespace ExpenseAssistant.Tests.Application.Utils
             uowMock.Setup(u => u.SaveAsync()).Returns(context.SaveChangesAsync());
 
             var loggerMock = new Mock<ILogger<BudgetUtil>>();
-            return new BudgetUtil(loggerMock.Object, uowMock.Object);
+            var timeProviderMock = new Mock<TimeProvider>();
+            return new BudgetUtil(loggerMock.Object, uowMock.Object, timeProviderMock.Object);
         }
 
         [Fact]
@@ -262,8 +263,9 @@ namespace ExpenseAssistant.Tests.Application.Utils
             uowMock.Setup(u => u.GetRepository<Budget>()).Returns(new GenericRepository<Budget>(context));
             uowMock.Setup(u => u.SaveAsync()).ThrowsAsync(new Exception("DB Error"));
             var loggerMock = new Mock<ILogger<BudgetUtil>>();
+            var timeProviderMock = new Mock<TimeProvider>();
 
-            var util = new BudgetUtil(loggerMock.Object, uowMock.Object);
+            var util = new BudgetUtil(loggerMock.Object, uowMock.Object, timeProviderMock.Object);
 
             var transactionEvent = new TransactionCreatedEvent(
                 categoryId: budget.CategoryId,

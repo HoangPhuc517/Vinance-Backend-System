@@ -1,13 +1,4 @@
-﻿using ExpenseAssistant.Domain.Options;
-using ExpenseAssistant.Domain.Bases;
-using Microsoft.Extensions.Options;
-using Microsoft.AspNetCore.Http;
-using System.Linq;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Text;
-using System.Net.Http;
-using ExpenseAssistant.Application.DTOs.Requests.Expense;
+﻿using ExpenseAssistant.Application.DTOs.Requests.Expense;
 
 namespace ExpenseAssistant.Infrastructure.Services
 {
