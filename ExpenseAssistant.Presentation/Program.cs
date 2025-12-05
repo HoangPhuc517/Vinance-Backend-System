@@ -38,10 +38,10 @@ builder.Services.AddConfig(builder.Configuration);
 
 builder.Services.AddSwaggerGen();
 
-//FirebaseApp.Create(new AppOptions()
-//{
-//    Credential = GoogleCredential.FromFile("firebase-adminsdk.json")
-//});
+FirebaseApp.Create(new AppOptions()
+{
+    Credential = GoogleCredential.FromFile("firebase-adminsdk.json")
+});
 
 if (FirebaseApp.DefaultInstance == null)
 {
