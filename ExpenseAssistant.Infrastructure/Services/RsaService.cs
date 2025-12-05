@@ -16,9 +16,6 @@
             if (string.IsNullOrWhiteSpace(_rsaOptions.PublicKeyPath))
                 throw new Exception("Public key path is null or empty");
 
-            if (!File.Exists(_rsaOptions.PublicKeyPath))
-                throw new Exception($"Public key file not found: {_rsaOptions.PublicKeyPath}");
-
             if (plainText == null)
                 throw new Exception("Plain text input is null");
 
