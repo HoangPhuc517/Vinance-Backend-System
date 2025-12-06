@@ -10,7 +10,7 @@ namespace ExpenseAssistant.Tests.Infrastructure.Services
     {
         private readonly Mock<HttpMessageHandler> _handler;
         private readonly HttpClient _httpClient;
-        private readonly IOptions<OcrOptions> _options;
+        private readonly IOptions<OcrModuleOptions> _options;
         private readonly Mock<ILogger<OcrService>> _logger;
         private readonly OcrService _service;
 
@@ -19,7 +19,7 @@ namespace ExpenseAssistant.Tests.Infrastructure.Services
             _handler = new Mock<HttpMessageHandler>();
             _httpClient = new HttpClient(_handler.Object);
 
-            _options = Options.Create(new OcrOptions
+            _options = Options.Create(new OcrModuleOptions
             {
                 OCRUrl = "http://fake-ocr/test"
             });

@@ -4,14 +4,14 @@ namespace ExpenseAssistant.Infrastructure.Services
 {
     public class OcrService : IOcrService
     {
-        private readonly OcrOptions _ocrOptions;
+        private readonly OcrModuleOptions _aiModuleOptions;
         private readonly HttpClient _httpClient;
         private readonly ILogger<OcrService> _logger;
 
-        public OcrService(HttpClient httpClient, IOptions<OcrOptions> ocrOptions, ILogger<OcrService> logger)
+        public OcrService(HttpClient httpClient, IOptions<OcrModuleOptions> aiModuleOptions, ILogger<OcrService> logger)
         {
             _httpClient = httpClient;
-            _ocrOptions = ocrOptions.Value;
+            _aiModuleOptions = aiModuleOptions.Value;
             _logger = logger;
         }
 
@@ -45,7 +45,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                 form.Add(new StringContent(categoriesJson), "categories");
 
                 // 2️. Gửi request đến Flask OCR server
-                var response = await _httpClient.PostAsync(_ocrOptions.OCRUrl, form);
+                var response = await _httpClient.PostAsync(_aiModuleOptions.OCRUrl, form);
                 var result = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)

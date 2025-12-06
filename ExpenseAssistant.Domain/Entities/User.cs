@@ -15,7 +15,7 @@ namespace ExpenseAssistant.Domain.Entities
 		public DateTimeOffset LastUpdatedTime { get; set; }
 		public DateTimeOffset? DeletedTime { get; set; }
 
-		public UserProfile Profile { get; set; }
+		public UserProfile Profile { get; set; } = new UserProfile();
 		public ICollection<Membership> Memberships { get; set; } = new List<Membership>();
 		public ICollection<Report> Reports { get; set; } = new List<Report>();
 		public ICollection<SavingGoal> SavingGoals { get; set; } = new List<SavingGoal>();

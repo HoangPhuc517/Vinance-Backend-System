@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
+using Microsoft.Extensions.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,17 +39,31 @@ builder.Services.AddConfig(builder.Configuration);
 
 builder.Services.AddSwaggerGen();
 
-FirebaseApp.Create(new AppOptions()
-{
-    Credential = GoogleCredential.FromFile("firebase-adminsdk.json")
-});
+string credentialJson = builder.Configuration.GetValue<string>("FirebaseAdminCredentials");
 
-if (FirebaseApp.DefaultInstance == null)
+if (!string.IsNullOrEmpty(credentialJson))
 {
-    FirebaseApp.Create(new AppOptions()
+    try
     {
-        Credential = GoogleCredential.FromFile("firebase-adminsdk.json")
-    });
+        GoogleCredential credential = GoogleCredential.FromJson(credentialJson);
+
+        if (FirebaseApp.DefaultInstance == null)
+        {
+            FirebaseApp.Create(new AppOptions()
+            {
+                Credential = credential
+            });
+            Console.WriteLine("Firebase App initialized successfully from Environment Variable.");
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"FATAL: Failed to initialize Firebase from JSON. Error: {ex.Message}");
+    }
+}
+else
+{
+    Console.WriteLine("WARNING: Firebase not initialized. Credential variable is missing.");
 }
 
 

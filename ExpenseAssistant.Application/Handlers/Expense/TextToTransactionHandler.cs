@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ExpenseAssistant.Domain.Options;
+using Microsoft.Extensions.Options;
+using System;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -7,18 +9,18 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class TextToTransactionHandler : IRequestHandler<TextToTransactionCommand, string>
     {
-
-        private readonly IGeminiService _geminiService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IUserContextService _userContextService;
 		private readonly HttpClient _httpClient;
-		public TextToTransactionHandler(IGeminiService geminiService, IUnitOfWork unitOfWork, IUserContextService userContextService, HttpClient httpClient)
+        private readonly OcrModuleOptions _aiModuleOptions;
+
+        public TextToTransactionHandler(IUnitOfWork unitOfWork, IUserContextService userContextService, HttpClient httpClient, IOptions<OcrModuleOptions> aiModuleOptions)
         {
-            _geminiService = geminiService;
             _unitOfWork = unitOfWork;
             _userContextService = userContextService;
 			_httpClient = httpClient;
-		}
+            _aiModuleOptions = aiModuleOptions.Value;
+        }
         public async Task<string> Handle(TextToTransactionCommand request, CancellationToken cancellationToken)
         {
             var userId = _userContextService.GetUserId();
@@ -42,7 +44,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             categoriesResult.AddRange(personalCategories.Select(c =>
                 new CategoryDefine { Id = c.Id, Name = c.Name }));
 
-            var url = "https://ocr-module-l1rn.onrender.com/classify-expense";
+            var url = _aiModuleOptions.VoiceUrl;
 
 			var payload = new
 			{

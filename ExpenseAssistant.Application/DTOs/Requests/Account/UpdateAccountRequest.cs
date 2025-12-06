@@ -2,11 +2,11 @@
 {
     public class UpdateAccountRequest
     {
-        public string FullName { get; set; } = null!;
-        public DateTimeOffset DOB { get; set; }
-        public string Gender { get; set; }
-        public decimal Salary { get; set; }
-        public string Location { get; set; }
-        public string Job { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public DateTimeOffset DOB { get; set; } = default;
+        public string Gender { get; set; } = string.Empty;
+        public decimal Salary { get; set; } = default;
+        public string Location { get; set; } = string.Empty;
+        public string Job { get; set; } = string.Empty;
     }
 }
