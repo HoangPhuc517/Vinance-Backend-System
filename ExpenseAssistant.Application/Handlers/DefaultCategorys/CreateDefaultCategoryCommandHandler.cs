@@ -22,7 +22,7 @@
                                                                      && !c.DeletedTime.HasValue,
                                                                      cancellationToken);
 
-                if (duplicateCategory) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
+                if (duplicateCategory) throw new BaseException(StatusCodes.Status400BadRequest, $"{ErrorMessages.ErrorMessageDuplicateCategoryName} {param.Name}");
 
                 if (param.ParentId != null)
                 {

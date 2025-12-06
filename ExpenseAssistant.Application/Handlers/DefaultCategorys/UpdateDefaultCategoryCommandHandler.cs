@@ -32,7 +32,7 @@
 
                 if (douplicateCategory != null)
                 {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
+                    throw new BaseException(StatusCodes.Status400BadRequest, $"{ErrorMessages.ErrorMessageDuplicateCategoryName} {param.Name}");
                 }
 
                 var category = await categoryRepository.FirstOrDefaultWithIncludesAsync(

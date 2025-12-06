@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Enums.Feature;
-
-namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
+﻿namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
     public class CreatePersonalCategoryCommandHandler : IRequestHandler<CreatePersonalCategoryCommand, Guid>
     {
@@ -42,7 +39,7 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 
                 if (personalCategory.Any(c => c.Name == param.Name))
                 {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
+                    throw new BaseException(StatusCodes.Status400BadRequest, $"{ErrorMessages.ErrorMessageDuplicateCategoryName} {param.Name}");
                 }
 
                 var personalCategoryEntity = _mapper.Map<PersonalCategory>(param);

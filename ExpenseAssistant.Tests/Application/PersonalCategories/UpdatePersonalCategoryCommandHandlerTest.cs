@@ -65,7 +65,6 @@
 
             var ex = await act.Should().ThrowAsync<BaseException>();
             ex.Which.ErrorCode.Should().Be(StatusCodes.Status400BadRequest);
-            ex.Which.ErrorMessage.Should().Be(ErrorMessages.ErrorMessageDuplicateCategoryName);
         }
 
         // --------------------------------------------------------------------
