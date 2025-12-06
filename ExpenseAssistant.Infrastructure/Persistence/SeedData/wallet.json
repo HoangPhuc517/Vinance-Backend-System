@@ -1,0 +1,54 @@
+[
+  {
+    "Id": "954d2ace-9a33-4faf-ae92-44c7ac1d9c16",
+    "Balance": 0,
+    "WalletTypeId": "a1b2c3d4-e5f6-7890-abcd-eeeeeeeeee01",
+    "UserId": "b1a7c1e2-1234-4cde-8a2b-123456789abc",
+    "BankId": null,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "f6ae7bd1-933e-4c8a-abdd-ca213c90a1bd",
+    "Balance": 0,
+    "WalletTypeId": "a1b2c3d4-e5f6-7890-abcd-eeeeeeeeee01",
+    "UserId": "c2b8d2e3-2345-5def-9b3c-23456789abcd",
+    "BankId": null,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8",
+    "Balance": 0,
+    "WalletTypeId": "a1b2c3d4-e5f6-7890-abcd-eeeeeeeeee01",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "BankId": null,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "0f52aabd-c931-4ad7-851d-fae89eccd577",
+    "Balance": 0,
+    "WalletTypeId": "a1b2c3d4-e5f6-7890-abcd-eeeeeeeeee01",
+    "UserId": "b274c9a7-a01b-4acb-924f-a3f872b02c1b",
+    "BankId": null,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]

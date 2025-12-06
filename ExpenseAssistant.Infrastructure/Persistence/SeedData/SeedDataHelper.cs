@@ -33,6 +33,8 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 		SeedEntity(context, context.Events, "event.json");
 		SeedEntity(context, context.Transactions, "transaction.json");
 		SeedEntity(context, context.PeriodicTransactions, "periodictransaction.json");
+        SeedEntity(context, context.WalletTypes, "wallettype.json");
+        SeedEntity(context, context.Wallets, "wallet.json");
 		SeedInvoices(context);
 		SeedBlogs(context);
 		SeedEntity(context, context.Reports, "report.json");
