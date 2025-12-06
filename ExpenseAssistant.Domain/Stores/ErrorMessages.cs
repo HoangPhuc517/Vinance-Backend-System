@@ -74,7 +74,7 @@ namespace ExpenseAssistant.Domain.Stores
         #endregion
 
         #region Category Error
-        public const string ErrorMessageDuplicateCategoryName = "Tên danh mục đã tồn tại.";
+        public const string ErrorMessageDuplicateCategoryName = "Tên danh mục đã tồn tại:";
 		public const string ErrorMessageCannotUpdateCategoryNotCreatedByYou = "Không thể update category không phải bạn tạo.";
         public const string ErrorMessageInvalidCategory = "Danh mục không hợp lệ.";
 		public const string CannotUpdateDueToExistingChild = "Không thể thêm danh mục cha vì danh mục này có danh mục con.";

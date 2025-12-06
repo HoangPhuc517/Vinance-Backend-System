@@ -38,7 +38,7 @@
                                                                      && c.Name.ToLower() == param.Name.ToLower()
                                                                      && !c.DeletedTime.HasValue);
 
-                if (isDuplicateName != null) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDuplicateCategoryName);
+                if (isDuplicateName != null) throw new BaseException(StatusCodes.Status400BadRequest, $"{ErrorMessages.ErrorMessageDuplicateCategoryName} {param.Name}");
 
                 var personCateList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId.Value);
 
