@@ -1,0 +1,38 @@
+[
+  {
+    "Id": "a1b2c3d4-e5f6-7890-abcd-eeeeeeeeee01",
+    "Name": "Ví tiền mặt",
+    "Icon": "💰",
+    "Description": "Lưu trữ số dư tiền mặt để chi tiêu hàng ngày",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "f1e2d3c4-b5a6-0987-fedc-eeeeeeeeee02",
+    "Name": "Ví liên kết",
+    "Icon": "💳",
+    "Description": "Lưu trữ số dư của các tài khoản ngân hàng hoặc ví điện tử liên kết",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  },
+  {
+    "Id": "98765432-10fe-dcba-5432-eeeeeeeeee03",
+    "Name": "Ví tiết kiệm",
+    "Icon": "🏦",
+    "Description": "Lưu trữ số dư tiền dành cho mục đích tiết kiệm dài hạn hoặc ngắn hạn",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]
