@@ -28,6 +28,9 @@ namespace ExpenseAssistant.Infrastructure
         public virtual DbSet<Debt> Debts { get; set; }
         public virtual DbSet<PeriodicTransaction> PeriodicTransactions { get; set; }
         public virtual DbSet<Bank> Banks { get; set; }
+        public virtual DbSet<Wallet> Wallets { get; set; }
+        public virtual DbSet<WalletType> WalletTypes { get; set; }
+        public virtual DbSet<EventMember> EventMembers { get; set; }
         #endregion
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -67,6 +70,9 @@ namespace ExpenseAssistant.Infrastructure
 			modelBuilder.ApplyConfiguration(new DebtConfiguration());
 			modelBuilder.ApplyConfiguration(new PeriodicTransactionConfiguration());
             modelBuilder.ApplyConfiguration(new BankConfiguration());
+            modelBuilder.ApplyConfiguration(new WalletConfiguration());
+            modelBuilder.ApplyConfiguration(new WalletTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new EventMemberConfiguration());
 			#endregion
 		}
 	}
