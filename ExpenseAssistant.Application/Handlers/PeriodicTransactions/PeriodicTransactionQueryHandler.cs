@@ -30,6 +30,7 @@
                             .GetPaginationWithIncludesAsync
                             (   keyword: param.Keyword,
                                 predicate: p => p.UserId == userId
+                                            && (param.Id == null || p.Id == param.Id)
                                             && (param.TypeOfPeriod == null || p.TypeOfPeriod == param.TypeOfPeriod.ToString())
                                             && (param.IsActive == null || p.IsActive == param.IsActive)
                                             && (param.CategoryId == null || p.CategoryId == param.CategoryId)
