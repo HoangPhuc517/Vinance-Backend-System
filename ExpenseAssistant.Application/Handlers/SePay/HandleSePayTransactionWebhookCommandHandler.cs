@@ -68,7 +68,10 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 				transaction.UserId = savingGoal.UserId;
 				transaction.SavingGoalId = savingGoal.Id;
 				transaction.CategoryId = savingcate.Id;
-				transaction.TransactionDate = DateTimeOffset.UtcNow;
+
+                var dateValid = DateTimeHelper.ParseToUtc(DateTimeOffset.UtcNow.ToString("dd/MM/yyyy"));
+
+                transaction.TransactionDate = dateValid!.Value;
 				await _unitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
 
 				await _balanceUtil.AdjustBalanceAsync(savingGoal.UserId, transaction.Amount, BalanceEnum.Minus);
