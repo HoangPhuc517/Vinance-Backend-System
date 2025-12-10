@@ -12,8 +12,9 @@
                 .HasColumnType("decimal(18,2)")
                 .IsRequired();
 
-            builder.Property(t => t.TransactionDate)
-                .IsRequired();
+            builder.Property(t => t.StartDate);
+
+            builder.Property(t => t.TransactionDate);
 
             builder.Property(t => t.Note)
                 .HasMaxLength(255);

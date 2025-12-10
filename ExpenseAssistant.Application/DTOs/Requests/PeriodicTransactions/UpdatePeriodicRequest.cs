@@ -11,6 +11,9 @@ namespace ExpenseAssistant.Application.DTOs.Requests.PeriodicTransactions
 
         [Required]
         [FutureDate]
+        public string StartDate { get; set; }
+
+        [Required]
         public string TransactionDate { get; set; }
 
         [Required]

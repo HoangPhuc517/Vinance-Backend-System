@@ -6,6 +6,7 @@ namespace ExpenseAssistant.Domain.Entities
     {
         public string Note { get; set; } = string.Empty;
         public decimal Amount { get; set; }
+        public DateTimeOffset StartDate { get; set; }
         public DateTimeOffset TransactionDate { get; set; }
         public string TypeOfPeriod { get; set; } = string.Empty; // Ví dụ: "Daily", "Weekly", "Monthly", "Yearly"
         public int NumberOfPeriods { get; set; } // Số khoảng thời gian giữa các lần lặp, ví dụ: mỗi 2 tuần, mỗi 3 tháng

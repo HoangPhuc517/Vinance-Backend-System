@@ -5,6 +5,7 @@
         private readonly Mock<IUserContextService> _mockUserContext;
         private readonly Mock<ICategoryUtil> _mockCategoryUtil;
         private readonly ILogger<UpdatePeriodicTransactionCommandHandler> _logger;
+        private readonly Mock<IPeriodicTransationUtil> _mockPeriodicTransactionUtil;
 
         private readonly UpdatePeriodicTransactionCommandHandler _handler;
 
@@ -17,6 +18,7 @@
             _mockUserContext = new Mock<IUserContextService>();
             _mockCategoryUtil = new Mock<ICategoryUtil>();
             _logger = CreateLogger<UpdatePeriodicTransactionCommandHandler>();
+            _mockPeriodicTransactionUtil = new Mock<IPeriodicTransationUtil>();
 
             _mockUserContext.Setup(x => x.GetUserId()).Returns(_userId);
 
@@ -25,7 +27,8 @@
                 Mapper,
                 _mockCategoryUtil.Object,
                 _mockUserContext.Object,
-                _logger
+                _logger,
+                _mockPeriodicTransactionUtil.Object
             );
         }
 
