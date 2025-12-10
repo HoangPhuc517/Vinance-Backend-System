@@ -2,18 +2,20 @@
 {
     public class CreatePeriodicTransactionCommandHandler : IRequestHandler<CreatePeriodicTransactionCommand>
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        private readonly IUserContextService _userContextService;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly ICategoryUtil _categoryUtil;
+        private readonly IPeriodicTransationUtil _periodicTransationUtil;
+        private readonly IUserContextService _userContextService;
         private readonly ILogger<CreatePeriodicTransactionCommandHandler> _logger;
-        public CreatePeriodicTransactionCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, IUserContextService userContextService, ILogger<CreatePeriodicTransactionCommandHandler> logger, ICategoryUtil categoryUtil)
+        public CreatePeriodicTransactionCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, IUserContextService userContextService, ILogger<CreatePeriodicTransactionCommandHandler> logger, ICategoryUtil categoryUtil, IPeriodicTransationUtil periodicTransationUtil)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _userContextService = userContextService;
             _logger = logger;
             _categoryUtil = categoryUtil;
+            _periodicTransationUtil = periodicTransationUtil;
         }
         public async Task Handle(CreatePeriodicTransactionCommand request, CancellationToken cancellationToken)
         {
@@ -22,42 +24,29 @@
                 var param = request.PeriodicTransactionRequest;
 
                 var transactionDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
+                var startDate = DateTimeHelper.ParseToUtc(param.StartDate);
                 var endDate = DateTimeHelper.ParseToUtc(param.EndDate);
+                var nowUtc = DateTime.UtcNow.AddDays(-1);
+                var today = new DateTimeOffset(nowUtc.Year, nowUtc.Month, nowUtc.Day, 0, 0, 0, startDate!.Value.Offset);
 
-                if (transactionDate >= endDate)
+
+                if (startDate >= endDate)
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidPeriodicTransactionDate);
                 }
+
 
                 if (endDate.HasValue && param.NumberOfRepetitions.HasValue)
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageOnlyEndDateOrNumberOfRepetitions);
                 }
 
+
+
                 var userId = _userContextService.GetUserId();
                 if (userId == null)
                 {
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
-                }
-
-                var dupCheck = await _unitOfWork.GetRepository<PeriodicTransaction>()
-                                          .Entities
-                                          .FirstOrDefaultAsync(p => p.Note.Contains(param.Note)
-                                                            && p.Amount == param.Amount
-                                                            && p.TransactionDate.Date == transactionDate.Value.Date
-                                                            && p.TypeOfPeriod == param.TypeOfPeriod.ToString()
-                                                            && p.NumberOfPeriods == param.NumberOfPeriods
-                                                            && p.NumberOfRepetitions == param.NumberOfRepetitions
-                                                            && p.EndDate == endDate
-                                                            && p.NumberOfRepetitions == param.NumberOfRepetitions
-                                                            && p.CategoryId == param.CategoryId
-                                                            && p.UserId == userId
-                                                            && !p.DeletedTime.HasValue,
-                                                            cancellationToken);
-
-                if (dupCheck != null)
-                {
-                    throw new BaseException(StatusCodes.Status409Conflict, dupCheck.Id.ToString());
                 }
 
                 var categories = await _categoryUtil.GetCategoriesByUserIdAsync(userId.Value);
@@ -68,9 +57,13 @@
                 }
 
                 var periodicTransaction = _mapper.Map<PeriodicTransaction>(request.PeriodicTransactionRequest);
+
                 periodicTransaction.UserId = userId.Value;
-                periodicTransaction.TransactionDate = transactionDate.Value;
+                //periodicTransaction.TransactionDate = transactionDate!.Value;
                 periodicTransaction.EndDate = endDate;
+                periodicTransaction.StartDate = startDate!.Value;
+
+                periodicTransaction.TransactionDate = _periodicTransationUtil.CalculateTransactionDateValid(startDate!.Value, periodicTransaction);
 
                 await _unitOfWork.GetRepository<PeriodicTransaction>().InsertAsync(periodicTransaction);
                 await _unitOfWork.SaveAsync();
