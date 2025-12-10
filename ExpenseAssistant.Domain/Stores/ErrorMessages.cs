@@ -90,6 +90,7 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageEventInValid = "Sự kiện không hợp lệ HOẶC ngày giao dịch không trong thời gian sự kiện.";
 		public const string ErrorMessageSavingInValid = "Tiết kiệm không hợp lệ.";
 		public const string ErrorMessageCategoryNotSavingType = "Danh mục không phải là danh mục tiết kiệm.";
+		public const string ErrorMessageTransactionDateIsNull = "Loại lặp này không được chọn ngày diễn ra.";
         #endregion
 
         #region Report Error

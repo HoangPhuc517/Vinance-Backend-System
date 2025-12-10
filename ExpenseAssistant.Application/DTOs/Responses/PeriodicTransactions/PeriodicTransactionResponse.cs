@@ -5,6 +5,7 @@
         public Guid Id { get; set; }
         public string Note { get; set; } = string.Empty;
         public decimal Amount { get; set; }
+        public DateTimeOffset StartDate { get; set; }
         public DateTimeOffset TransactionDate { get; set; }
         public string TypeOfPeriod { get; set; } = string.Empty;
         public int NumberOfPeriods { get; set; }
