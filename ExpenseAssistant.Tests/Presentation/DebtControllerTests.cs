@@ -67,7 +67,7 @@ namespace ExpenseAssistant.Tests.Presentation
             _mockSender.Setup(s => s.Send(It.IsAny<DebtDetailQuery>(), It.IsAny<CancellationToken>()))
                        .ReturnsAsync(expected);
 
-            var result = await _controller.GetDebtDetail(id);
+            var result = await _controller.GetDebtDetail(id, null);
 
             var actionResult = Assert.IsType<ActionResult<GetDebtDetailResponse>>(result);
             Assert.Equal(expected, actionResult.Value);
