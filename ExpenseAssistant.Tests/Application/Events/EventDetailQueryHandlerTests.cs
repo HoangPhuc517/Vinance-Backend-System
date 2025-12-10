@@ -91,7 +91,7 @@
 
             var handler = new EventDetailQueryHandler(new UnitOfWork(context), userService.Object, mapper.Object, categoryUtil.Object);
 
-            var query = new EventDetailQuery(eventId);
+            var query = new EventDetailQuery(eventId, 1, 10);
 
             // Act
             var result = await handler.Handle(query, default);
@@ -121,7 +121,7 @@
             var categoryUtil = MockingHelper.CreateMock<ICategoryUtil>();
 
             var handler = new EventDetailQueryHandler(new UnitOfWork(context), userService.Object, mapper.Object, categoryUtil.Object);
-            var query = new EventDetailQuery(Guid.NewGuid());
+            var query = new EventDetailQuery(Guid.NewGuid(), 1, 10);
 
             // Act & Assert
             var ex = await Assert.ThrowsAsync<BaseException>(() => handler.Handle(query, default));
@@ -145,7 +145,7 @@
             var categoryUtil = MockingHelper.CreateMock<ICategoryUtil>();
 
             var handler = new EventDetailQueryHandler(new UnitOfWork(context), userService.Object, mapper.Object, categoryUtil.Object);
-            var query = new EventDetailQuery(Guid.NewGuid()); // Event không tồn tại
+            var query = new EventDetailQuery(Guid.NewGuid(), 1, 10); // Event không tồn tại
 
             // Act & Assert
             var ex = await Assert.ThrowsAsync<BaseException>(() => handler.Handle(query, default));

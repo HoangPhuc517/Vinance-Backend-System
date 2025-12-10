@@ -81,3 +81,6 @@ global using ExpenseAssistant.Application.Commands.SystemConfigs;
 global using ExpenseAssistant.Application.DTOs.Requests.SystemConfigs;
 global using ExpenseAssistant.Application.Queries.SystemConfigs;
 global using ExpenseAssistant.Application.Utils.Interface;
+global using ExpenseAssistant.Application.Commands.EventMember;
+global using ExpenseAssistant.Application.DTOs.Responses.EventMember;
+global using ExpenseAssistant.Application.Queries.EventMember;

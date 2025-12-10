@@ -33,10 +33,16 @@ namespace ExpenseAssistant.Presentation.Controllers
             return result;
         }
 
+        /// <summary>
+        /// transactionId = null khi transaction Type Lend hoặc Borrow 
+        /// </summary>
+        /// <param name="id">Gán debtId</param>
+        /// <param name="transactionId">Gán transactionId khi transaction Type DebtCollection || Repay</param>
+        /// <returns></returns>
         [HttpGet("{id}")]
-        public async Task<ActionResult<GetDebtDetailResponse>> GetDebtDetail(Guid id)
+        public async Task<ActionResult<GetDebtDetailResponse>> GetDebtDetail(Guid id, Guid? transactionId)
         {
-            var query = new DebtDetailQuery(id);
+            var query = new DebtDetailQuery(id, transactionId);
             var result = await sender.Send(query);
             return result;
         }
