@@ -39,12 +39,13 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
 
                 var now = DateTime.UtcNow;
 
-                result.TotalBalance = await _unitOfWork.GetRepository<User>()
+                result.TotalBalance = await _unitOfWork.GetRepository<Wallet>()
                     .Entities
                     .AsNoTracking()
-                    .Where(a => a.Id == userId && !a.DeletedTime.HasValue)
+                    .Where(a => a.UserId == userId 
+                            && !a.DeletedTime.HasValue)
                     .Select(a => a.Balance)
-                    .FirstOrDefaultAsync(cancellationToken);
+                    .SumAsync(cancellationToken);
 
                 var savingList = await _unitOfWork.GetRepository<SavingGoal>()
                     .Entities
@@ -57,10 +58,10 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
 
                 result.SavingGoals = _mapper.Map<List<SavingGoalRender>>(savingList);
 
-                var nowOffset = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
+                var nowOffset = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.FromHours(0)).ToUniversalTime();
 
-                var startDay = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
-                var endDay = new DateTimeOffset(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month), 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
+                var startDay = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.FromHours(0)).ToUniversalTime().AddDays(-1);
+                var endDay = new DateTimeOffset(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month), 0, 0, 0, TimeSpan.FromHours(0)).ToUniversalTime().AddDays(-1);
 
                 foreach (var saving in result.SavingGoals)
                 {

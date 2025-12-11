@@ -1192,6 +1192,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("WalletId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
@@ -1205,6 +1208,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.HasIndex("TransactionDate");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("WalletId");
 
                     b.ToTable("Transactions", (string)null);
                 });
@@ -1863,6 +1868,12 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ExpenseAssistant.Domain.Entities.Wallet", "Wallet")
+                        .WithMany("Transactions")
+                        .HasForeignKey("WalletId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
                     b.Navigation("Debt");
 
                     b.Navigation("Event");
@@ -1870,6 +1881,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("SavingGoal");
 
                     b.Navigation("User");
+
+                    b.Navigation("Wallet");
                 });
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.UserDevice", b =>
@@ -2058,6 +2071,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("UserDevices");
 
                     b.Navigation("Wallets");
+                });
+
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Wallet", b =>
+                {
+                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.WalletType", b =>

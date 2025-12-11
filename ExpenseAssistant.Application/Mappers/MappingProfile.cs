@@ -1,5 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Requests.Account;
-using ExpenseAssistant.Application.DTOs.Responses.Subscription;
+﻿using ExpenseAssistant.Application.DTOs.Responses.Wallets;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -229,6 +228,14 @@ namespace ExpenseAssistant.Application.Mappers
 
             #region Subscription Mappings
             CreateMap<Subscription, SubscriptionResponse>();
+            #endregion
+
+            #region Wallet Mappings
+            CreateMap<WalletRequest, Wallet>();
+            CreateMap<WalletTypeRequest, WalletType>();
+            CreateMap<WalletType, WalletTypeResponse>();
+            CreateMap<Wallet, WalletResponse>();
+            CreateMap<Bank, BankWalletResponse>();
             #endregion
         }
     }

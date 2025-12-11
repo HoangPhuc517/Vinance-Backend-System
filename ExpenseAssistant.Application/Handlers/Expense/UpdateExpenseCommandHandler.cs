@@ -120,7 +120,7 @@
                         ? BalanceEnum.Plus
                         : BalanceEnum.Minus;
 
-                    await _balanceUtil.AdjustBalanceAsync(userId.Value, amountDiff, balanceAction);
+                    await _balanceUtil.AdjustBalanceForWalletAsync(expense.WalletId, amountDiff, balanceAction);
                 }
 
                 // ------------------ UPDATE EXPENSE ------------------

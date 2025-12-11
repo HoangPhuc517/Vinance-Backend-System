@@ -11,5 +11,6 @@ namespace ExpenseAssistant.Domain.Entities
         public WalletType WalletType { get; set; }
         public User User { get; set; }
         public Bank? Bank { get; set; }
+        public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
     }
 }
