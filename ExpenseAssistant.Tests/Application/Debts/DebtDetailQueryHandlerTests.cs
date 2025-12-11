@@ -39,7 +39,7 @@
             var handler = CreateHandler(context, null);
 
             // Act
-            var act = () => handler.Handle(new DebtDetailQuery(Guid.NewGuid()), CancellationToken.None);
+            var act = () => handler.Handle(new DebtDetailQuery(Guid.NewGuid(), null), CancellationToken.None);
 
             // Assert
             var ex = await Assert.ThrowsAsync<BaseException>(act);
@@ -65,7 +65,7 @@
             var handler = CreateHandler(context, user.Id);
 
             // Act
-            var act = () => handler.Handle(new DebtDetailQuery(Guid.NewGuid()), CancellationToken.None);
+            var act = () => handler.Handle(new DebtDetailQuery(Guid.NewGuid(), null), CancellationToken.None);
 
             // Assert
             var ex = await Assert.ThrowsAsync<BaseException>(act);
@@ -94,7 +94,7 @@
             var handler = CreateHandler(context, user.Id);
 
             // Act
-            var act = () => handler.Handle(new DebtDetailQuery(debt.Id), CancellationToken.None);
+            var act = () => handler.Handle(new DebtDetailQuery(debt.Id, null), CancellationToken.None);
 
             // Assert
             var ex = await Assert.ThrowsAsync<BaseException>(act);
@@ -127,7 +127,7 @@
             var handler = CreateHandler(context, user.Id);
 
             // Act
-            var act = () => handler.Handle(new DebtDetailQuery(debt.Id), CancellationToken.None);
+            var act = () => handler.Handle(new DebtDetailQuery(debt.Id, null), CancellationToken.None);
 
             // Assert
             var ex = await Assert.ThrowsAsync<BaseException>(act);
@@ -163,7 +163,7 @@
             var handler = CreateHandler(context, user.Id);
 
             // Act
-            var response = await handler.Handle(new DebtDetailQuery(debt.Id), CancellationToken.None);
+            var response = await handler.Handle(new DebtDetailQuery(debt.Id, null), CancellationToken.None);
 
             // Assert
             Assert.NotNull(response);

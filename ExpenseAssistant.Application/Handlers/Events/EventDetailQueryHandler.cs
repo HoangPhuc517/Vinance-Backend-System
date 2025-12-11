@@ -2,7 +2,12 @@
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
-    public class EventDetailQueryHandler(IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper, ICategoryUtil categoryUtil) : IRequestHandler<EventDetailQuery, GetEventDetailResponse>
+    public class EventDetailQueryHandler(
+        IUnitOfWork unitOfWork,
+        IUserContextService userContextService,
+        IMapper mapper,
+        ICategoryUtil categoryUtil
+    ) : IRequestHandler<EventDetailQuery, GetEventDetailResponse>
     {
         private IUserContextService UserContextService => userContextService;
         private IMapper Mapper => mapper;
@@ -17,63 +22,104 @@ namespace ExpenseAssistant.Application.Handlers.Events
             var eventDetail = await UnitOfWork.GetRepository<Event>()
                 .Entities
                 .AsNoTracking()
+                .Include(s => s.EventMembers)
                 .FirstOrDefaultAsync(s =>
-                    s.UserId == userId &&
+                    (s.EventMembers.Any(e => e.UserId == userId && !e.DeletedTime.HasValue) 
+                    || s.UserId == userId) &&
                     s.Id == request.Id &&
                     !s.DeletedTime.HasValue,
                     cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
+            bool isGroup = eventDetail.EventMembers.Any();
+
             var result = Mapper.Map<GetEventDetailResponse>(eventDetail);
 
-            var transactionList = await UnitOfWork.GetRepository<Transaction>()
+            var skip = (request.PageIndex - 1) * request.PageSize;
+
+            // 1. Group key = ngày giao dịch
+            var dateQuery = UnitOfWork.GetRepository<Transaction>()
                 .Entities
-                .Where(s =>
-                    s.UserId == userId &&
-                    s.EventId == result.Id &&
-                    !s.DeletedTime.HasValue)
-                .OrderBy(s => s.TransactionDate)
-                .ToListAsync(cancellationToken: cancellationToken);
+                .Where(t =>
+                    t.EventId == eventDetail.Id &&
+                    !t.DeletedTime.HasValue)
+                .Select(t => t.TransactionDate)
+                .Distinct()
+                .OrderByDescending(d => d);
 
-            result.AmountUsed = transactionList.Sum(t => t.Amount);
+            var groupDates = await dateQuery
+                .Skip(skip)
+                .Take(request.PageSize)
+                .ToListAsync(cancellationToken);
 
-            if (transactionList.Count > 0)
+            // Không có giao dịch nào
+            if (groupDates.Count == 0)
+                return result;
+
+            // 2. Lấy transaction thuộc các ngày đã paging
+            var transactions = await UnitOfWork.GetRepository<Transaction>()
+                .Entities
+                .Where(t =>
+                    t.EventId == eventDetail.Id &&
+                    !t.DeletedTime.HasValue &&
+                    groupDates.Contains(t.TransactionDate))
+                .Include(s => s.User)
+                .OrderByDescending(t => t.CreatedTime)
+                .ToListAsync(cancellationToken);
+
+            // Tổng tiền đã dùng
+            result.AmountUsed = transactions.Sum(t => t.Amount);
+
+            // Lấy Category meta
+            var categoryIds = transactions.Select(t => t.CategoryId)
+                                          .Distinct()
+                                          .ToList();
+
+            var categories = await CategoryLookupUtil.GetCategoriesAsync(categoryIds, null);
+
+            result.TransactionGroups = new();
+
+            // 3. Tạo transaction groups
+            foreach (var date in groupDates.OrderByDescending(d => d))
             {
-                var categoryIds = transactionList.Select(e => e.CategoryId)
-                                                 .Distinct()
-                                                 .ToList();
-
-                var categories = await CategoryLookupUtil.GetCategoriesAsync(categoryIds, null);
-
-
-                foreach (var transaction in transactionList)
+                var group = new TransactionDateGroup
                 {
-                    var categoryInfo = new CategoryInfo { Id = transaction.CategoryId };
-                    if (categories.TryGetValue(transaction.CategoryId, out var category))
+                    TransactionDate = date,
+                    Transactions = new()
+                };
+
+                var tranInDay = transactions
+                    .Where(t => t.TransactionDate.Date == date.Date)
+                    .OrderByDescending(t => t.TransactionDate);
+
+                foreach (var tran in tranInDay)
+                {
+                    var categoryInfo = new CategoryInfo
                     {
-                        categoryInfo.Name = category.Name;
-                        categoryInfo.Icon = category.Icon;
+                        Id = tran.CategoryId
+                    };
+
+                    if (categories.TryGetValue(tran.CategoryId, out var cat))
+                    {
+                        categoryInfo.Name = cat.Name;
+                        categoryInfo.Icon = cat.Icon;
                     }
                     else
                     {
                         categoryInfo.Name = "Không xác định";
-                        categoryInfo.Icon = null;
                     }
-                    if (result.TransactionGroups.Count == 0 ||
-                        result.TransactionGroups[^1].TransactionDate.Date != transaction.TransactionDate.Date)
+
+                    group.Transactions.Add(new EventTransaction
                     {
-                        result.TransactionGroups.Add(new TransactionDateGroup
-                        {
-                            TransactionDate = transaction.TransactionDate
-                        });
-                    }
-                    result.TransactionGroups[^1].Transactions.Add(new EventTransaction
-                    {
-                        Id = transaction.Id,
-                        Amount = transaction.Amount,
-                        Category = categoryInfo,
+                        Id = tran.Id,
+                        FullName = isGroup ? tran.User.FullName : null,
+                        AvatarUrl = isGroup ? tran.User.AvatarUrl : null,
+                        Amount = tran.Amount,
+                        Category = categoryInfo
                     });
                 }
+
+                result.TransactionGroups.Add(group);
             }
 
             return result;

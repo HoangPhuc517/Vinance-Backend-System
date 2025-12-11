@@ -63,6 +63,10 @@ namespace ExpenseAssistant.Domain.Stores
         public const string ErrorMessageDeleteEvent = "Sự kiện này đã có giao dịch, Vui lòng xóa các giao dịch đang tồn tại trước.";
         #endregion
 
+        #region Event Member Error
+        public const string ErrorMessageDeleteEventMember = "Thành viên này đã có giao dịch trong sự kiện!";
+        #endregion
+
         #region Base Error
         public const string ErrorMessageNotFound = "Không tìm thấy dữ liệu.";
 		public const string ErrorMessageAlreadyExists = "Dữ liệu đã tồn tại.";

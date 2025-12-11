@@ -23,6 +23,8 @@
     {
         public Guid Id { get; set; }
         public decimal Amount { get; set; }
+        public string? FullName { get; set; }
+        public string? AvatarUrl { get; set; }
         public CategoryInfo Category { get; set; } = null!;
     } 
 }
