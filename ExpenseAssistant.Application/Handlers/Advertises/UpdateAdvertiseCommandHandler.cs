@@ -48,7 +48,7 @@
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Failed to update Advertise. {Message}", ex.Message);
+                Logger.LogError(ex, "Failed to update Advertise. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }

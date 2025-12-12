@@ -526,6 +526,150 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.ToTable("EventMembers", (string)null);
                 });
 
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Gmail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("DeletedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FullName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LastHistoryId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("LastUpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("LastUpdatedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RefreshToken")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("TokenExpiry")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "Address")
+                        .IsUnique();
+
+                    b.ToTable("Gmails", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.GmailMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("DeletedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("From")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<Guid>("GmailId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LastUpdatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("LastUpdatedTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Snippet")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("TransactionDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("messageId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("From");
+
+                    b.HasIndex("GmailId");
+
+                    b.HasIndex("Subject");
+
+                    b.HasIndex("TransactionDate");
+
+                    b.HasIndex("GmailId", "messageId")
+                        .IsUnique();
+
+                    b.ToTable("GmailMessages", (string)null);
+                });
+
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Invoice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1733,6 +1877,28 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Gmail", b =>
+                {
+                    b.HasOne("ExpenseAssistant.Domain.Entities.User", "User")
+                        .WithMany("Gmails")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.GmailMessage", b =>
+                {
+                    b.HasOne("ExpenseAssistant.Domain.Entities.Gmail", "Gmail")
+                        .WithMany("GmailMessages")
+                        .HasForeignKey("GmailId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Gmail");
+                });
+
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Invoice", b =>
                 {
                     b.HasOne("ExpenseAssistant.Domain.Entities.Transaction", "Transaction")
@@ -1995,6 +2161,11 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("Transactions");
                 });
 
+            modelBuilder.Entity("ExpenseAssistant.Domain.Entities.Gmail", b =>
+                {
+                    b.Navigation("GmailMessages");
+                });
+
             modelBuilder.Entity("ExpenseAssistant.Domain.Entities.PersonalCategory", b =>
                 {
                     b.Navigation("Children");
@@ -2036,6 +2207,8 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Navigation("EventMembers");
 
                     b.Navigation("Events");
+
+                    b.Navigation("Gmails");
 
                     b.Navigation("Memberships");
 

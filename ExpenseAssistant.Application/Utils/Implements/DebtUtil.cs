@@ -51,7 +51,7 @@
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to Check and Send noti. {Message}", ex.Message);
+                _logger.LogError(ex, "Failed to Check and Send noti. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }

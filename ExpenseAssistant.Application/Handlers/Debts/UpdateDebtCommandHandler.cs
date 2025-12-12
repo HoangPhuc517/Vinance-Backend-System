@@ -74,7 +74,7 @@
             catch (Exception ex)
             {
                 UnitOfWork.RollBack();
-                Logger.LogError(ex, "Failed to update Debt. {Message}", ex.Message);
+                Logger.LogError(ex, "Failed to update Debt. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }

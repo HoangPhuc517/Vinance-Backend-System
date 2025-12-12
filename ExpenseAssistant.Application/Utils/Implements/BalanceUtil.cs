@@ -34,7 +34,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
             }
             catch (BaseException ex)
             {
-                _logger.LogError(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                _logger.LogError(ex, "MESSAGE: {GmailMessage}", ex.ErrorMessage);
                 throw;
             }
             catch (Exception ex)

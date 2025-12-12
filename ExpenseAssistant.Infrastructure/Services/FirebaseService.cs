@@ -82,7 +82,7 @@ namespace ExpenseAssistant.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error sending notification to {Token}: {Message}", deviceToken, ex.Message);
+                _logger.LogError(ex, "Error sending notification to {Token}: {GmailMessage}", deviceToken, ex.Message);
                 throw;
             }
         }
@@ -156,7 +156,7 @@ namespace ExpenseAssistant.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error sending notification to user {UserId}: {Message}", userId, ex.Message);
+                _logger.LogError(ex, "Error sending notification to user {UserId}: {GmailMessage}", userId, ex.Message);
                 throw;
             }
         }
@@ -251,7 +251,7 @@ namespace ExpenseAssistant.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error sending notification to all users: {Message}", ex.Message);
+                _logger.LogError(ex, "Error sending notification to all users: {GmailMessage}", ex.Message);
                 throw;
             }
         }

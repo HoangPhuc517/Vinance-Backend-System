@@ -33,7 +33,7 @@ namespace ExpenseAssistant.Application.EventHandlers
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, "Failed to handle TransactionCreatedEvent. {Message}", ex.Message);
+                    logger.LogError(ex, "Failed to handle TransactionCreatedEvent. {GmailMessage}", ex.Message);
                 }
             });
 
