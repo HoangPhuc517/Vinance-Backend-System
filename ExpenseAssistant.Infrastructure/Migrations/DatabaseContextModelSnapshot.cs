@@ -859,6 +859,9 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<int?>("NumberOfRepetitions")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("TransactionDate")
                         .HasColumnType("timestamp with time zone");
 

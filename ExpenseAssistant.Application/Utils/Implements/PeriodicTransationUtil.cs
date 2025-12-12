@@ -135,5 +135,202 @@
 
             return nextTransactionDate;
         }
+
+        //public DateTimeOffset CalculateTransactionDateValid(DateTimeOffset startDate, PeriodicTransaction periodicTransaction)
+        //{
+        //    DateTimeOffset dateResult = new();
+
+        //    if (periodicTransaction.TypeOfPeriod == TypeOfPeriodEnum.Daily.ToString())
+        //    {
+        //        dateResult = startDate;
+        //    }
+
+        //    else if (periodicTransaction.TypeOfPeriod == TypeOfPeriodEnum.Weekly.ToString())
+        //    {
+        //        dateResult = GetNextMultiWeeklyDate(startDate, periodicTransaction.DayOfWeeks, periodicTransaction.NumberOfPeriods);
+        //    }
+
+        //    else if (periodicTransaction.TypeOfPeriod == TypeOfPeriodEnum.Monthly.ToString())
+        //    {
+        //        // 1. Xác định ngày mục tiêu (Ví dụ: Ngày 31)
+        //        int targetDay = periodicTransaction.TransactionDate.Day;
+
+        //        // 2. Xác định mốc thời gian để bắt đầu tìm kiếm
+        //        // Để tối ưu, nếu StartDate quá xa trong quá khứ, ta bắt đầu xét từ tháng của dateNow luôn
+        //        // (Lùi về ngày mùng 1 của tháng hiện tại để tính toán cho dễ)
+        //        DateTimeOffset searchDate = periodicTransaction.StartDate;
+
+        //        // Mốc so sánh "Hiện tại" (đưa về đầu ngày để so sánh chính xác)
+        //        var nowLimit = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, DateTime.UtcNow.Day - 1, 0, 0, 0, TimeSpan.FromHours(0));
+
+        //        // KỸ THUẬT "FAST FORWARD": Nhảy ngay tới tháng hiện tại nếu StartDate đã cũ
+        //        if (searchDate < nowLimit)
+        //        {
+        //            // Bắt đầu xét từ ngày mùng 1 của tháng hiện tại
+        //            searchDate = new DateTimeOffset(nowLimit.Year, nowLimit.Month, 1, 0, 0, 0, periodicTransaction.StartDate.Offset);
+        //        }
+
+        //        // 3. Vòng lặp tìm kiếm ngày hợp lệ tiếp theo
+        //        while (true)
+        //        {
+        //            int year = searchDate.Year;
+        //            int month = searchDate.Month;
+        //            int daysInMonth = DateTime.DaysInMonth(year, month);
+
+        //            // KIỂM TRA 1: Tháng này có chứa ngày targetDay không?
+        //            // Ví dụ: Target là 31, nhưng tháng 4 chỉ có 30 ngày -> False -> Else
+        //            if (targetDay <= daysInMonth)
+        //            {
+        //                // Tháng này hợp lệ, tạo ngày đích thực sự
+        //                dateResult = new DateTimeOffset(year, month, targetDay, 0, 0, 0, periodicTransaction.StartDate.Offset);
+
+        //                // KIỂM TRA 2: Ngày này có nằm trong tương lai (hoặc hôm nay) không?
+        //                if (dateResult >= nowLimit)
+        //                {
+        //                    // TÌM THẤY! Thoát vòng lặp và trả về kết quả
+        //                    break;
+        //                }
+        //            }
+
+        //            // Nếu tháng này không có ngày đó (VD tháng 4), hoặc ngày đó đã trôi qua (VD 31/01 < 15/02)
+        //            // -> Chuyển sang ngày mùng 1 của tháng kế tiếp để xét tiếp
+        //            searchDate = searchDate.AddMonths(1);
+        //        }
+        //    }
+
+        //    else if (periodicTransaction.TypeOfPeriod == TypeOfPeriodEnum.Yearly.ToString())
+        //    {
+        //        var dateNow = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, DateTime.UtcNow.Day - 1, 0, 0, 0, TimeSpan.FromHours(0));
+
+        //        dateResult = new DateTimeOffset(periodicTransaction.StartDate.Year, periodicTransaction.StartDate.Month, periodicTransaction.TransactionDate.Day, 0, 0, 0, TimeSpan.FromHours(0));
+
+        //        if (dateResult < dateNow)
+        //        {
+        //            dateResult = dateResult.AddYears(1);
+        //        }
+        //    }
+        //    return dateResult;
+        //}
+
+        public DateTimeOffset CalculateTransactionDateValid(DateTimeOffset startDate, PeriodicTransaction periodicTransaction)
+        {
+            // 1. Xác định "Hôm nay" (đưa về 00:00:00 để so sánh chính xác)
+            // Lưu ý: Giữ nguyên Offset của startDate để không bị lệch múi giờ
+            var nowUtc = DateTime.UtcNow.AddDays(-1);
+            var today = new DateTimeOffset(nowUtc.Year, nowUtc.Month, nowUtc.Day, startDate.Hour, startDate.Minute, startDate.Second, startDate.Offset);
+
+            // 2. XÁC ĐỊNH MỐC TÌM KIẾM (QUAN TRỌNG NHẤT)
+            // Nếu StartDate tương lai -> Bắt đầu tìm từ StartDate
+            // Nếu StartDate quá khứ -> Bắt đầu tìm từ Hôm nay
+            var searchBaseDate = (startDate > today) ? startDate : today;
+
+            // --- BẮT ĐẦU TÍNH TOÁN DỰA TRÊN SEARCHBASEDATE ---
+
+            // 1. DAILY: Chạy ngay tại mốc tìm kiếm
+            if (periodicTransaction.TypeOfPeriod == TypeOfPeriodEnum.Daily.ToString())
+            {
+                return searchBaseDate;
+            }
+
+            // 2. WEEKLY: Tìm thứ phù hợp đầu tiên TÍNH TỪ mốc tìm kiếm
+            else if (periodicTransaction.TypeOfPeriod == TypeOfPeriodEnum.Weekly.ToString())
+            {
+                return GetFirstWeeklyDate(searchBaseDate, periodicTransaction.DayOfWeeks);
+            }
+
+            // 3. MONTHLY: Tìm ngày khớp đầu tiên TÍNH TỪ mốc tìm kiếm
+            else if (periodicTransaction.TypeOfPeriod == TypeOfPeriodEnum.Monthly.ToString())
+            {
+                int targetDay = periodicTransaction.TransactionDate.Day;
+
+                // Bắt đầu vòng lặp từ tháng của mốc tìm kiếm
+                DateTimeOffset currentSearch = searchBaseDate;
+
+                while (true)
+                {
+                    int daysInMonth = DateTime.DaysInMonth(currentSearch.Year, currentSearch.Month);
+
+                    // Kiểm tra tháng này có ngày targetDay không?
+                    if (targetDay <= daysInMonth)
+                    {
+                        // Tạo ngày ứng viên
+                        var candidateDate = new DateTimeOffset(currentSearch.Year, currentSearch.Month, targetDay, 0, 0, 0, startDate.Offset);
+
+                        // KIỂM TRA QUAN TRỌNG:
+                        // Ngày tìm thấy phải >= searchBaseDate (tức là >= Hôm nay)
+                        // Ví dụ: Hôm nay là 15/02, Target là 05. 
+                        // -> Tạo ra 05/02. 05/02 < 15/02 (Sai) -> Loop tiếp sang tháng sau.
+                        if (candidateDate >= searchBaseDate)
+                        {
+                            return candidateDate;
+                        }
+                    }
+
+                    // Sang tháng sau. Reset về ngày mùng 1 để đảm bảo an toàn.
+                    currentSearch = new DateTimeOffset(currentSearch.Year, currentSearch.Month, 1, 0, 0, 0, startDate.Offset).AddMonths(1);
+                }
+            }
+
+            // 4. YEARLY: Tìm ngày/tháng đầu tiên TÍNH TỪ mốc tìm kiếm
+            else if (periodicTransaction.TypeOfPeriod == TypeOfPeriodEnum.Yearly.ToString())
+            {
+                int targetDay = periodicTransaction.TransactionDate.Day;
+                int targetMonth = periodicTransaction.TransactionDate.Month; // Lấy tháng theo StartDate gốc
+
+                // Bắt đầu từ năm của mốc tìm kiếm
+                int searchYear = searchBaseDate.Year;
+
+                while (true)
+                {
+                    int daysInMonth = DateTime.DaysInMonth(searchYear, targetMonth);
+
+                    if (targetDay <= daysInMonth)
+                    {
+                        var candidateDate = new DateTimeOffset(searchYear, targetMonth, targetDay, 0, 0, 0, startDate.Offset);
+
+                        // Kiểm tra phải >= searchBaseDate (>= Hôm nay)
+                        if (candidateDate >= searchBaseDate)
+                        {
+                            return candidateDate;
+                        }
+                    }
+                    // Tăng năm
+                    searchYear++;
+                }
+            }
+
+            return searchBaseDate;
+        }
+
+        // --- HÀM WEEKLY ĐÃ SỬA LỖI LỆCH NGÀY ---
+        public static DateTimeOffset GetFirstWeeklyDate(DateTimeOffset fromDateUtc, IEnumerable<DayOfWeek> selectedDays)
+        {
+            if (selectedDays == null || !selectedDays.Any())
+                throw new ArgumentException("Phải chọn ít nhất một thứ trong tuần");
+
+            // 1. Định nghĩa Offset Việt Nam (+7)
+            // Bạn có thể lấy từ config hoặc const global, ở đây mình hardcode cho dễ hiểu
+            var vietnamOffset = TimeSpan.FromHours(7);
+
+            // 2. Convert mốc thời gian UTC sang giờ Việt Nam để lấy đúng "Thứ"
+            // Ví dụ: UTC là 09/12 lúc 17:00 (Thứ 3) -> Sang VN là 10/12 lúc 00:00 (Thứ 4)
+            var currentDateVn = fromDateUtc.ToOffset(vietnamOffset);
+
+            // Quét 7 ngày tới
+            for (int i = 0; i < 7; i++)
+            {
+                // 3. Kiểm tra DayOfWeek dựa trên giờ VIỆT NAM
+                if (selectedDays.Contains(currentDateVn.DayOfWeek))
+                {
+                    // 4. Nếu khớp -> Trả về kết quả (Convert ngược lại UTC để lưu DB)
+                    return currentDateVn.ToUniversalTime();
+                }
+
+                // Tăng 1 ngày (trên giờ VN)
+                currentDateVn = currentDateVn.AddDays(1);
+            }
+
+            return fromDateUtc;
+        }
     }
 }

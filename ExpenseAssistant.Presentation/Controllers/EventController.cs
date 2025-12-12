@@ -21,10 +21,17 @@
             return result;
         }
 
+        /// <summary>
+        /// Nếu event là nhóm thì FullName và AvatarUrl sẽ có dữ liệu cho người tạo Transaction
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageIndex"></param>
+        /// <param name="pageSize"></param>
+        /// <returns></returns>
         [HttpGet("{id}")]
-        public async Task<ActionResult<GetEventDetailResponse>> GetEventDetail(Guid id)
+        public async Task<ActionResult<GetEventDetailResponse>> GetEventDetail(Guid id, int pageIndex = 1, int pageSize = 10)
         {
-            var query = new EventDetailQuery(id);
+            var query = new EventDetailQuery(id, pageIndex, pageSize);
             var result = await sender.Send(query);
             return result;
         }

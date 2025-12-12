@@ -17,16 +17,16 @@ namespace ExpenseAssistant.Application.Handlers.Events
 
             var eventRequest = Mapper.Map<Event>(request.CreateEventRequest);
 
+            var today = DateTimeOffset.UtcNow.Date;
+
+            if (eventRequest.StartDate.Date == today) eventRequest.Status = EventStatus.Active.ToString();
+
             eventRequest.StartDate = new DateTimeOffset(
                 eventRequest.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
 
             eventRequest.EndDate = new DateTimeOffset(
                 eventRequest.EndDate.Date.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
-
-
-            var today = DateTimeOffset.UtcNow.Date;
-
-            if (eventRequest.EndDate.Date == today) eventRequest.Status = EventStatus.Active.ToString();
+            
             eventRequest.UserId = userId.Value;
 
             try

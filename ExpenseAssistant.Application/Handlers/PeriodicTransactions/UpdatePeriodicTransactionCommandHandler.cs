@@ -1,5 +1,4 @@
-﻿
-namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
+﻿namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
 {
     public class UpdatePeriodicTransactionCommandHandler : IRequestHandler<UpdatePeriodicTransactionCommand>
     {
@@ -8,13 +7,15 @@ namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
         private readonly ICategoryUtil _categoryUtil;
         private readonly IUserContextService _userContextService;
         private readonly ILogger<UpdatePeriodicTransactionCommandHandler> _logger;
-        public UpdatePeriodicTransactionCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryUtil, IUserContextService userContextService, ILogger<UpdatePeriodicTransactionCommandHandler> logger)
+        private readonly IPeriodicTransationUtil _periodicTransationUtil;
+        public UpdatePeriodicTransactionCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryUtil, IUserContextService userContextService, ILogger<UpdatePeriodicTransactionCommandHandler> logger, IPeriodicTransationUtil periodicTransationUtil)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _categoryUtil = categoryUtil;
             _userContextService = userContextService;
             _logger = logger;
+            _periodicTransationUtil = periodicTransationUtil;
         }
         public async Task Handle(UpdatePeriodicTransactionCommand request, CancellationToken cancellationToken)
         {
@@ -31,6 +32,8 @@ namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
                 }
 
                 var param = request.UpdatePeriodicRequest;
+
+                var startDate = DateTimeHelper.ParseToUtc(param.StartDate);
 
                 var transactionDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
 
@@ -52,27 +55,6 @@ namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
-                var dupCheck = await _unitOfWork.GetRepository<PeriodicTransaction>()
-                                          .Entities
-                                          .FirstOrDefaultAsync(p => p.Note.Contains(param.Note)
-                                                            && p.Amount == param.Amount
-                                                            && p.TransactionDate.Date == transactionDate.Value.Date
-                                                            && p.TypeOfPeriod == param.TypeOfPeriod.ToString()
-                                                            && p.NumberOfPeriods == param.NumberOfPeriods
-                                                            && p.NumberOfRepetitions == param.NumberOfRepetitions
-                                                            && p.EndDate == endDate
-                                                            && p.NumberOfRepetitions == param.NumberOfRepetitions
-                                                            && p.CategoryId == param.CategoryId
-                                                            && p.UserId == userId
-                                                            && !p.DeletedTime.HasValue
-                                                            && p.Id != request.Id,
-                                                            cancellationToken);
-
-                if (dupCheck != null)
-                {
-                    throw new BaseException(StatusCodes.Status409Conflict, dupCheck.Id.ToString());
-                }
-
                 if (param.CategoryId != periodicEntity.CategoryId)
                 {
                     var categories = await _categoryUtil.GetCategoriesByUserIdAsync(userId.Value);
@@ -81,11 +63,10 @@ namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
                         throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
                     }
                 }
-
                 _mapper.Map(param, periodicEntity);
-
-                periodicEntity.TransactionDate = transactionDate.Value;
+                periodicEntity.TransactionDate = _periodicTransationUtil.CalculateTransactionDateValid(startDate!.Value, periodicEntity);
                 periodicEntity.EndDate = endDate;
+                periodicEntity.StartDate = startDate!.Value;
 
                 await _unitOfWork.GetRepository<PeriodicTransaction>().UpdateAsync(periodicEntity);
                 await _unitOfWork.SaveAsync();

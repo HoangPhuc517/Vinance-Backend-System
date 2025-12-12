@@ -30,13 +30,16 @@ namespace ExpenseAssistant.Application.Handlers.Events
             var eventRepo = UnitOfWork.GetRepository<Event>();
 
             Expression<Func<Event, bool>> predicate = s =>
-                s.UserId == userId &&
-                (filter.Name == null || EF.Functions.Like(s.Name, $"%{filter.Name}%")) &&
+                (
+                    s.UserId == userId ||
+                    s.EventMembers.Any(e => e.UserId == userId && !e.DeletedTime.HasValue)
+                ) &&
                 !s.DeletedTime.HasValue &&
+                (filter.Name == null || EF.Functions.Like(s.Name, $"%{filter.Name}%")) &&
                 s.Status == filter.Status.ToString() &&
                 (filter.StartDate == null || s.StartDate >= startDate) &&
-                (filter.EndDate == null || s.EndDate <= endDate)
-                ;
+                (filter.EndDate == null || s.EndDate <= endDate);
+
 
             var paginatedBudgets = await eventRepo.GetPaginationWithIncludesAsync(
                 keyword: null,

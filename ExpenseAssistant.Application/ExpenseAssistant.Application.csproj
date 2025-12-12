@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Folder Include="Commands\Subscriptions\" />
+    <Folder Include="DTOs\Requests\EventMember\" />
     <Folder Include="Handlers\Subscriptions\" />
     <Folder Include="Queries\Subscriptions\" />
   </ItemGroup>

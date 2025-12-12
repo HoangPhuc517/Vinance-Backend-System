@@ -3,5 +3,6 @@
     public interface IPeriodicTransationUtil
     {
         Task CheckAndCreateTransaction();
+        DateTimeOffset CalculateTransactionDateValid(DateTimeOffset startDate, PeriodicTransaction periodicTransaction);
     }
 }
