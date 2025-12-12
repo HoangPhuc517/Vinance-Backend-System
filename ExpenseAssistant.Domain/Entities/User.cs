@@ -29,5 +29,6 @@ namespace ExpenseAssistant.Domain.Entities
         public ICollection<Bank> Banks { get; set; } = new List<Bank>();
 		public ICollection<Wallet> Wallets { get; set; } = new List<Wallet>();
 		public ICollection<EventMember> EventMembers { get; set; } = new List<EventMember>();
-    }
+		public ICollection<Gmail> Gmails { get; set; } = new List<Gmail>();
+	}
 }

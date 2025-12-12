@@ -48,7 +48,7 @@ namespace ExpenseAssistant.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Image upload failed: {Message}", ex.Message);
+                _logger.LogError(ex, "Image upload failed: {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
@@ -198,7 +198,7 @@ namespace ExpenseAssistant.Infrastructure.Services
             }
             catch (BaseException ex)
             {
-                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.Message);
+                _logger.LogWarning(ex, "MESSAGE: {GmailMessage}", ex.Message);
                 throw;
             }
             catch (Exception ex)
@@ -232,7 +232,7 @@ namespace ExpenseAssistant.Infrastructure.Services
             }
             catch (BaseException ex)
             {
-                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                _logger.LogWarning(ex, "MESSAGE: {GmailMessage}", ex.ErrorMessage);
                 throw;
             }
             catch (Exception ex)

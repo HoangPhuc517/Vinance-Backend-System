@@ -1,6 +1,6 @@
 ﻿namespace ExpenseAssistant.Application.Handlers.Expense
 {
-    public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand, bool>
+	public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand, bool>
     {
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
@@ -138,7 +138,7 @@
             }
             catch (BaseException ex)
             {
-                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                _logger.LogWarning(ex, "MESSAGE: {GmailMessage}", ex.ErrorMessage);
                 _unitOfWork.RollBack();
                 throw;
             }

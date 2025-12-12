@@ -41,7 +41,7 @@
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to Check and Update Saving goal Status. {Message}", ex.Message);
+                _logger.LogError(ex, "Failed to Check and Update Saving goal Status. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }

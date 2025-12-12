@@ -1,6 +1,6 @@
 ﻿namespace ExpenseAssistant.Application.Handlers.Debts
 {
-    public class CreateDebtCommandHandler(ILogger<CreateDebtCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IBalanceUtil balanceUtil) : IRequestHandler<CreateDebtCommand, Guid>
+	public class CreateDebtCommandHandler(ILogger<CreateDebtCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IBalanceUtil balanceUtil) : IRequestHandler<CreateDebtCommand, Guid>
     {
         private ILogger<CreateDebtCommandHandler> Logger => logger;
         private IUserContextService UserContextService => userContextService;

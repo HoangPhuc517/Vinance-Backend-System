@@ -50,7 +50,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Failed to get Check and Update Budget. {Message}", ex.Message);
+                Logger.LogError(ex, "Failed to get Check and Update Budget. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
@@ -84,7 +84,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Failed to Check and Update Budget Status. {Message}", ex.Message);
+                Logger.LogError(ex, "Failed to Check and Update Budget Status. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }

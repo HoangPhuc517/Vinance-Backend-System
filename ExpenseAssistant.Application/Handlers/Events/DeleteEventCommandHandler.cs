@@ -35,7 +35,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Failed to delete Event. {Message}", ex.Message);
+                Logger.LogError(ex, "Failed to delete Event. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }
