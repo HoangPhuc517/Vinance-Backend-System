@@ -221,6 +221,7 @@
             await context.Debts.AddAsync(debt);
 
             var tran = TransactionFactory.CreateWithDebt(user.Id, Guid.NewGuid(), debt.Id, amount: 1000);
+            tran.WalletId = Guid.NewGuid();
             await context.Transactions.AddAsync(tran);
 
             debt.TransactionId = tran.Id;
@@ -228,7 +229,7 @@
             await context.SaveChangesAsync();
 
             var balanceMock = new Mock<IBalanceUtil>();
-            balanceMock.Setup(b => b.AdjustBalanceAsync(It.IsAny<Guid>(), It.IsAny<decimal>(), It.IsAny<BalanceEnum>()))
+            balanceMock.Setup(b => b.AdjustBalanceForWalletAsync(It.IsAny<Guid>(), It.IsAny<decimal>(), It.IsAny<BalanceEnum>()))
                        .Returns(Task.CompletedTask)
                        .Verifiable();
 
@@ -238,8 +239,8 @@
 
             await handler.Handle(cmd, CancellationToken.None);
 
-            balanceMock.Verify(b => b.AdjustBalanceAsync(
-                user.Id,
+            balanceMock.Verify(b => b.AdjustBalanceForWalletAsync(
+                tran.WalletId,
                 200,
                 BalanceEnum.Minus
             ), Times.Once);

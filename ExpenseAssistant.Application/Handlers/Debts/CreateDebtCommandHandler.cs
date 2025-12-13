@@ -41,6 +41,7 @@
                 CategoryId = param.CategoryId,
                 TransactionDate = param.TransactionDate.ToUniversalTime(),
                 DebtId = debt.Id,
+                WalletId = param.WalletId,
             };
 
             debt.TransactionId = transaction.Id;
@@ -52,7 +53,7 @@
             UnitOfWork.BeginTransaction();
             try
             {
-                await BalanceUtil.AdjustBalanceAsync(userId.Value, param.Amount, balanceAction);
+                await BalanceUtil.AdjustBalanceForWalletAsync(param.WalletId, param.Amount, balanceAction);
 
                 await UnitOfWork.GetRepository<Debt>().InsertAsync(debt);
 
