@@ -31,6 +31,9 @@ namespace ExpenseAssistant.Infrastructure
         public virtual DbSet<Wallet> Wallets { get; set; }
         public virtual DbSet<WalletType> WalletTypes { get; set; }
         public virtual DbSet<EventMember> EventMembers { get; set; }
+        public virtual DbSet<Gmail> Gmails{ get; set; }
+        public virtual DbSet<GmailMessage> GmailMessages { get; set; }
+
         #endregion
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -73,6 +76,8 @@ namespace ExpenseAssistant.Infrastructure
             modelBuilder.ApplyConfiguration(new WalletConfiguration());
             modelBuilder.ApplyConfiguration(new WalletTypeConfiguration());
             modelBuilder.ApplyConfiguration(new EventMemberConfiguration());
+            modelBuilder.ApplyConfiguration(new GmailConfiguration());
+            modelBuilder.ApplyConfiguration(new GmailMessageConfiguration());
 			#endregion
 		}
 	}

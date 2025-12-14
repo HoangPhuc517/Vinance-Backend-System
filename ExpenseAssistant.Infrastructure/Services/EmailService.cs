@@ -48,7 +48,7 @@
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Fail when send email to user {Message}", ex.Message);
+                _logger.LogError(ex, "Fail when send email to user {GmailMessage}", ex.Message);
             }
         }
 
@@ -65,7 +65,7 @@
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Fail when send email to user {Message}", ex.Message);
+                _logger.LogError(ex, "Fail when send email to user {GmailMessage}", ex.Message);
             }
         }
 
@@ -83,7 +83,7 @@
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Fail when send email to user {Message}", ex.Message);
+                _logger.LogError(ex, "Fail when send email to user {GmailMessage}", ex.Message);
             }
         }
     }

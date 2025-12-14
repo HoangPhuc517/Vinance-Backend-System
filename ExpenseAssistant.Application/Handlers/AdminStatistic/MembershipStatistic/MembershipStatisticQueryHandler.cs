@@ -46,7 +46,7 @@
             }
             catch (BaseException ex)
             {
-                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                _logger.LogWarning(ex, "MESSAGE: {GmailMessage}", ex.ErrorMessage);
                 throw;
             }
             catch (Exception ex)

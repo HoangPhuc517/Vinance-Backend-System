@@ -46,7 +46,7 @@
             catch (Exception ex)
             {
                 _unitOfWork.RollBack();
-                _logger.LogError(ex, "Failed to check user last access date. {Message}", ex.Message);
+                _logger.LogError(ex, "Failed to check user last access date. {GmailMessage}", ex.Message);
                 throw;
             }
         }

@@ -16,7 +16,7 @@ namespace ExpenseAssistant.Application.Handlers.Blogs
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Failed to upload blog image. {Message}", ex.Message);
+                Logger.LogError(ex, "Failed to upload blog image. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }

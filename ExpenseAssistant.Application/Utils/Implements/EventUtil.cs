@@ -43,7 +43,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to Check and Update Event Status. {Message}", ex.Message);
+                _logger.LogError(ex, "Failed to Check and Update Event Status. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }

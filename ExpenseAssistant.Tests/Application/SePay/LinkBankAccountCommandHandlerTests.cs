@@ -1,8 +1,4 @@
-using ExpenseAssistant.Application.Commands.SePay;
-using ExpenseAssistant.Application.DTOs.Requests.SePay;
-using ExpenseAssistant.Application.DTOs.Responses.SePay;
 using ExpenseAssistant.Application.Handlers.SePay;
-using FluentAssertions;
 
 namespace ExpenseAssistant.Tests.Application.SePay
 {

@@ -47,6 +47,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<IEventUtil, EventUtil>();
 			services.AddScoped<IPeriodicTransationUtil, PeriodicTransationUtil>();
 			services.AddScoped<IUserUtil, UserUtil>();
+			services.AddScoped<ITransactionHeuristicUtil, TransactionHeuristicUtil>();
             services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
             services.AddHttpClient<IFirebaseService, FirebaseService>();
 			services.AddScoped<IEventPublisher, EventPublisher>();
@@ -54,6 +55,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddScoped<ISavingGoalUtil, SavingGoalUtil>();
 			services.AddScoped<IMembershipUtil, MembershipUtil>();
 			services.AddScoped<IDebtUtil, DebtUtil>();
+			services.AddHttpClient<IGmailScannerService, GmailScannerService>();
             services.AddHostedService<BackgroundWorker>();
             services.AddSingleton<TimeProvider, ConfigurableTimeProvider>();
 
