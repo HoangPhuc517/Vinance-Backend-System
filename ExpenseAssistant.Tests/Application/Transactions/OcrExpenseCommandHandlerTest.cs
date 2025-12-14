@@ -1,8 +1,4 @@
-﻿using ExpenseAssistant.Application.Services;
-using ExpenseAssistant.Application.Utils.Interface;
-using ExpenseAssistant.Domain.Enums.Feature;
-
-namespace ExpenseAssistant.Tests.Application.Transactions
+﻿namespace ExpenseAssistant.Tests.Application.Transactions
 {
     public class OcrExpenseCommandHandlerTest : BaseTest
     {

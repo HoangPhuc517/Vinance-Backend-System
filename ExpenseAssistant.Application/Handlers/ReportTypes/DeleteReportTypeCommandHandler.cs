@@ -1,7 +1,4 @@
-﻿
-using Microsoft.Extensions.Logging;
-
-namespace ExpenseAssistant.Application.Handlers.ReportTypes
+﻿namespace ExpenseAssistant.Application.Handlers.ReportTypes
 {
     public class DeleteReportTypeCommandHandler : IRequestHandler<DeleteReportTypeCommand>
     {

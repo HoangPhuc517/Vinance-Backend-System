@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.Queries.Reports;
-
-namespace ExpenseAssistant.Tests.Application.Reports
+﻿namespace ExpenseAssistant.Tests.Application.Reports
 {
     public class ReportQueryHandlerTest : BaseTest
     {

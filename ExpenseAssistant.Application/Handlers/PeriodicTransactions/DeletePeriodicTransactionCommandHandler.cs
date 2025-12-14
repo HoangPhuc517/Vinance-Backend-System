@@ -1,5 +1,4 @@
-﻿
-namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
+﻿namespace ExpenseAssistant.Application.Handlers.PeriodicTransactions
 {
     public class DeletePeriodicTransactionCommandHandler : IRequestHandler<DeletePeriodicTransactionCommand>
     {

@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Application.Commands.Account;
-using ExpenseAssistant.Application.DTOs.Requests.Account;
-
-namespace ExpenseAssistant.Tests.Application.Account
+﻿namespace ExpenseAssistant.Tests.Application.Account
 {
     public class UpdateAccountCommandHandlerTest : BaseTest
     {

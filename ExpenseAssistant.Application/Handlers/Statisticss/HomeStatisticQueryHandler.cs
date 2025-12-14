@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Statistics;
-
-namespace ExpenseAssistant.Application.Handlers.Statisticss
+﻿namespace ExpenseAssistant.Application.Handlers.Statisticss
 {
     public class HomeStatisticQueryHandler : IRequestHandler<HomeStatisticQuery, HomeStatisticResponse>
     {

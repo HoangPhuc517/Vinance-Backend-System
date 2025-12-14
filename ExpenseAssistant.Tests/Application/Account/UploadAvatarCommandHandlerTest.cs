@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.Commands.Account;
-
-namespace ExpenseAssistant.Tests.Application.Account
+﻿namespace ExpenseAssistant.Tests.Application.Account
 {
     public class UploadAvatarCommandHandlerTest : BaseTest
     {
