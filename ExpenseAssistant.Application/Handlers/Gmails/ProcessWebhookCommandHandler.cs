@@ -129,7 +129,6 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 									transactionDate = DateTimeOffset.FromUnixTimeMilliseconds(ts);
 								}
 
-								// Luôn lưu ở UTC để phù hợp PostgreSQL timestamp with time zone
 								transactionDate = transactionDate.ToUniversalTime();
 
 								Guid? categoryId = null;
