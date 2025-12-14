@@ -10,6 +10,7 @@
 
             var loggerMock = new Mock<ILogger<EventUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
             return new EventUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
         }
 

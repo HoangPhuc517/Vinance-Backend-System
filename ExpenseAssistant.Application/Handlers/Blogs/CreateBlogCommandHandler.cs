@@ -24,8 +24,11 @@ namespace ExpenseAssistant.Application.Handlers.Blogs
             if (createBlogRequest.ThumbnailUrl != null)
             {
                 blog.ThumbnailUrl = await CloudinaryService.UploadImageAsync(createBlogRequest.ThumbnailUrl, null);
+            } else
+            {
+                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
             }
-            var newUrls = await CloudinaryService.ReplaceImageUrls(createBlogRequest.ContentHtml, createBlogRequest.ContentJson);
+                var newUrls = await CloudinaryService.ReplaceImageUrls(createBlogRequest.ContentHtml, createBlogRequest.ContentJson);
             foreach (var pair in newUrls)
             {
                 createBlogRequest.ContentHtml = createBlogRequest.ContentHtml.Replace(pair.Key, pair.Value);
@@ -42,6 +45,10 @@ namespace ExpenseAssistant.Application.Handlers.Blogs
                 {
                     blog.ContentJson = new JsonObject();
                 }
+            }
+            else
+            {
+                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
             }
             blog.ContentHtml = createBlogRequest.ContentHtml;
             try

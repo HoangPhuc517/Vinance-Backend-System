@@ -85,5 +85,36 @@
             Assert.Contains(result, r => r.Id == ads[0].Id);
             Assert.Contains(result, r => r.Id == ads[^1].Id);
         }
+
+        [Fact]
+        public async Task Handle_ShouldReturnEmpty_WhenAllAdsAreNotStarted()
+        {
+            // Arrange
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var ads = new List<Advertise>
+    {
+        AdvertiseFactory.CreateDefault(AdvertiseStatus.NotStarted.ToString()),
+        AdvertiseFactory.CreateDefault(AdvertiseStatus.NotStarted.ToString()),
+        AdvertiseFactory.CreateDefault(AdvertiseStatus.NotStarted.ToString())
+    };
+
+            await context.Advertises.AddRangeAsync(ads);
+            await context.SaveChangesAsync();
+
+            var handler = CreateHandler(context);
+            var query = new ShowAdsForUserQuery();
+
+            // Act
+            var result = await handler.Handle(query, CancellationToken.None);
+
+            // Assert
+            Assert.Empty(result);
+        }
+
     }
 }

@@ -110,6 +110,8 @@ namespace ExpenseAssistant.Tests.Application.EventMembers
             // 4. Kiểm tra tổng quát
             var totalExpense = result.TotalExpense;
             Assert.Equal(180000, totalExpense);
+            var averageExpense = result.AverageExpense;
+            Assert.Equal(45000, averageExpense);
 
             // 5. Kiểm tra Tình trạng từng thành viên và Giao dịch tối ưu (Dựa trên kết quả thuật toán đã tính: D->A 35K, C->A 20K, C->B 5K)
 
@@ -165,6 +167,212 @@ namespace ExpenseAssistant.Tests.Application.EventMembers
             var debtCToB = resultB.DebtList.FirstOrDefault(d => d.UserId == userCId);
             Assert.NotNull(debtCToB);
             Assert.Equal(-5000, debtCToB.Amount);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldThrowUnauthorized_WhenUserNotLoggedIn()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            // Arrange
+            var handler = CreateHandler(context, null);
+            var request = new CalculateMemberShareQuery(Guid.NewGuid());
+
+            // Act + Assert
+            var ex = await Assert.ThrowsAsync<BaseException>(() =>
+                handler.Handle(request, CancellationToken.None));
+
+            Assert.Equal(StatusCodes.Status401Unauthorized, ex.ErrorCode);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldThrowInvalidData_WhenEventNotFound()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            // Arrange
+            var handler = CreateHandler(context, Guid.NewGuid());
+            var request = new CalculateMemberShareQuery(Guid.NewGuid());
+
+            var ex = await Assert.ThrowsAsync<BaseException>(() =>
+                handler.Handle(request, CancellationToken.None));
+
+            Assert.Equal(StatusCodes.Status400BadRequest, ex.ErrorCode);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldReturnEmptyResponse_WhenEventHasNoMembers()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var eventId = Guid.NewGuid();
+
+            context.Events.Add(new Event { 
+                Id = eventId,
+                Note = "Test Split",
+                Amount = 0,
+            });
+            await context.SaveChangesAsync();
+
+            var handler = CreateHandler(context, Guid.NewGuid());
+
+            var result = await handler.Handle(new CalculateMemberShareQuery(eventId), CancellationToken.None);
+
+            Assert.Empty(result.Members);
+            Assert.Equal(0, result.TotalExpense);
+            Assert.Equal(0, result.AverageExpense);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldReturnZeroShare_WhenNoTransactions()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var eventId = Guid.NewGuid();
+            var uid = Guid.NewGuid();
+
+            context.Users.Add(UserFactory.CreateDefault(uid));
+
+            context.Events.Add(new Event
+            {
+                Id = eventId,
+                Note = "Test Split",
+                Amount = 0,
+                EventMembers = new List<EventMember>
+                {
+                    new EventMember { Id = Guid.NewGuid(), EventId = eventId, UserId = uid }
+                }
+            });
+
+            await context.SaveChangesAsync();
+
+            var handler = CreateHandler(context, uid);
+
+            var result = await handler.Handle(new CalculateMemberShareQuery(eventId), CancellationToken.None);
+
+            Assert.Single(result.Members);
+            Assert.Equal(0, result.TotalExpense);
+            Assert.Equal(0, result.AverageExpense);
+            Assert.Empty(result.Members[0].DebtList);
+        }
+
+        [Fact]
+        public async Task Handle_ShouldHaveNoDebts_WhenAllPaidEqually()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var eventId = Guid.NewGuid();
+
+            var u1 = Guid.NewGuid();
+            var u2 = Guid.NewGuid();
+            var u3 = Guid.NewGuid();
+
+            context.Users.AddRange(
+                UserFactory.CreateDefault(u1),
+                UserFactory.CreateDefault(u2),
+                UserFactory.CreateDefault(u3)
+            );
+
+            context.Events.Add(new Event
+            {
+                Id = eventId,
+                Note = "Test Split",
+                Amount = 0,
+                EventMembers =
+        {
+            new EventMember { UserId = u1, EventId = eventId },
+            new EventMember { UserId = u2, EventId = eventId },
+            new EventMember { UserId = u3, EventId = eventId },
+        }
+            });
+
+            context.Transactions.AddRange(
+                TransactionFactory.CreateDefault(u1, eventId, 10000),
+                TransactionFactory.CreateDefault(u2, eventId, 10000),
+                TransactionFactory.CreateDefault(u3, eventId, 10000)
+            );
+
+            await context.SaveChangesAsync();
+
+            var handler = CreateHandler(context, u1);
+            var result = await handler.Handle(new CalculateMemberShareQuery(eventId), CancellationToken.None);
+
+            Assert.All(result.Members, m => Assert.Empty(m.DebtList));
+        }
+
+        [Fact]
+        public async Task Handle_ShouldSplitEvenly_WhenOnePersonPaysAll()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var eventId = Guid.NewGuid();
+
+            var a = Guid.NewGuid();
+            var b = Guid.NewGuid();
+            var c = Guid.NewGuid();
+
+            context.Users.AddRange(
+                UserFactory.CreateDefault(a),
+                UserFactory.CreateDefault(b),
+                UserFactory.CreateDefault(c)
+            );
+
+            context.Events.Add(new Event
+            {
+                Id = eventId,
+                Note = "Test Split",
+                Amount = 0,
+                EventMembers =
+                {
+                    new EventMember { UserId = a, EventId = eventId },
+                    new EventMember { UserId = b, EventId = eventId },
+                    new EventMember { UserId = c, EventId = eventId }
+                }
+            });
+
+            var tran = TransactionFactory.CreateDefault(a, Guid.NewGuid(), 90000);
+            tran.EventId = eventId;
+
+            context.Transactions.Add(tran);
+
+            await context.SaveChangesAsync();
+
+            var handler = CreateHandler(context, a);
+            var result = await handler.Handle(new CalculateMemberShareQuery(eventId), CancellationToken.None);
+
+            var avg = 30000;
+
+            var memberB = result.Members.First(x => x.UserId == b);
+            var memberC = result.Members.First(x => x.UserId == c);
+
+            Assert.Equal(avg, result.AverageExpense);
+
+            Assert.Single(memberB.DebtList);
+            Assert.Single(memberC.DebtList);
         }
     }
 }

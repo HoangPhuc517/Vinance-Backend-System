@@ -152,3 +152,6 @@ global using System.IdentityModel.Tokens.Jwt;
 global using ExpenseAssistant.Application.Mappers;
 global using ExpenseAssistant.Domain.Enums.Feature;
 global using Microsoft.Extensions.Logging.Abstractions;
+global using ExpenseAssistant.Application.Commands.EventMember;
+global using ExpenseAssistant.Application.Handlers.EventMembers;
+global using ExpenseAssistant.Application.Queries.EventMember;

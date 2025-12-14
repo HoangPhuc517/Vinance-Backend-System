@@ -19,7 +19,9 @@
             if (userId == null) throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
             var existingEvent = await _unitOfWork.GetRepository<Event>()
-                .Entities.FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue)
+                .Entities
+                .Include(e => e.EventMembers)
+                .FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             var existingMember = await _unitOfWork.GetRepository<EventMember>()
@@ -39,7 +41,14 @@
                     EventId = existingEvent.Id,
                 };
 
-                if (!existingEvent.EventMembers.Any())
+                var hasAnyMember = await _unitOfWork.GetRepository<EventMember>()
+                    .Entities
+                    .AnyAsync(s =>
+                        s.EventId == existingEvent.Id &&
+                        !s.DeletedTime.HasValue,
+                        cancellationToken);
+
+                if (!hasAnyMember)
                 {
                     var eventOwner = new EventMember
                     {
@@ -49,6 +58,7 @@
                     };
                     await _unitOfWork.GetRepository<EventMember>().InsertAsync(eventOwner);
                 }
+
 
                 await _unitOfWork.GetRepository<EventMember>().InsertAsync(eventMember);
                 await _unitOfWork.SaveAsync();

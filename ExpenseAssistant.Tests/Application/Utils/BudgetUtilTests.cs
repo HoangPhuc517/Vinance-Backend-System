@@ -13,6 +13,7 @@ namespace ExpenseAssistant.Tests.Application.Utils
 
             var loggerMock = new Mock<ILogger<BudgetUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
             return new BudgetUtil(loggerMock.Object, uowMock.Object, timeProviderMock.Object);
         }
 

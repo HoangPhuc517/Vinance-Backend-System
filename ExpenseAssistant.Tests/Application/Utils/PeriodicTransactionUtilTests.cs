@@ -40,6 +40,7 @@
             unitOfWorkMock.Setup(u => u.RollBack());
             unitOfWorkMock.Setup(u => u.SaveAsync()).Returns(Task.CompletedTask);
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
 
             var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object);
 
