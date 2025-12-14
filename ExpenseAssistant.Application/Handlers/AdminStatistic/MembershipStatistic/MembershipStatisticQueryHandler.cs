@@ -1,6 +1,4 @@
-﻿using System.Linq.Expressions;
-
-namespace ExpenseAssistant.Application.Handlers.AdminStatistic.MembershipStatistic
+﻿namespace ExpenseAssistant.Application.Handlers.AdminStatistic.MembershipStatistic
 {
     public class MembershipStatisticQueryHandler : IRequestHandler<MembershipStatisticQuery, BasePaginatedList<MembershipStatisticResponse>>
     {

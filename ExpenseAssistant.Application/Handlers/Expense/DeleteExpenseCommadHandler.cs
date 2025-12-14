@@ -68,7 +68,7 @@
                                     ? BalanceEnum.Minus
                                     : BalanceEnum.Plus; 
 
-                await _balanceUtil.AdjustBalanceAsync(userId.Value, amount, balanceAction);
+                await _balanceUtil.AdjustBalanceForWalletAsync(expense.WalletId, amount, balanceAction);
 
 
                 expense.UpdateIsDeleted(true, expense.UserId.ToString());

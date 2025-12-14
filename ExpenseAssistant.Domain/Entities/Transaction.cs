@@ -14,12 +14,14 @@ namespace ExpenseAssistant.Domain.Entities
 		public Guid? SavingGoalId { get; set; }
 		public Guid? EventId { get; set; }
 		public Guid? DebtId { get; set; }
+		public Guid WalletId { get; set; }
 
         public User User { get; set; } = null!;
 		public SavingGoal? SavingGoal { get; set; }
 		public Event? Event { get; set; }
 		public Invoice? Invoice { get; set; }
 		public Debt? Debt { get; set; }
+		public Wallet Wallet { get; set; }
 
         public void MarkCreated()
         {

@@ -117,5 +117,11 @@ namespace ExpenseAssistant.Domain.Stores
         #region Debt Error
         public const string ErrorMessageUpdateDebtAmount = "Số tiền không thể nhỏ hơn tổng tiền đã trả!";
         #endregion
+
+        #region Wallet Error
+		public const string ErrorMessageWalletTypeNameExisted = "Tên WalletType này đã được tồn tại.";
+		public const string ErrorMessageBankWalletExisted = "Ngân hàng này đã có ví được tạo.";
+		public const string ErrorMessageWalletOfTypeExisted = "Ví loại này đã được tạo.";
+        #endregion
     }
 }

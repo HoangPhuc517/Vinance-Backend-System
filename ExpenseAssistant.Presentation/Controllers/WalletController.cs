@@ -1,0 +1,74 @@
+﻿namespace ExpenseAssistant.Presentation.Controllers
+{
+    [Route("api/wallet")]
+    [ApiController]
+    [Authorize]
+    public class WalletController(ISender sender) : ControllerBase
+    {
+        [HttpGet]
+        public async Task<ActionResult<List<WalletResponse>>> GetWallets(Guid? id, bool sortDesByCreatTime)
+        {
+            var query = new WalletQuery(id, sortDesByCreatTime);
+            var result = await sender.Send(query);
+            return Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateWallet([FromBody] WalletRequest walletRequest)
+        {
+            var command = new CreateWalletCommand(walletRequest);
+            await sender.Send(command);
+            return Ok();
+        }
+        [HttpPut]
+        public async Task<IActionResult> UpdateWallet(Guid id, [FromBody] WalletRequest walletRequest)
+        {
+            var command = new UpdateWalletCommand(id, walletRequest);
+            await sender.Send(command);
+            return Ok();
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> DeleteWallet(Guid id)
+        {
+            var command = new DeleteWalletCommand(id);
+            await sender.Send(command);
+            return Ok();
+        }
+
+        [HttpGet("types")]
+        public async Task<ActionResult<List<WalletTypeResponse>>> GetWalletTypes()
+        {
+            var query = new WalletTypeQuery();
+            var result = await sender.Send(query);
+            return Ok(result);
+        }
+
+        [HttpPost("type")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> CreateWalletType([FromBody] WalletTypeRequest walletTypeRequest)
+        {
+            var command = new CreateWalletTypeCommand(walletTypeRequest);
+            await sender.Send(command);
+            return Ok();
+        }
+
+        [HttpPut("type")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateWalletType(Guid id, [FromBody] WalletTypeRequest walletTypeRequest)
+        {
+            var command = new UpdateWalletTypeCommand(id, walletTypeRequest);
+            await sender.Send(command);
+            return Ok();
+        }
+
+        [HttpDelete("type")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteWalletType(Guid id)
+        {
+            var command = new DeleteWalletTypeCommand(id);
+            await sender.Send(command);
+            return Ok();
+        }
+    }
+}

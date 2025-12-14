@@ -45,11 +45,11 @@
 
                 if (updateRequest.Amount < transaction.Amount)
                 {
-                    await BalanceUtil.AdjustBalanceAsync(userId.Value, transaction.Amount - updateRequest.Amount, BalanceEnum.Plus);
+                    await BalanceUtil.AdjustBalanceForWalletAsync(transaction.WalletId, transaction.Amount - updateRequest.Amount, BalanceEnum.Plus);
                 }
                 else
                 {
-                    await BalanceUtil.AdjustBalanceAsync(userId.Value, updateRequest.Amount - transaction.Amount, BalanceEnum.Minus);
+                    await BalanceUtil.AdjustBalanceForWalletAsync(transaction.WalletId, updateRequest.Amount - transaction.Amount, BalanceEnum.Minus);
                 }
             }
 

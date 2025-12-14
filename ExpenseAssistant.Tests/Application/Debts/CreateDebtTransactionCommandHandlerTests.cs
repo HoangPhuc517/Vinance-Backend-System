@@ -13,7 +13,7 @@
             userService.Setup(u => u.GetUserId()).Returns(userId);
 
             var balanceUtil = balanceUtilMock ?? MockingHelper.CreateMock<IBalanceUtil>();
-            balanceUtil.Setup(b => b.AdjustBalanceAsync(It.IsAny<Guid>(), It.IsAny<decimal>(), It.IsAny<BalanceEnum>()))
+            balanceUtil.Setup(b => b.AdjustBalanceForWalletAsync(It.IsAny<Guid>(), It.IsAny<decimal>(), It.IsAny<BalanceEnum>()))
                        .Returns(Task.CompletedTask);
 
             var uowMock = MockingHelper.CreateMock<IUnitOfWork>();
