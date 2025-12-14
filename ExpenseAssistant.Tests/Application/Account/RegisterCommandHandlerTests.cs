@@ -111,6 +111,26 @@ public class RegisterCommandHandlerTests
             .Setup(x => x.Users)
             .Returns(context.Users);
 
+        // Add basic subscription to in-memory database
+        var basicSubscription = new Subscription
+        {
+            Id = Guid.NewGuid(),
+            Price = 0,
+            IsActive = true,
+            DeletedTime = null
+        };
+        context.Subscriptions.Add(basicSubscription);
+        await context.SaveChangesAsync();
+
+        // Setup UnitOfWork to use real repositories with in-memory database
+        _unitOfWorkMock
+            .Setup(x => x.GetRepository<Subscription>())
+            .Returns(new GenericRepository<Subscription>(context));
+
+        _unitOfWorkMock
+            .Setup(x => x.GetRepository<Membership>())
+            .Returns(new GenericRepository<Membership>(context));
+
         // Config system defaults
         _configSystemMock
             .Setup(x => x.GetAsync<bool>("LockoutEnabled", true))
@@ -148,7 +168,7 @@ public class RegisterCommandHandlerTests
 
         _unitOfWorkMock
             .Setup(x => x.SaveAsync())
-            .Returns(Task.CompletedTask);
+            .Returns(async () => await context.SaveChangesAsync());
 
         var handler = CreateHandler();
 

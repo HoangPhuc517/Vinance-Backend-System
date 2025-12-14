@@ -1,8 +1,4 @@
-using ExpenseAssistant.Application.Queries.SavingGoals;
 using ExpenseAssistant.Application.Handlers.SavingGoals;
-using ExpenseAssistant.Application.DTOs.Commons;
-using ExpenseAssistant.Application.DTOs.Requests.SavingGoals;
-using ExpenseAssistant.Domain.Enums.SavingGoal;
 
 namespace ExpenseAssistant.Tests.Application.SavingGoals
 {

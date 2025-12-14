@@ -95,7 +95,6 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 					throw new BaseException(StatusCodes.Status404NotFound, "Người dùng không tồn tại.");
 				}
 
-				// Vô hiệu hóa tất cả membership active cũ của user
 				var activeMemberships = await _unitOfWork.GetRepository<Membership>()
 					.Entities
 					.Where(m => m.UserId == mapping.UserId 
