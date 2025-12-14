@@ -133,7 +133,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                                                                         ? BalanceEnum.Plus
                                                                         : BalanceEnum.Minus;
 
-                await _balanceUtil.AdjustBalanceAsync(userId.Value, param.Amount, balanceAction);
+                await _balanceUtil.AdjustBalanceForWalletAsync(param.WalletId, param.Amount, balanceAction);
 
                 await _unitOfWork.GetRepository<Transaction>().InsertAsync(expense);
 

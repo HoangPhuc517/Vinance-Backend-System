@@ -46,6 +46,8 @@ namespace ExpenseAssistant.Tests.Base
             Context.RemoveRange(Context.Events);
             Context.RemoveRange(Context.Debts);
             Context.RemoveRange(Context.PeriodicTransactions);
+            Context.RemoveRange(Context.Gmails);
+            Context.RemoveRange(Context.GmailMessages);
             await Context.SaveChangesAsync();
             Context.ChangeTracker.Clear();
         }

@@ -38,6 +38,11 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                .HasForeignKey(t => t.DebtId)
                .OnDelete(DeleteBehavior.SetNull);
 
+            builder.HasOne(t => t.Wallet)
+                .WithMany(t => t.Transactions)
+                .HasForeignKey(t => t.WalletId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             builder.Property(t => t.CategoryId)
                 .IsRequired();
 
