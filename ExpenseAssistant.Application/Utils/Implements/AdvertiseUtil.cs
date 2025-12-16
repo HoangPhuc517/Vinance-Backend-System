@@ -41,7 +41,7 @@
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to Check and Update Advertise Status. {Message}", ex.Message);
+                _logger.LogError(ex, "Failed to Check and Update Advertise Status. {GmailMessage}", ex.Message);
                 throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
             }
         }

@@ -1,6 +1,3 @@
-using ExpenseAssistant.Application.Commands.Payments;
-using ExpenseAssistant.Application.DTOs.Requests.PayOS;
-using ExpenseAssistant.Application.DTOs.Responses.PayOS;
 using ExpenseAssistant.Application.Handlers.Payments;
 using Microsoft.Extensions.Caching.Memory;
 

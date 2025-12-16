@@ -21,7 +21,7 @@
             // Mock BalanceUtil
             var balanceUtil = MockingHelper.CreateMock<IBalanceUtil>();
             balanceUtil
-                .Setup(b => b.AdjustBalanceAsync(userId, It.IsAny<decimal>(), It.IsAny<BalanceEnum>()))
+                .Setup(b => b.AdjustBalanceForWalletAsync(Guid.NewGuid(), It.IsAny<decimal>(), It.IsAny<BalanceEnum>()))
                 .Returns(Task.CompletedTask);
 
             var logger = MockingHelper.CreateMock<ILogger<CreateDebtCommandHandler>>();
@@ -58,7 +58,8 @@
                 Owner = "John",
                 Note = "Test debt",
                 TransactionDate = DateTimeOffset.UtcNow,
-                EstimateDate = DateTimeOffset.UtcNow.AddDays(5)
+                EstimateDate = DateTimeOffset.UtcNow.AddDays(5),
+                WalletId = Guid.NewGuid()
             };
 
             var command = new CreateDebtCommand(request);
@@ -81,7 +82,7 @@
             Assert.Equal(category.Id, transaction.CategoryId);
             Assert.Equal("Test debt", transaction.Note);
 
-            balanceUtil.Verify(b => b.AdjustBalanceAsync(userId, 100000, BalanceEnum.Plus), Times.Once);
+            balanceUtil.Verify(b => b.AdjustBalanceForWalletAsync(request.WalletId, 100000, BalanceEnum.Plus), Times.Once);
         }
 
         [Fact]

@@ -50,7 +50,7 @@
             }
             catch (BaseException ex)
             {
-                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                _logger.LogWarning(ex, "MESSAGE: {GmailMessage}", ex.ErrorMessage);
                 if (link != null)
                 {
                     await _cloudinaryService.DeleteFileAsync(link);

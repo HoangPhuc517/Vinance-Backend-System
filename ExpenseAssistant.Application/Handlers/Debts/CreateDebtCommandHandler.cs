@@ -1,6 +1,6 @@
 ﻿namespace ExpenseAssistant.Application.Handlers.Debts
 {
-    public class CreateDebtCommandHandler(ILogger<CreateDebtCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IBalanceUtil balanceUtil) : IRequestHandler<CreateDebtCommand, Guid>
+	public class CreateDebtCommandHandler(ILogger<CreateDebtCommandHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService, IBalanceUtil balanceUtil) : IRequestHandler<CreateDebtCommand, Guid>
     {
         private ILogger<CreateDebtCommandHandler> Logger => logger;
         private IUserContextService UserContextService => userContextService;
@@ -41,6 +41,7 @@
                 CategoryId = param.CategoryId,
                 TransactionDate = param.TransactionDate.ToUniversalTime(),
                 DebtId = debt.Id,
+                WalletId = param.WalletId,
             };
 
             debt.TransactionId = transaction.Id;
@@ -52,7 +53,7 @@
             UnitOfWork.BeginTransaction();
             try
             {
-                await BalanceUtil.AdjustBalanceAsync(userId.Value, param.Amount, balanceAction);
+                await BalanceUtil.AdjustBalanceForWalletAsync(param.WalletId, param.Amount, balanceAction);
 
                 await UnitOfWork.GetRepository<Debt>().InsertAsync(debt);
 

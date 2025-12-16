@@ -1,6 +1,4 @@
-﻿using System.Linq.Expressions;
-
-namespace ExpenseAssistant.Application.Handlers.AdminStatistic.MembershipStatistic
+﻿namespace ExpenseAssistant.Application.Handlers.AdminStatistic.MembershipStatistic
 {
     public class MembershipStatisticQueryHandler : IRequestHandler<MembershipStatisticQuery, BasePaginatedList<MembershipStatisticResponse>>
     {
@@ -48,7 +46,7 @@ namespace ExpenseAssistant.Application.Handlers.AdminStatistic.MembershipStatist
             }
             catch (BaseException ex)
             {
-                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                _logger.LogWarning(ex, "MESSAGE: {GmailMessage}", ex.ErrorMessage);
                 throw;
             }
             catch (Exception ex)

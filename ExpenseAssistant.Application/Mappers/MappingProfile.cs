@@ -237,6 +237,10 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Wallet, WalletResponse>();
             CreateMap<Bank, BankWalletResponse>();
             #endregion
+
+            #region Bank Mappings
+            CreateMap<Bank, BankResponse>();
+            #endregion
         }
     }
 }

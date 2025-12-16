@@ -214,7 +214,7 @@
             }
             catch (BaseException ex)
             {
-                _logger.LogWarning( ex, "MESSAGE: {Message}", ex.Message);
+                _logger.LogWarning( ex, "MESSAGE: {GmailMessage}", ex.Message);
                 throw;
             }
             catch (Exception ex)

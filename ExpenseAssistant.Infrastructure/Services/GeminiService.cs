@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.DTOs.Requests.Expense;
+using ExpenseAssistant.Application.DTOs.Responses.Gmail;
 
 namespace ExpenseAssistant.Infrastructure.Services
 {
@@ -167,6 +168,164 @@ LƯU Ý QUAN TRỌNG:
 			}
 
 			return combinedText;
+		}
+
+		public async Task<InvoiceClassificationResponse> ClassifyInvoiceAsync(string subject, string snippet, string? body = null, List<CategoryDefine>? categories = null)
+		{
+			var currentDate = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+
+			string instruction = $@"Bạn là chuyên gia phân loại email. Nhiệm vụ của bạn là xác định xem email có phải là hóa đơn (invoice), biên lai (receipt), hay thông báo thanh toán không.
+
+Các dấu hiệu email là hóa đơn/biên lai:
+- Tiêu đề chứa từ khóa: hóa đơn, invoice, receipt, biên lai, thanh toán, payment, order, đơn hàng
+- Nội dung chứa thông tin: số tiền, tổng tiền, total, amount, giá trị, VAT, thuế
+- Có thông tin về giao dịch mua bán, thanh toán
+- Có mã đơn hàng, mã giao dịch
+- Đến từ các nhà cung cấp dịch vụ, cửa hàng, siêu thị, ứng dụng thanh toán
+
+Ngày hiện tại (UTC) là: {currentDate}. Nếu không xác định được ngày giao dịch trong email, hãy dùng ngày hiện tại (UTC).
+
+Trả về JSON với format:
+{{
+  ""isInvoice"": true/false,
+  ""confidence"": 0.0-1.0 (độ tin cậy),
+  ""reason"": ""Lý do phân loại"",
+  ""amount"": number (số tiền nếu tìm thấy, nếu không để null),
+  ""note"": ""ghi chú ngắn gọn về giao dịch (nếu có)"",
+  ""categoryId"": ""GUID của category nếu map được từ danh sách category cung cấp"",
+  ""transactionDate"": ""Ngày giao dịch (ISO 8601), nếu không có thì trả null""
+}}";
+
+			if (categories != null && categories.Count > 0)
+			{
+				var catLines = string.Join("\n", categories.Select(c => $"- {c.Name} (ID: {c.Id})"));
+				instruction += $"\n\nDanh sách category khả dụng (name - ID):\n{catLines}\nHãy chọn đúng ID từ danh sách này nếu xác định được.";
+			}
+
+			var emailContent = $"Tiêu đề: {subject}\n\nTóm tắt: {snippet}";
+			if (!string.IsNullOrEmpty(body))
+			{
+				var bodyPreview = body.Length > 1000 ? body.Substring(0, 1000) + "..." : body;
+				emailContent += $"\n\nNội dung: {bodyPreview}";
+			}
+
+			var prompt = instruction + "\n\n" + emailContent;
+
+			var requestBody = new
+			{
+				contents = new[]
+				{
+					new
+					{
+						role = "user",
+						parts = new[]
+						{
+							new { text = prompt }
+						}
+					}
+				},
+				generationConfig = new
+				{
+					responseMimeType = "application/json",
+					responseSchema = new
+					{
+						type = "object",
+						properties = new
+						{
+							isInvoice = new
+							{
+								type = "boolean",
+								description = "true nếu email là hóa đơn/biên lai, false nếu không phải"
+							},
+							confidence = new
+							{
+								type = "number",
+								description = "Độ tin cậy từ 0.0 đến 1.0"
+							},
+							reason = new
+							{
+								type = "string",
+								description = "Lý do phân loại"
+							},
+							amount = new
+							{
+								type = "number",
+								description = "Số tiền giao dịch nếu tìm thấy, nếu không để null"
+							},
+							note = new
+							{
+								type = "string",
+								description = "Ghi chú ngắn gọn về giao dịch (nếu có), ví dụ thương hiệu hoặc mô tả"
+							},
+							categoryId = new
+							{
+								type = "string",
+								description = "GUID của category từ danh sách cung cấp"
+							},
+							transactionDate = new
+							{
+								type = "string",
+								format = "date-time",
+								description = "Ngày giao dịch (ISO 8601), nếu không có thì để null"
+							}
+						},
+						required = new[] { "isInvoice", "confidence", "reason" }
+					}
+				}
+			};
+
+			var requestJson = JsonSerializer.Serialize(requestBody);
+			var url = $"{_geminiOptions.BaseAddress}/{_geminiOptions.ModelId}:{_geminiOptions.Endpoint}?key={_geminiOptions.ApiKey}";
+
+			var response = await _httpClient.PostAsync(url, new StringContent(requestJson, Encoding.UTF8, "application/json"));
+			var json = await response.Content.ReadAsStringAsync();
+
+			if (!response.IsSuccessStatusCode)
+			{
+				throw new BaseException(StatusCodes.Status400BadRequest, $"Gemini API Error: {response.StatusCode}\n{json}");
+			}
+
+			var root = JsonNode.Parse(json);
+			string combinedText = string.Empty;
+			var candidatesNode = root?["candidates"] as JsonArray;
+			if (candidatesNode != null && candidatesNode.Count > 0)
+			{
+				var first = candidatesNode[0];
+				var candidateContent = first?["content"];
+				var parts = candidateContent?["parts"] as JsonArray;
+				if (parts != null)
+				{
+					var sbParts = new StringBuilder();
+					foreach (var p in parts)
+					{
+						var t = p?["text"]?.ToString();
+						if (!string.IsNullOrEmpty(t)) sbParts.Append(t);
+					}
+					combinedText = sbParts.ToString();
+				}
+			}
+
+			if (string.IsNullOrEmpty(combinedText))
+			{
+				return new InvoiceClassificationResponse
+				{
+					IsInvoice = false,
+					Confidence = 0.0,
+					Reason = "Không thể phân tích email"
+				};
+			}
+
+			var classification = JsonSerializer.Deserialize<InvoiceClassificationResponse>(combinedText, new JsonSerializerOptions
+			{
+				PropertyNameCaseInsensitive = true
+			});
+
+			return classification ?? new InvoiceClassificationResponse
+			{
+				IsInvoice = false,
+				Confidence = 0.0,
+				Reason = "Không thể phân tích kết quả"
+			};
 		}
 	}
 }

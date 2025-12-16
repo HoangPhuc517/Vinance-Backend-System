@@ -2,7 +2,7 @@
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
-    public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand, Guid>
+	public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand, Guid>
     {
         private readonly ILogger<CreateExpenseCommandHandler> _logger;
         private readonly IUserContextService _userContextService;
@@ -152,7 +152,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             catch (BaseException ex)
             {
                 _unitOfWork.RollBack();
-                _logger.LogWarning(ex, "MESSAGE: {Message}", ex.ErrorMessage);
+                _logger.LogWarning(ex, "MESSAGE: {GmailMessage}", ex.ErrorMessage);
                 throw;
             }
             catch (Exception ex)
