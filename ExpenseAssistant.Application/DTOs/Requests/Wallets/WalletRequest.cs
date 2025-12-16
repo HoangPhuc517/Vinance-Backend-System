@@ -2,7 +2,7 @@
 {
     public class WalletRequest
     {
-        public decimal Balance { get; set; } = 0;
+        public string Name { get; set; }
         public Guid WalletTypeId { get; set; }
         public Guid? BankId { get; set; }
     }

@@ -14,7 +14,8 @@
     "LastUpdatedTime": "2024-10-15T12:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-fffffffffff2",
@@ -31,7 +32,8 @@
     "LastUpdatedTime": "2024-10-01T08:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-fffffffffff3",
@@ -48,7 +50,8 @@
     "LastUpdatedTime": "2024-10-16T07:30:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-fffffffffff4",
@@ -65,7 +68,8 @@
     "LastUpdatedTime": "2024-10-14T15:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-fffffffffff5",
@@ -82,7 +86,8 @@
     "LastUpdatedTime": "2024-10-01T09:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-fffffffffff6",
@@ -99,7 +104,8 @@
     "LastUpdatedTime": "2024-10-15T10:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-fffffffffff7",
@@ -116,7 +122,8 @@
     "LastUpdatedTime": "2024-10-25T14:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-fffffffffff8",
@@ -133,7 +140,8 @@
     "LastUpdatedTime": "2024-10-10T11:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-fffffffffff9",
@@ -150,7 +158,8 @@
     "LastUpdatedTime": "2024-10-05T09:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-ffffffffff10",
@@ -167,7 +176,8 @@
     "LastUpdatedTime": "2024-10-01T10:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8"
   }
 ]
 

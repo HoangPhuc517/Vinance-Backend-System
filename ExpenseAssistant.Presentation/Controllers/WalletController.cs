@@ -6,9 +6,9 @@
     public class WalletController(ISender sender) : ControllerBase
     {
         [HttpGet]
-        public async Task<ActionResult<List<WalletResponse>>> GetWallets(Guid? id, bool sortDesByCreatTime)
+        public async Task<ActionResult<List<WalletResponse>>> GetWallets([FromQuery] GetWalletRequest request)
         {
-            var query = new WalletQuery(id, sortDesByCreatTime);
+            var query = new WalletQuery(request);
             var result = await sender.Send(query);
             return Ok(result);
         }
@@ -37,9 +37,9 @@
         }
 
         [HttpGet("types")]
-        public async Task<ActionResult<List<WalletTypeResponse>>> GetWalletTypes()
+        public async Task<ActionResult<List<WalletTypeResponse>>> GetWalletTypes(string? code)
         {
-            var query = new WalletTypeQuery();
+            var query = new WalletTypeQuery(code);
             var result = await sender.Send(query);
             return Ok(result);
         }

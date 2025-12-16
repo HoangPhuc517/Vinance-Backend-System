@@ -122,6 +122,10 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageWalletTypeNameExisted = "Tên WalletType này đã được tồn tại.";
 		public const string ErrorMessageBankWalletExisted = "Ngân hàng này đã có ví được tạo.";
 		public const string ErrorMessageWalletOfTypeExisted = "Ví loại này đã được tạo.";
+		public const string ErrorMessageWalletNameExisted = "Tên ví này đã được sử dụng.";
+		public const string ErrorMessageCannotRemoveBankFromWallet = "Không thể xóa ngân hàng khỏi ví.";
+		public const string ErrorMessageCashWalletCannotHaveBank = "Ví tiền mặt không thể có ngân hàng.";
+		public const string ErrorMessageBankWalletMustHaveBank = "Tất cả loại ví không phải ví tiền mặt phải có ngân hàng.";
         #endregion
     }
 }

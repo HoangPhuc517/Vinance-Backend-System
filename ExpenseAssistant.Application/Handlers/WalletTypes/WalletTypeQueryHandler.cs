@@ -20,9 +20,11 @@ namespace ExpenseAssistant.Application.Handlers.WalletTypes
             {
                 var walletTypes = await _unitOfWork.GetRepository<WalletType>()
                                                    .Entities
-                                                   .Where(_ => !_.DeletedTime.HasValue)
+                                                   .Where(_ => !_.DeletedTime.HasValue &&
+                                                               (request.Code == null || _.Code == request.Code))
                                                    .AsNoTracking()
                                                    .ToListAsync(cancellationToken);
+
 
                 var walletTypeResponses = _mapper.Map<List<WalletTypeResponse>>(walletTypes);
 

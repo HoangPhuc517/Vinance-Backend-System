@@ -46,6 +46,7 @@ namespace ExpenseAssistant.Application.Handlers.WalletTypes
                 walletType.Name = request.WalletTypeRequest.Name;
                 walletType.Description = request.WalletTypeRequest.Description;
                 walletType.Icon = request.WalletTypeRequest.Icon;
+                walletType.Code = request.WalletTypeRequest.Code;
 
                 walletType.UpdateModifiedProperties(null, null);
 

@@ -31,10 +31,10 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 		SeedEntity(context, context.Budgets, "budget.json");
 		SeedEntity(context, context.Debts, "debt.json");
 		SeedEntity(context, context.Events, "event.json");
-		SeedEntity(context, context.Transactions, "transaction.json");
 		SeedEntity(context, context.PeriodicTransactions, "periodictransaction.json");
         SeedEntity(context, context.WalletTypes, "wallettype.json");
         SeedEntity(context, context.Wallets, "wallet.json");
+		SeedEntity(context, context.Transactions, "transaction.json");
 		SeedInvoices(context);
 		SeedBlogs(context);
 		SeedEntity(context, context.Reports, "report.json");

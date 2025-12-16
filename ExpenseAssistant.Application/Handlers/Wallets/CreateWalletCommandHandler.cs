@@ -30,25 +30,43 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
+                var checkNameExists = await _unitOfWork.GetRepository<Wallet>()
+                                             .Entities
+                                             .AnyAsync(w => w.Name.ToLower() == request.WalletRequest.Name.ToLower()
+                                                          && w.UserId == userId
+                                                          && !w.DeletedTime.HasValue,
+                                                       cancellationToken);
+
+                if (checkNameExists)
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageWalletNameExisted);
+                }
+
                 if (request.WalletRequest.BankId.HasValue)
                 {
                     var walletExists = await _unitOfWork.GetRepository<Wallet>()
                         .Entities
-                        .AnyAsync(w => w.BankId == request.WalletRequest.BankId 
-                                    && w.UserId == userId.Value, 
+                        .AnyAsync(w => w.BankId == request.WalletRequest.BankId
+                                    && !w.IsDeleted,
                                   cancellationToken);
                     if (walletExists) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletExisted);
-                }
 
-                var checkWalletTypeExists = await _unitOfWork.GetRepository<Wallet>()
-                                                             .Entities
-                                                             .AnyAsync(wt => wt.WalletTypeId == request.WalletRequest.WalletTypeId
-                                                                          && wt.UserId == userId
-                                                                          && !wt.DeletedTime.HasValue,
-                                                                       cancellationToken);
-                if (checkWalletTypeExists)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageWalletOfTypeExisted);
+                    var walletType = await _unitOfWork.GetRepository<WalletType>()
+                        .Entities
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(wt => wt.Id == request.WalletRequest.WalletTypeId
+                                                && !wt.IsDeleted,
+                                              cancellationToken);
+                    if (walletType != null)
+                    {
+                        if (walletType.Code.Equals("CASH") && request.WalletRequest.BankId.HasValue)
+                        {
+                            throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletCannotHaveBank);
+                        }
+                        if (!walletType.Code.Equals("CASH") && !request.WalletRequest.BankId.HasValue)
+                        {
+                            throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletMustHaveBank);
+                        }
                 }
 
                 var wallet = _mapper.Map<Wallet>(request.WalletRequest);
