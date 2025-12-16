@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Queries.SavingGoals;
-using ExpenseAssistant.Domain.Enums.SavingGoal;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {
@@ -24,23 +23,16 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 			{
 				var userId = _userContextService.GetUserId();
 
-				var hasBankAccount = await _unitOfWork.GetRepository<Bank>()
-				.Entities
-				.AnyAsync(b => b.UserId == userId);
-
-				if (!hasBankAccount)
-				{
-					throw new BaseException(StatusCodes.Status400BadRequest, "Vui lòng liên kết tài khoản ngân hàng.");
-				}
 
 				var filter = request.Filter;
+				var now = DateTimeHelper.ParseToUtc(DateTimeOffset.UtcNow.ToString("dd/MM/yyyy"));
 				var savingGoals = await _unitOfWork.GetRepository<SavingGoal>().GetPaginationWithIncludesAsync(
 					predicate: sg => sg.UserId == userId 
 						&& (filter.TimeType == null 
-							|| (filter.TimeType == TimeType.Current && sg.EndDate > DateTimeOffset.UtcNow)
-							|| (filter.TimeType == TimeType.Past && sg.EndDate < DateTimeOffset.UtcNow))
+							|| (filter.TimeType == TimeType.Current && sg.EndDate > now!.Value)
+							|| (filter.TimeType == TimeType.Past && sg.EndDate < now!.Value))
 						&& (filter.Status == null || sg.Status == filter.Status.ToString()),
-					includes: sg => sg.Include(s => s.SavingType),
+					includes: sg => sg.Include(s => s.SavingType).Include(s => s.Wallet).ThenInclude(w => w.Bank),
 					pageIndex: filter.PageIndex,
 					pageSize: filter.PageSize,
 					orderBy: sg => sg.CreatedTime,

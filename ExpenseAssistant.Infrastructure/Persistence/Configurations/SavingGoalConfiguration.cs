@@ -34,7 +34,12 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
                 .HasForeignKey(sg => sg.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasOne(sg => sg.SavingType)
+			builder.HasOne(sg => sg.Wallet)
+			   .WithMany(sg => sg.SavingGoals)
+			   .HasForeignKey(sg => sg.WalletId)
+			   .OnDelete(DeleteBehavior.Cascade);
+
+			builder.HasOne(sg => sg.SavingType)
                 .WithMany(sg => sg.SavingGoals)
                 .HasForeignKey(sg => sg.SavingTypeId)
                 .OnDelete(DeleteBehavior.SetNull);
@@ -46,6 +51,8 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.HasIndex(sg => sg.Status);
             builder.HasIndex(sg => sg.StartDate);
             builder.HasIndex(sg => sg.EndDate);
+            builder.HasIndex(sg => sg.WalletId);
+
         }
     }
 }

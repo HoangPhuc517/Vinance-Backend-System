@@ -1,4 +1,5 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Wallets;
+﻿using ExpenseAssistant.Application.DTOs.Responses.SePay;
+using ExpenseAssistant.Application.DTOs.Responses.Wallets;
 
 namespace ExpenseAssistant.Application.Mappers
 {
@@ -115,9 +116,15 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<SavingType, SavingTypeDetail>();
             CreateMap<SavingType, SavingTypeResponse>();
             CreateMap<SavingGoal, GetOwnSavingGoalResponse>()
-                .ForMember(dest => dest.SavingType, opt => opt.MapFrom(src => src.SavingType));
+            .ForMember(dest => dest.SavingType, opt => opt.MapFrom(src => src.SavingType))
+		.ForMember(dest => dest.Wallet, opt => opt.MapFrom(src => src.Wallet));
 
-            CreateMap<SavingGoal, SavingSumary>()
+			CreateMap<Wallet, WalletDetail>() 
+		.ForMember(dest => dest.Bank, opt => opt.MapFrom(src => src.Bank));
+
+			CreateMap<Bank, BankDetail>();
+
+			CreateMap<SavingGoal, SavingSumary>()
                 .ForMember(dest => dest.TotalTrans, opt => opt.MapFrom(src => src.Transactions.Count));
 
 			CreateMap<Transaction, ColumnValue>()
@@ -126,9 +133,8 @@ namespace ExpenseAssistant.Application.Mappers
 			.ForMember(dest => dest.TotalSavingAmount,
 				opt => opt.MapFrom(src => src.Amount));
 
-			CreateMap<CreateSavingGoalRequest, SavingGoal>()
-				.ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate.ToUniversalTime()))
-				.ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate.ToUniversalTime()));
+			CreateMap<CreateSavingGoalRequest, SavingGoal>();
+
             CreateMap<UpdateSavingGoalRequest, SavingGoal>()
 				.ForMember(dest => dest.SavingTypeId, opt => opt.Condition(src => src.SavingTypeId.HasValue))
 				.ForMember(dest => dest.TargetAmount, opt => opt.Condition(src => src.TargetAmount.HasValue))

@@ -1,5 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.SavingGoals;
-using ExpenseAssistant.Application.Queries.SavingGoals;
+﻿using ExpenseAssistant.Application.Queries.SavingGoals;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {

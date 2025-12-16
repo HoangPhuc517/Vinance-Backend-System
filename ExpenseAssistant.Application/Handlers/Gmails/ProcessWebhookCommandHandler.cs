@@ -129,7 +129,7 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 									transactionDate = DateTimeOffset.FromUnixTimeMilliseconds(ts);
 								}
 
-								transactionDate = transactionDate.ToUniversalTime();
+							
 
 								Guid? categoryId = null;
 								if (!string.IsNullOrEmpty(classification.CategoryId) && Guid.TryParse(classification.CategoryId, out var cid))
@@ -146,7 +146,7 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 									Subject = subject,
 									From = from,
 									Snippet = messageDetail.Snippet,
-									TransactionDate = transactionDate,
+									TransactionDate = (DateTimeOffset)DateTimeHelper.ParseToUtc(transactionDate.ToString("dd/MM/yyyy")),
 									Amount = classification.Amount,
 									Note = classification.Note,
 									CategoryId = categoryId,
