@@ -43,7 +43,8 @@
                                    (param.MinAmount == null || x.Amount >= param.MinAmount) &&
                                    (param.MaxAmount == null || x.Amount <= param.MaxAmount) &&
                                    (param.CategoryId == null || x.CategoryId == param.CategoryId) &&
-                                   (param.Keyword == null || (x.Note != null && x.Note.Contains(param.Keyword))) &&
+                                   (param.Keyword == null || (x.Note != null && x.Note.Contains(param.Keyword)))&&
+                                   (param.WalletId == null || x.WalletId == param.WalletId.Value) &&
                                    x.UserId == userId &&
                                    !x.DeletedTime.HasValue);
 

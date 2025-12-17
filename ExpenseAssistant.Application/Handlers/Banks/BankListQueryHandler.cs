@@ -29,7 +29,8 @@ namespace ExpenseAssistant.Application.Handlers.Banks
                 var banks = await _unitOfWork.GetRepository<Bank>()
                                          .Entities
                                          .Where(b => b.UserId == userId
-												  && !b.DeletedTime.HasValue)
+												  && !b.DeletedTime.HasValue
+                                                  && (request.IsUnLinked == false || b.Wallet == null))
                                          .OrderByDescending(b => b.CreatedTime)
                                          .ToListAsync(cancellationToken);
 
