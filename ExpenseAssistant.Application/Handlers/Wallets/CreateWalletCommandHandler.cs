@@ -1,4 +1,6 @@
 ﻿
+using ExpenseAssistant.Domain.Enums.Wallet;
+
 namespace ExpenseAssistant.Application.Handlers.Wallets
 {
     public class CreateWalletCommandHandler : IRequestHandler<CreateWalletCommand>
@@ -47,7 +49,7 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
                     var walletExists = await _unitOfWork.GetRepository<Wallet>()
                         .Entities
                         .AnyAsync(w => w.BankId == request.WalletRequest.BankId
-                                    && !w.IsDeleted,
+                                    && !w.DeletedTime.HasValue,    
                                   cancellationToken);
                     if (walletExists) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletExisted);
 
@@ -55,15 +57,15 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
                         .Entities
                         .AsNoTracking()
                         .FirstOrDefaultAsync(wt => wt.Id == request.WalletRequest.WalletTypeId
-                                                && !wt.IsDeleted,
+                                                && !wt.DeletedTime.HasValue,
                                               cancellationToken);
                     if (walletType != null)
                     {
-                        if (walletType.Code.Equals("CASH") && request.WalletRequest.BankId.HasValue)
+                        if (walletType.Code == WalletTypeCodeEnum.CASH.ToString() && request.WalletRequest.BankId.HasValue)
                         {
                             throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletCannotHaveBank);
                         }
-                        if (!walletType.Code.Equals("CASH") && !request.WalletRequest.BankId.HasValue)
+                        if (walletType.Code != WalletTypeCodeEnum.CASH.ToString() && !request.WalletRequest.BankId.HasValue)
                         {
                             throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletMustHaveBank);
                         }

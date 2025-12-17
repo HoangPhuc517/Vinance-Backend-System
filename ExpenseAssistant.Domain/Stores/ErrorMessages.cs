@@ -126,6 +126,7 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageCannotRemoveBankFromWallet = "Không thể xóa ngân hàng khỏi ví.";
 		public const string ErrorMessageCashWalletCannotHaveBank = "Ví tiền mặt không thể có ngân hàng.";
 		public const string ErrorMessageBankWalletMustHaveBank = "Tất cả loại ví không phải ví tiền mặt phải có ngân hàng.";
+		public const string ErrorMessageWalletInSavingGoal = "Ví này đang được sử dụng trong mục tiêu tiết kiệm.";
         #endregion
     }
 }

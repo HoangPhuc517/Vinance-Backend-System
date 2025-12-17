@@ -13,6 +13,14 @@
             return Ok(result);
         }
 
+        [HttpGet("saving/unlinked")]
+        public async Task<ActionResult<List<WalletResponse>>> GetUnlinkedSavingWallets()
+        {
+            var query = new UnlinkedSavingWalletsQuery();
+            var result = await sender.Send(query);
+            return Ok(result);
+        }
+
         [HttpPost]
         public async Task<IActionResult> CreateWallet([FromBody] WalletRequest walletRequest)
         {

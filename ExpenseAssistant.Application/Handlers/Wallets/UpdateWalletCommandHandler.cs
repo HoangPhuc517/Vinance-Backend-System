@@ -40,7 +40,7 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
                                                         .AnyAsync(w => w.BankId == request.WalletRequest.BankId
                                                                     && w.UserId == userId.Value
                                                                     && w.Id != wallet.Id
-                                                                    && !w.IsDeleted,
+                                                                    && !w.DeletedTime.HasValue,
                                                                 cancellationToken);
 
                     if (walletExists) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletExisted);
