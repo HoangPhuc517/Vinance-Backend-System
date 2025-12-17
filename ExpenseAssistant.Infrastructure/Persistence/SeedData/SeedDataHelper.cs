@@ -27,13 +27,13 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 		SeedEntity(context, context.UserDevices, "userdevice.json");
 		SeedEntity(context, context.UserProfiles, "userprofile.json");
 		SeedEntity(context, context.Memberships, "membership.json");
-		SeedEntity(context, context.SavingGoals, "savinggoal.json");
 		SeedEntity(context, context.Budgets, "budget.json");
 		SeedEntity(context, context.Debts, "debt.json");
 		SeedEntity(context, context.Events, "event.json");
 		SeedEntity(context, context.PeriodicTransactions, "periodictransaction.json");
         SeedEntity(context, context.WalletTypes, "wallettype.json");
         SeedEntity(context, context.Wallets, "wallet.json");
+		SeedEntity(context, context.SavingGoals, "savinggoal.json");
 		SeedEntity(context, context.Transactions, "transaction.json");
 		SeedInvoices(context);
 		SeedBlogs(context);

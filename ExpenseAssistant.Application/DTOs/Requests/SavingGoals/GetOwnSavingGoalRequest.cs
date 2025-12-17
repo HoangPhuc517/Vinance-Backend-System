@@ -1,4 +1,3 @@
-using ExpenseAssistant.Domain.Enums.SavingGoal;
 
 namespace ExpenseAssistant.Application.DTOs.Requests.SavingGoals
 {

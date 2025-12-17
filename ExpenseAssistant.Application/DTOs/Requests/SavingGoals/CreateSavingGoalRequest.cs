@@ -20,5 +20,6 @@
 
 		[Required(ErrorMessage = "Loại tiết kiệm là bắt buộc.")]
 		public Guid SavingTypeId { get; set; }
+		public Guid WalletId { get; set; }
 	}
 }

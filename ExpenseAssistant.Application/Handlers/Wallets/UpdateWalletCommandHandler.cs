@@ -55,6 +55,11 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
                 wallet.BankId = request.WalletRequest.BankId;
                 wallet.Name = request.WalletRequest.Name;
 
+                if (request.WalletRequest.Balance.HasValue)
+                {
+                    wallet.Balance = request.WalletRequest.Balance.Value;
+                }
+
                 wallet.UpdateModifiedProperties(null, null);
 
                 await _unitOfWork.GetRepository<Wallet>().UpdateAsync(wallet);

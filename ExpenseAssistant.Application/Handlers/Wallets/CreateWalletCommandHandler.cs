@@ -67,14 +67,15 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
                         {
                             throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletMustHaveBank);
                         }
+                    }
+
+                    var wallet = _mapper.Map<Wallet>(request.WalletRequest);
+                    wallet.UserId = userId.Value;
+
+                    await _unitOfWork.GetRepository<Wallet>().InsertAsync(wallet);
+                    await _unitOfWork.SaveAsync();
+
                 }
-
-                var wallet = _mapper.Map<Wallet>(request.WalletRequest);
-                wallet.UserId = userId.Value;
-
-                await _unitOfWork.GetRepository<Wallet>().InsertAsync(wallet);
-                await _unitOfWork.SaveAsync();
-
             }
             catch (BaseException ex)
             {
