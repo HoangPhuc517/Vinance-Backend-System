@@ -22,14 +22,14 @@
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateWallet([FromBody] WalletRequest walletRequest)
+        public async Task<IActionResult> CreateWallet([FromBody] CreateWalletRquest walletRequest)
         {
             var command = new CreateWalletCommand(walletRequest);
             await sender.Send(command);
             return Ok();
         }
         [HttpPut]
-        public async Task<IActionResult> UpdateWallet(Guid id, [FromBody] WalletRequest walletRequest)
+        public async Task<IActionResult> UpdateWallet(Guid id, [FromBody] UpdateWalletRequest walletRequest)
         {
             var command = new UpdateWalletCommand(id, walletRequest);
             await sender.Send(command);

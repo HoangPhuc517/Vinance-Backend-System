@@ -32,52 +32,43 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
-                var checkNameExists = await _unitOfWork.GetRepository<Wallet>()
+                var IsNameExists = await _unitOfWork.GetRepository<Wallet>()
                                              .Entities
                                              .AnyAsync(w => w.Name.ToLower() == request.WalletRequest.Name.ToLower()
                                                           && w.UserId == userId
                                                           && !w.DeletedTime.HasValue,
                                                        cancellationToken);
 
-                if (checkNameExists)
+                if (IsNameExists)
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageWalletNameExisted);
                 }
+                var bank = await _unitOfWork.GetRepository<Bank>()
+                    .Entities
+                    .Include(_ => _.Wallet)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(w => w.Id == request.WalletRequest.BankId
+                                && !w.DeletedTime.HasValue,
+                              cancellationToken);
+                if (bank is null || bank.Wallet != null) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletExisted);
 
-                if (request.WalletRequest.BankId.HasValue)
-                {
-                    var walletExists = await _unitOfWork.GetRepository<Wallet>()
-                        .Entities
-                        .AnyAsync(w => w.BankId == request.WalletRequest.BankId
-                                    && !w.DeletedTime.HasValue,    
-                                  cancellationToken);
-                    if (walletExists) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletExisted);
+                var walletType = await _unitOfWork.GetRepository<WalletType>()
+                    .Entities
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(wt => wt.Id == request.WalletRequest.WalletTypeId
+                                            && !wt.DeletedTime.HasValue,
+                                          cancellationToken);
+                if (walletType == null) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidWalletType);
 
-                    var walletType = await _unitOfWork.GetRepository<WalletType>()
-                        .Entities
-                        .AsNoTracking()
-                        .FirstOrDefaultAsync(wt => wt.Id == request.WalletRequest.WalletTypeId
-                                                && !wt.DeletedTime.HasValue,
-                                              cancellationToken);
-                    if (walletType != null)
-                    {
-                        if (walletType.Code == WalletTypeCodeEnum.CASH.ToString() && request.WalletRequest.BankId.HasValue)
-                        {
-                            throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletCannotHaveBank);
-                        }
-                        if (walletType.Code != WalletTypeCodeEnum.CASH.ToString() && !request.WalletRequest.BankId.HasValue)
-                        {
-                            throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletMustHaveBank);
-                        }
-                    }
+                if (walletType.Code == WalletTypeCodeEnum.CASH.ToString()) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotCreateCashWallet);
 
-                    var wallet = _mapper.Map<Wallet>(request.WalletRequest);
-                    wallet.UserId = userId.Value;
+                var wallet = _mapper.Map<Wallet>(request.WalletRequest);
+                wallet.UserId = userId.Value;
+                wallet.Balance = bank.Accumulated;
 
-                    await _unitOfWork.GetRepository<Wallet>().InsertAsync(wallet);
-                    await _unitOfWork.SaveAsync();
+                await _unitOfWork.GetRepository<Wallet>().InsertAsync(wallet);
+                await _unitOfWork.SaveAsync();
 
-                }
             }
             catch (BaseException ex)
             {

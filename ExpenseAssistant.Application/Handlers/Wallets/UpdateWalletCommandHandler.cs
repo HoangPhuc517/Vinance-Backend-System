@@ -26,37 +26,21 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
 
                 var wallet = await _unitOfWork.GetRepository<Wallet>()
                                               .Entities
+                                              .Include(_ => _.WalletType)
                                               .FirstOrDefaultAsync(w => w.Id == request.Id 
                                                                      && w.UserId == userId
                                                                      && !w.DeletedTime.HasValue,
                                                                     cancellationToken);
                 if (wallet == null) throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
-                if (request.WalletRequest.BankId.HasValue && request.WalletRequest.BankId != wallet.BankId)
-                {
-                    var walletExists = await _unitOfWork.GetRepository<Wallet>()
-                                                        .Entities
-                                                        .AsNoTracking()
-                                                        .AnyAsync(w => w.BankId == request.WalletRequest.BankId
-                                                                    && w.UserId == userId.Value
-                                                                    && w.Id != wallet.Id
-                                                                    && !w.DeletedTime.HasValue,
-                                                                cancellationToken);
-
-                    if (walletExists) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletExisted);
-                }
-                
-                if (wallet.BankId.HasValue && request.WalletRequest.BankId == null)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotRemoveBankFromWallet);
-                }
-
-                wallet.WalletTypeId = request.WalletRequest.WalletTypeId;
-                wallet.BankId = request.WalletRequest.BankId;
                 wallet.Name = request.WalletRequest.Name;
 
                 if (request.WalletRequest.Balance.HasValue)
                 {
+                    if (wallet.WalletType.Code != WalletTypeCodeEnum.CASH.ToString())
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotUpdateBalanceNonCashWallet);
+                    }
                     wallet.Balance = request.WalletRequest.Balance.Value;
                 }
 

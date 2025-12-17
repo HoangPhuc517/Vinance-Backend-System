@@ -209,6 +209,16 @@
                     result.Chart.Max(c => c.DataOfEstimate)
                 }.Max();
 
+                var walletCash = await _unitOfWork.GetRepository<Wallet>()
+                    .Entities
+                    .Include(w => w.WalletType)
+                    .AsNoTracking()
+                    .Where(w => w.UserId == userId
+                             && !w.DeletedTime.HasValue
+                             && w.WalletType.Code == WalletTypeCodeEnum.CASH.ToString())
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                result.WalletCash = _mapper.Map<WalletResponse>(walletCash);
 
                 return result;
             }

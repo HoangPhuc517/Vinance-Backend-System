@@ -120,13 +120,17 @@ namespace ExpenseAssistant.Domain.Stores
 
         #region Wallet Error
 		public const string ErrorMessageWalletTypeNameExisted = "Tên WalletType này đã được tồn tại.";
-		public const string ErrorMessageBankWalletExisted = "Ngân hàng này đã có ví được tạo.";
+		public const string ErrorMessageBankWalletExisted = "Ngân hàng này đã liên kết với ví khác hoặc không tồn tại.";
 		public const string ErrorMessageWalletOfTypeExisted = "Ví loại này đã được tạo.";
 		public const string ErrorMessageWalletNameExisted = "Tên ví này đã được sử dụng.";
 		public const string ErrorMessageCannotRemoveBankFromWallet = "Không thể xóa ngân hàng khỏi ví.";
 		public const string ErrorMessageCashWalletCannotHaveBank = "Ví tiền mặt không thể có ngân hàng.";
 		public const string ErrorMessageBankWalletMustHaveBank = "Tất cả loại ví không phải ví tiền mặt phải có ngân hàng.";
 		public const string ErrorMessageWalletInSavingGoal = "Ví này đang được sử dụng trong mục tiêu tiết kiệm.";
+		public const string ErrorMessageInvalidWalletType = "Loại ví không hợp lệ.";
+		public const string ErrorMessageCannotCreateCashWallet = "Ví tiền mặt là mặc định không thể tạo.";
+		public const string ErrorMessageCannotDeleteCashWallet = "Ví tiền mặt là mặc định không thể xóa.";
+		public const string ErrorMessageCannotUpdateBalanceNonCashWallet = "Chỉ có thể cập nhật số dư cho ví tiền mặt.";
         #endregion
     }
 }

@@ -1,7 +1,4 @@
-﻿
-using ExpenseAssistant.Domain.Enums.Wallet;
-
-namespace ExpenseAssistant.Application.Handlers.Wallets
+﻿namespace ExpenseAssistant.Application.Handlers.Wallets
 {
     internal class UnlinkedSavingWalletsQueryHandler : IRequestHandler<UnlinkedSavingWalletsQuery, List<WalletResponse>>
     {

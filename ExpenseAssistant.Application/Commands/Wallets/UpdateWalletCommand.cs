@@ -3,8 +3,8 @@
     public class UpdateWalletCommand : IRequest
     {
         public Guid Id { get; set; }
-        public WalletRequest WalletRequest { get; set; }
-        public UpdateWalletCommand(Guid id, WalletRequest walletRequest)
+        public UpdateWalletRequest WalletRequest { get; set; }
+        public UpdateWalletCommand(Guid id, UpdateWalletRequest walletRequest)
         {
             Id = id;
             WalletRequest = walletRequest;
