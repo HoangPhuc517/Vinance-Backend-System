@@ -4,8 +4,8 @@
     "TargetAmount": 10000000,
     "AmountAvailable": 2000000,
     "Note": "Tiết kiệm mua laptop mới",
-    "StartDate": "2024-10-01T00:00:00Z",
-    "EndDate": "2024-12-31T23:59:59Z",
+    "StartDate": "2025-10-01T00:00:00Z",
+    "EndDate": "2025-12-31T23:59:59Z",
     "CompleteDate": null,
     "Status": "Active",
     "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
@@ -15,7 +15,8 @@
     "LastUpdatedTime": "2024-10-01T00:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "954d2ace-9a33-4faf-ae92-44c7ac1d9c89"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-ffffffffff02",
@@ -24,8 +25,8 @@
     "Note": "Tiết kiệm khẩn cấp",
     "StartDate": "2024-01-01T00:00:00Z",
     "EndDate": "2024-12-31T23:59:59Z",
-    "CompleteDate": null,
-    "Status": "Active",
+    "CompleteDate": "2024-10-15T00:00:00Z",
+    "Status": "Completed",
     "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
     "SavingTypeId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
     "CreatedBy": "System",
@@ -33,7 +34,8 @@
     "LastUpdatedTime": "2024-01-01T00:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "954d2ace-9a33-4faf-ae92-44c7ac1d9c89"
   },
   {
     "Id": "ffffffff-ffff-ffff-ffff-ffffffffff03",
@@ -51,7 +53,8 @@
     "LastUpdatedTime": "2024-10-15T00:00:00Z",
     "LastUpdatedBy": "System",
     "DeletedTime": null,
-    "DeletedBy": null
+    "DeletedBy": null,
+    "WalletId": "954d2ace-9a33-4faf-ae92-44c7ac1d9c89"
   }
 ]
 

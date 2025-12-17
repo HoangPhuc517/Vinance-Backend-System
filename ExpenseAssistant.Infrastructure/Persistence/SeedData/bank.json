@@ -1,0 +1,22 @@
+[
+  {
+    "Id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+    "Icon": "https://img.icons8.com/color/48/vietcombank.png",
+    "Logo": "https://portal.vietcombank.com.vn/logo.png",
+    "BankName": "Vietcombank",
+    "FullBankName": "Ngân hàng TMCP Ngoại thương Việt Nam",
+    "BankNumber": "101456789999",
+    "HolderName": "NGUYEN VAN A",
+    "Accumulated": 0.00,
+    "SubNumber": null,
+    "AccessToken": "access_token_mau_abc_123",
+    "RefreshToken": "refresh_token_mau_xyz_456",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedBy": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "CreatedTime": "2024-10-15T10:00:00Z",
+    "LastUpdatedTime": "2024-10-15T10:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
+  }
+]

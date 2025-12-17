@@ -3,7 +3,7 @@
     "Id": "954d2ace-9a33-4faf-ae92-44c7ac1d9c16",
     "Balance": 0,
     "WalletTypeId": "a1b2c3d4-e5f6-7890-abcd-eeeeeeeeee01",
-    "UserId": "b1a7c1e2-1234-4cde-8a2b-123456789abc",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
     "BankId": null,
     "CreatedBy": "System",
     "CreatedTime": "2024-01-01T00:00:00Z",
@@ -29,7 +29,7 @@
     "Id": "511bb2e2-32cc-4dae-8a3e-afb1c1f2dfd8",
     "Balance": 0,
     "WalletTypeId": "a1b2c3d4-e5f6-7890-abcd-eeeeeeeeee01",
-    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "UserId": "b1a7c1e2-1234-4cde-8a2b-123456789abc",
     "BankId": null,
     "CreatedBy": "System",
     "CreatedTime": "2024-01-01T00:00:00Z",
@@ -50,5 +50,19 @@
     "LastUpdatedBy": "System",
     "DeletedTime": null,
     "DeletedBy": null
+  },
+  {
+    "Id": "954d2ace-9a33-4faf-ae92-44c7ac1d9c89",
+    "Balance": 0,
+    "WalletTypeId": "98765432-10fe-dcba-5432-eeeeeeeeee03",
+    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
+    "BankId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null,
+    "Name": "Ví liên kết tiết kiệm"
   }
 ]
