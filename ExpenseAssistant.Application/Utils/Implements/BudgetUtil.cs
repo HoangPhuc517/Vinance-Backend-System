@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Domain.Enums.Budget;
-using ExpenseAssistant.Domain.Events;
 
 namespace ExpenseAssistant.Application.Utils.Implements
 {
@@ -9,7 +8,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
         private IUnitOfWork UnitOfWork => unitOfWork;
         private TimeProvider TimeProvider => timeProvider;
 
-        public async Task<(List<string> UserDeviceToken, List<string> Messages)> CheckBudgetAsync(TransactionCreatedEvent transaction)
+        public async Task<(List<string> UserDeviceToken, Dictionary<Guid, string> Messages)> CheckBudgetAsync(TransactionCreatedEvent transaction)
         {
             var budget = await UnitOfWork.GetRepository<Budget>()
                 .Entities
@@ -21,17 +20,18 @@ namespace ExpenseAssistant.Application.Utils.Implements
                     !b.DeletedTime.HasValue)
                 .ToListAsync();
 
-            var notifications = new List<string>();
+            var notifications = new Dictionary<Guid, string>();
             var users = new List<string>();
             try
             {
                 foreach (var b in budget)
                 {
+                    var oldAmountUsed = b.AmountUsed;
                     b.AmountUsed += transaction.Amount;
-                    var message = GenerateBudgetNotificationMessage(b.AmountUsed, b.Amount);
+                    var message = GenerateBudgetNotificationMessage(b.AmountUsed, b.Amount, oldAmountUsed);
                     if (!string.IsNullOrEmpty(message))
                     {
-                        notifications.Add(message);
+                        notifications.Add(b.Id, message);
                     }
                 }
 
@@ -89,17 +89,17 @@ namespace ExpenseAssistant.Application.Utils.Implements
             }
         }
 
-        public static string GenerateBudgetNotificationMessage(decimal amoutUsed, decimal amout)
+        public static string GenerateBudgetNotificationMessage(decimal amoutUsed, decimal amout, decimal oldAmountUsed)
         {
-            if (amoutUsed >= amout)
+            if (amoutUsed >= amout && oldAmountUsed < amout)
             {
                 return "Bạn đã chi tiêu vượt quá ngân sách.";
             }
-            else if (amoutUsed >= amout * 0.9m)
+            else if (amoutUsed >= amout * 0.8m && oldAmountUsed < amout * 0.8m)
             {
                 return "Bạn sắp chi tiêu vượt quá ngân sách rồi!";
             }
-            else if (amoutUsed >= amout * 0.5m)
+            else if (amoutUsed >= amout * 0.5m && oldAmountUsed < amout * 0.5m)
             {
                 return "Bạn đã chi tiêu được nửa ngân sách.";
             }

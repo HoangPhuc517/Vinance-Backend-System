@@ -161,6 +161,7 @@ namespace ExpenseAssistant.Application.Mappers
             CreateMap<Event, GetEventResponse>()
                 .ForMember(dest => dest.AmountUsed, opt => opt.Ignore());
             CreateMap<BasePaginatedList<Event>, BasePaginatedList<GetEventResponse>>();
+            //CreateMap<List<Event>, List<GetEventResponse>>();
             CreateMap<Transaction, EventTransaction>();
             #endregion
 

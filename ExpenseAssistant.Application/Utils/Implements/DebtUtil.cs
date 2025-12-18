@@ -33,7 +33,8 @@
                     {
                         Device = device,
                         s.Type,
-                        s.Owner
+                        s.Owner,
+                        s.Id
                     })
                 )
                 .ToListAsync();
@@ -42,10 +43,24 @@
                 {
                     if (item.Type == DebtType.Lend.ToString())
                     {
-                        await _firebaseService.SendNotificationAsync(item.Device.DeviceToken, "Nhắc nhở khoản nợ", $"{item.Owner} có khoản nợ chưa trả hết cho bạn. Hay cập nếu bạn quên nhá!");
+                        await _firebaseService.SendNotificationAsync(
+                            item.Device.DeviceToken, 
+                            "Nhắc nhở khoản nợ", 
+                            $"{item.Owner} có khoản nợ chưa trả hết cho bạn. Hay cập nhập nếu bạn quên nhá!",
+                            new Dictionary<string, string>
+                            {
+                                ["debtId"] = item.Id.ToString()
+                            });
                     } else
                     {
-                        await _firebaseService.SendNotificationAsync(item.Device.DeviceToken, "Nhắc nhở khoản nợ", $"Bạn có khoản nợ chưa trả hết cho {item.Owner}. Hay cập nếu bạn quên nhá!");
+                        await _firebaseService.SendNotificationAsync(
+                            item.Device.DeviceToken, 
+                            "Nhắc nhở khoản nợ", 
+                            $"Bạn có khoản nợ chưa trả hết cho {item.Owner}. Hay cập nhập nếu bạn quên nhá!",
+                            new Dictionary<string, string>
+                            {
+                                ["debtId"] = item.Id.ToString()
+                            });
                     }
                 }
             }

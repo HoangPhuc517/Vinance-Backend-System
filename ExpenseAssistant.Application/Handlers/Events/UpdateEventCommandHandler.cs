@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using ExpenseAssistant.Application.Commands.Event;
+﻿using ExpenseAssistant.Application.Commands.Event;
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
@@ -48,15 +47,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
                 var transactionDate = transaction.TransactionDate.Date;
 
                 if (transactionDate < updateEventRequest.StartDate.Date) {
-                    if (request.IsDelete) 
-                    {
-                        transaction.UpdateIsDeleted(true, userId.ToString());
-                    } else
-                    {
-                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventUpdateTime);
-                    }
-
-                    
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventUpdateTime);
                 }
             }            
 

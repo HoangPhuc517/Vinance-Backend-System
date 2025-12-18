@@ -17,8 +17,12 @@
             var loggerMock = new Mock<ILogger<MembershipUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
             timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
+            var firebaseServiceMock = new Mock<IFirebaseService>();
+            firebaseServiceMock
+                .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
+                .Returns(Task.CompletedTask);
 
-            return new MembershipUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
+            return new MembershipUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object, firebaseServiceMock.Object);
         }
 
         [Fact]
@@ -143,8 +147,12 @@
 
             var loggerMock = new Mock<ILogger<MembershipUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
+            var firebaseServiceMock = new Mock<IFirebaseService>();
+            firebaseServiceMock
+                .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
+                .Returns(Task.CompletedTask);
 
-            var util = new MembershipUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
+            var util = new MembershipUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object, firebaseServiceMock.Object);
 
             // Act
             var act = async () => await util.CheckAndUpdateStatus();
