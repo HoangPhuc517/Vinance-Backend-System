@@ -26,7 +26,7 @@
             return result;
         }
 
-        [HttpGet("{id}/calculate-membershare")]
+        [HttpGet("calculate-membershare")]
         public async Task<ActionResult<MemberShareResponse>> CalculateMemberShare(Guid id)
         {
             var query = new CalculateMemberShareQuery(id);
@@ -34,7 +34,7 @@
             return result;
         }
 
-        [HttpGet("{id}/group-infor")]
+        [HttpGet("group-infor")]
         public async Task<ActionResult<EventGroupInforResponse>> GetEventGroupInfor(Guid id)
         {
             var query = new EventGroupInforQuery(id);
@@ -42,7 +42,7 @@
             return result;
         }
 
-        [HttpDelete("{id}/out-group")]
+        [HttpDelete("out-group")]
         public async Task<ActionResult<bool>> MemberOutGroup(Guid id)
         {
             var command = new OutEventGroupCommand(id);

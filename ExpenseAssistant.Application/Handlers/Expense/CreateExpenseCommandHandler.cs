@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.Background;
+using Microsoft.Extensions.Logging;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -71,10 +72,24 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     var eventEntity = await _unitOfWork.GetRepository<Event>()
                                                        .Entities
                                                        .FirstOrDefaultAsync(e => e.Id == param.EventId.Value 
-                                                                              && e.UserId == userId
                                                                               && e.Status == EventStatus.Active.ToString()
                                                                               && !e.DeletedTime.HasValue, 
                                                                            cancellationToken);
+                    var isOwner = eventEntity?.UserId == userId;
+
+                    var isMember = await _unitOfWork.GetRepository<EventMember>()
+                        .Entities
+                        .AnyAsync(em =>
+                            em.EventId == param.EventId.Value &&
+                            em.UserId == userId &&
+                            !em.DeletedTime.HasValue,
+                            cancellationToken);
+
+                    if (!isOwner && !isMember)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventInValid);
+                    }
+
                     if (eventEntity is null ||
                         transactionDate < eventEntity.StartDate ||
                         transactionDate > eventEntity.EndDate)

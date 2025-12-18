@@ -16,6 +16,7 @@
 
             var loggerMock = new Mock<ILogger<UserUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
             return new UserUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
         }
 
