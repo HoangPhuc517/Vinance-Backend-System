@@ -109,7 +109,10 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 								continue;
 							}
 
-							if (!heuristic.LooksLikeTransaction(subject, messageDetail.Snippet, bodyText))
+							var isCheck = await heuristic.LooksLikeTransaction(subject, messageDetail.Snippet, bodyText);
+
+
+                            if (!isCheck)
 							{
 								continue;
 							}

@@ -11,23 +11,18 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
 			builder.HasKey(s => s.Id);
 
 			builder.Property(s => s.Key)
-				.IsRequired()
-				.HasMaxLength(100);
+				.IsRequired();
 
 			builder.Property(s => s.Value)
-				.IsRequired()
-				.HasMaxLength(150);
+				.IsRequired();
 
 			builder.Property(s => s.ValueType)
-				.IsRequired()
-				.HasMaxLength(150);
+				.IsRequired();
 
 			builder.Property(s => s.Category)
-				.IsRequired()
-				.HasMaxLength(150);
+				.IsRequired();
 
-			builder.Property(s => s.Description)
-				.HasMaxLength(300);
+			builder.Property(s => s.Description);
 
 			builder.HasIndex(s => s.Key).IsUnique();
 
