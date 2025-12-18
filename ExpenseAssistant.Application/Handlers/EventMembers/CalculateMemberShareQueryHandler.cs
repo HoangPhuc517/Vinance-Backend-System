@@ -23,6 +23,7 @@ namespace ExpenseAssistant.Application.Handlers.EventMembers
             var existingEvent = await _unitOfWork.GetRepository<Event>()
                 .FirstOrDefaultWithIncludesAsync(s =>
                     s.Id == request.Id &&
+                    s.Status == EventStatus.Completed.ToString() &&
                     !s.DeletedTime.HasValue,
                     includes: s => s.Include(e => e.EventMembers.Where(em => !em.DeletedTime.HasValue))) // Tối ưu: Chỉ include thành viên chưa bị xóa
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
