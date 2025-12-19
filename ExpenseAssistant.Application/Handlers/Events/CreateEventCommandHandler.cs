@@ -19,7 +19,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
 
             var today = DateTimeOffset.UtcNow.Date;
 
-            if (eventRequest.StartDate.Date == today) eventRequest.Status = EventStatus.Active.ToString();
+            if (eventRequest.StartDate.Date <= today) eventRequest.Status = EventStatus.Active.ToString();
 
             eventRequest.StartDate = new DateTimeOffset(
                 eventRequest.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();

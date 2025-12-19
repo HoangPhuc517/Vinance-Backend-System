@@ -55,6 +55,108 @@ namespace ExpenseAssistant.Application.Utils.Implements
             }
         }
 
+        public async Task<(List<string> UserDeviceToken, Dictionary<Guid, string> Messages)> CheckBudgetWhenUpdateTransactionAsync(TransactionUpdatedEvent transaction)
+        {
+            var budgetOld = await UnitOfWork.GetRepository<Budget>()
+                   .Entities
+                   .Where(b =>
+                       b.UserId == transaction.UserId &&
+                       b.CategoryId == transaction.OldCategoryId &&
+                       b.StartDate <= transaction.OldTransactionDate &&
+                       b.EndDate >= transaction.OldTransactionDate &&
+                       !b.DeletedTime.HasValue)
+                   .ToListAsync();
+
+            var budgetNew = await UnitOfWork.GetRepository<Budget>()
+                .Entities
+                .Where(b =>
+                    b.UserId == transaction.UserId &&
+                    b.CategoryId == transaction.CategoryId &&
+                    b.StartDate <= transaction.TransactionDate &&
+                    b.EndDate >= transaction.TransactionDate &&
+                    !b.DeletedTime.HasValue)
+                .ToListAsync();
+
+            try
+            {
+                var notifications = new Dictionary<Guid, string>();
+                var users = new List<string>();
+                if (transaction.CategoryId != transaction.OldCategoryId)
+                {
+                    // Hoàn tiền budget cũ
+                    foreach (var b in budgetOld)
+                    {
+                        b.AmountUsed -= transaction.OldAmount;
+                    }
+
+                    foreach (var b in budgetNew)
+                    {
+                        var oldAmountUsed = b.AmountUsed;
+                        b.AmountUsed += transaction.Amount;
+                        var message = GenerateBudgetNotificationMessage(b.AmountUsed, b.Amount, oldAmountUsed);
+                        if (!string.IsNullOrEmpty(message))
+                        {
+                            notifications.Add(b.Id, message);
+                        }
+                    }
+                }
+                else // cùng category
+                {
+                    if (transaction.TransactionDate != transaction.OldTransactionDate)
+                    {
+                        // Hoàn tiền budget cũ
+                        foreach (var b in budgetOld)
+                        {
+                            b.AmountUsed -= transaction.OldAmount;
+                        }
+
+                        foreach (var b in budgetNew)
+                        {
+                            var oldAmountUsed = b.AmountUsed + transaction.OldAmount;
+                            b.AmountUsed += transaction.Amount;
+                            var message = GenerateBudgetNotificationMessage(b.AmountUsed, b.Amount, oldAmountUsed);
+                            if (!string.IsNullOrEmpty(message))
+                            {
+                                notifications.Add(b.Id, message);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        var amountDiff = transaction.Amount - transaction.OldAmount;
+                        foreach (var b in budgetNew)
+                        {
+                            var oldAmountUsed = b.AmountUsed;
+                            b.AmountUsed += amountDiff;
+                            var message = GenerateBudgetNotificationMessage(b.AmountUsed, b.Amount, oldAmountUsed);
+                            if (!string.IsNullOrEmpty(message))
+                            {
+                                notifications.Add(b.Id, message);
+                            }
+                        }
+                    }
+                }
+
+                if (notifications.Count > 0)
+                {
+                    users = await UnitOfWork.GetRepository<User>()
+                                .Entities
+                                .Include(u => u.UserDevices)
+                                .Where(u => u.Id == transaction.UserId && !u.DeletedTime.HasValue && u.IsActive)
+                                .SelectMany(u => u.UserDevices.Select(d => d.DeviceToken))
+                                .ToListAsync();
+                }
+                await UnitOfWork.SaveAsync();
+
+                return (users, notifications);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Failed to get Check and Update Budget. {GmailMessage}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
+            }
+        }
+
         public async Task CheckAndUpdateStatus()
         {
             try

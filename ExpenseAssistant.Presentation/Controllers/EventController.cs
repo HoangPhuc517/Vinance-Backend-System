@@ -44,13 +44,6 @@
             return result;
         }
 
-        /// <summary>
-        /// isDelete: true - người dùng đồng ý xóa các giao dịch nằm ngoài thời gian mới; false - chỉ cập nhật thông tin sự kiện
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="request"></param>
-        /// <param name="isDelete"></param>
-        /// <returns></returns>
         [HttpPut("{id}")]
         public async Task<ActionResult<bool>> UpdateEvent(Guid id, EventRequest request)
         {

@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Background;
-using Microsoft.Extensions.Logging;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
