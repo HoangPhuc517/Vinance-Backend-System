@@ -10,9 +10,9 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IUserContextService _userContextService;
 		private readonly HttpClient _httpClient;
-		private readonly OcrModuleOptions _aiModuleOptions;
+		private readonly AiModuleOptions _aiModuleOptions;
 
-		public TextToTransactionHandler(IUnitOfWork unitOfWork, IUserContextService userContextService, HttpClient httpClient, IOptions<OcrModuleOptions> aiModuleOptions)
+		public TextToTransactionHandler(IUnitOfWork unitOfWork, IUserContextService userContextService, HttpClient httpClient, IOptions<AiModuleOptions> aiModuleOptions)
 		{
 			_unitOfWork = unitOfWork;
 			_userContextService = userContextService;

@@ -64,18 +64,6 @@
 
                 periodicTransaction.TransactionDate = _periodicTransationUtil.CalculateTransactionDateValid(startDate!.Value, periodicTransaction);
 
-                var walletCash = await _unitOfWork.GetRepository<Wallet>()
-                                                  .Entities
-                                                  .AsNoTracking()
-                                                  .FirstOrDefaultAsync(w => w.UserId == userId
-                                                                    && w.WalletType.Code == WalletTypeCodeEnum.CASH.ToString()
-                                                                    && !w.DeletedTime.HasValue,
-                                                               cancellationToken);
-
-                if (walletCash == null) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletNotFound);
-
-                periodicTransaction.WalletId = walletCash.Id;
-
                 await _unitOfWork.GetRepository<PeriodicTransaction>().InsertAsync(periodicTransaction);
                 await _unitOfWork.SaveAsync();
             }

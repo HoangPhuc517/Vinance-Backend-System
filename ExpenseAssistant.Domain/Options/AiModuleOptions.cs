@@ -1,9 +1,10 @@
 ﻿namespace ExpenseAssistant.Domain.Options
 {
-    public class OcrModuleOptions
+    public class AiModuleOptions
     {
         public const string SectionName = "AiModuleSetting";
         public string OCRUrl { get; set; }
         public string VoiceUrl { get; set; }
+        public string EmailUrl { get; set; }
     }
 }
