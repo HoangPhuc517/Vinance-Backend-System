@@ -16,8 +16,13 @@
 
             var loggerMock = new Mock<ILogger<SavingGoalUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
+            var firebaseServiceMock = new Mock<IFirebaseService>();
+            firebaseServiceMock
+                .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
+                .Returns(Task.CompletedTask);
 
-            return new SavingGoalUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
+            return new SavingGoalUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object, firebaseServiceMock.Object);
         }
 
         [Fact]
@@ -150,8 +155,12 @@
 
             var loggerMock = new Mock<ILogger<SavingGoalUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
+            var firebaseServiceMock = new Mock<IFirebaseService>();
+            firebaseServiceMock
+                .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
+                .Returns(Task.CompletedTask);
 
-            var util = new SavingGoalUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
+            var util = new SavingGoalUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object, firebaseServiceMock.Object);
 
             // Act
             var act = async () => await util.CheckAndUpdateStatus();

@@ -15,5 +15,7 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
         [DataType(DataType.Date)]
         [NotFutureDate]
         public string TransactionDate { get; set; }
+        public Guid? EventId { get; set; }
+        public Guid CategoryId { get; set; }
     }
 }

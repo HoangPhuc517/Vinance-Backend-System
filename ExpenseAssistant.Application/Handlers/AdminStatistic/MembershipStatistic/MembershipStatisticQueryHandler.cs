@@ -29,7 +29,8 @@
                         && (!fromDate.HasValue || m.CreatedTime >= fromDate.Value)
                         && (!toDate.HasValue || m.CreatedTime <= toDate.Value)
                         && (filter.IsAutoRenew == null || m.IsAutoRenew == filter.IsAutoRenew.Value)
-                        && (filter.SubscriptionId == null || m.SubscriptionId == filter.SubscriptionId.Value),
+                        && (filter.SubscriptionId == null || m.SubscriptionId == filter.SubscriptionId.Value)
+                        && m.Subscription.Price > 0,
                     includes: m => m.Include(x => x.User).Include(x => x.Subscription),
                     searchInNavigationProperties:
                     [

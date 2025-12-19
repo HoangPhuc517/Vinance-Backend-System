@@ -5,11 +5,13 @@
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<MembershipUtil> _logger;
         private readonly TimeProvider _timeProvider;
-        public MembershipUtil(IUnitOfWork unitOfWork, ILogger<MembershipUtil> logger, TimeProvider timeProvider)
+        private readonly IFirebaseService _firebaseService;
+        public MembershipUtil(IUnitOfWork unitOfWork, ILogger<MembershipUtil> logger, TimeProvider timeProvider, IFirebaseService firebaseService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _timeProvider = timeProvider;
+            _firebaseService = firebaseService;
         }
 
         public async Task CheckAndUpdateStatus()
@@ -25,6 +27,23 @@
                 foreach (var member in memberships)
                 {
                     member.IsActive = false;
+                    var userDevices = await _unitOfWork.GetRepository<UserDevice>()
+                        .Entities
+                        .Where(s =>
+                            s.UserId == member.UserId
+                            && !s.DeletedTime.HasValue
+                        )
+                        .Select(d => d.DeviceToken)
+                        .ToListAsync();
+
+                    foreach (var deviceToken in userDevices)
+                    {
+                        await _firebaseService.SendNotificationAsync(
+                            deviceToken,
+                            "Gói dịch vụ đã hết hạn",
+                            "Gói dịch vụ của bạn đã hết hạn. Vui lòng gia hạn để tiếp tục trải nghiệm dịch vụ của chúng tôi."
+                            );
+                    }
                 }
 
                 await _unitOfWork.SaveAsync();

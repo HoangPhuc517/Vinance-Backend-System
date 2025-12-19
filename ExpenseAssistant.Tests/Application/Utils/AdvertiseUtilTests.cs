@@ -10,6 +10,7 @@
 
             var loggerMock = new Mock<ILogger<AdvertiseUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
             return new AdvertiseUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
         }
 

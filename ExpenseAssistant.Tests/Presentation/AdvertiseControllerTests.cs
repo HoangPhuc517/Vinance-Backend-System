@@ -118,7 +118,9 @@ namespace ExpenseAssistant.Tests.Presentation
 
             var result = await _controller.IncrementClickCount(id, CancellationToken.None);
 
-            result.Should().BeOfType<RedirectResult>();
+            var redirectResult = Assert.IsType<RedirectResult>(result);
+
+            Assert.Equal(redirectUrl, redirectResult.Url);
         }
     }
 }

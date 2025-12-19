@@ -40,8 +40,13 @@
             unitOfWorkMock.Setup(u => u.RollBack());
             unitOfWorkMock.Setup(u => u.SaveAsync()).Returns(Task.CompletedTask);
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
+            var firebaseServiceMock = new Mock<IFirebaseService>();
+            firebaseServiceMock
+                .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
+                .Returns(Task.CompletedTask);
 
-            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object);
+            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object, firebaseServiceMock.Object);
 
             // Act
             await util.CheckAndCreateTransaction();
@@ -95,8 +100,13 @@
             unitOfWorkMock.Setup(u => u.RollBack());
             unitOfWorkMock.Setup(u => u.SaveAsync()).Returns(Task.CompletedTask);
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
+            var firebaseServiceMock = new Mock<IFirebaseService>();
+            firebaseServiceMock
+                .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
+                .Returns(Task.CompletedTask);
 
-            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object);
+            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object, firebaseServiceMock.Object);
 
             // Act
             await util.CheckAndCreateTransaction();
@@ -155,8 +165,13 @@
             unitOfWorkMock.Setup(u => u.RollBack());
             unitOfWorkMock.Setup(u => u.SaveAsync()).Returns(Task.CompletedTask);
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
+            var firebaseServiceMock = new Mock<IFirebaseService>();
+            firebaseServiceMock
+                .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
+                .Returns(Task.CompletedTask);
 
-            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object);
+            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object, firebaseServiceMock.Object);
 
             // Act
             await util.CheckAndCreateTransaction();

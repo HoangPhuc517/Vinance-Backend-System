@@ -1,5 +1,5 @@
-﻿using AutoMapper;
-using ExpenseAssistant.Application.Commands.Event;
+﻿using ExpenseAssistant.Application.Commands.Event;
+using ExpenseAssistant.Application.DTOs.Requests.Event;
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
@@ -32,32 +32,32 @@ namespace ExpenseAssistant.Application.Handlers.Events
                 updateEventRequest.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
             updateEvent.EndDate = new DateTimeOffset(
                 updateEventRequest.EndDate.Date.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
+
+            var today = DateTimeOffset.UtcNow.Date;
+
+            if (updateEvent.StartDate.Date <= today)
+            { 
+                updateEvent.Status = EventStatus.Active.ToString(); 
+            }
+            else
+            { 
+                updateEvent.Status = EventStatus.NotStarted.ToString(); 
+            }
+
             updateEvent.UpdateModifiedProperties(null, userId.ToString());
 
-            var transactionList = await UnitOfWork.GetRepository<Transaction>()
+            var transactionDate = await UnitOfWork.GetRepository<Transaction>()
                 .Entities
                 .Where(s => 
-                    s.UserId == userId && 
                     s.EventId == updateEvent.Id &&
                     !s.DeletedTime.HasValue)
                 .OrderBy(s => s.TransactionDate)
-                .ToListAsync(cancellationToken: cancellationToken);
+                .Select(s => s.TransactionDate)
+                .FirstAsync();
 
-            foreach (var transaction in transactionList)
+            if (transactionDate.Date < updateEventRequest.StartDate.ToUniversalTime().Date) 
             {
-                var transactionDate = transaction.TransactionDate.Date;
-
-                if (transactionDate < updateEventRequest.StartDate.Date) {
-                    if (request.IsDelete) 
-                    {
-                        transaction.UpdateIsDeleted(true, userId.ToString());
-                    } else
-                    {
-                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventUpdateTime);
-                    }
-
-                    
-                }
+                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventUpdateTime);
             }            
 
             UnitOfWork.BeginTransaction();

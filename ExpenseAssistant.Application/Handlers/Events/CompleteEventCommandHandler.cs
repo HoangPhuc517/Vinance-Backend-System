@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Commands.Event;
-using ExpenseAssistant.Domain.Enums.Event;
 
 namespace ExpenseAssistant.Application.Handlers.Events
 {
@@ -19,6 +18,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
                 .FirstOrDefaultAsync(s => 
                     s.UserId == userId && 
                     s.Id == request.Id &&
+                    s.Status == EventStatus.Active.ToString() &&
                     !s.DeletedTime.HasValue, 
                     cancellationToken: cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotFound);

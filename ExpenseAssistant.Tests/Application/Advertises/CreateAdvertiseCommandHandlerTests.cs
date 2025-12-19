@@ -142,5 +142,40 @@
             Assert.Equal(StatusCodes.Status401Unauthorized, ex.ErrorCode);
             Assert.Equal(ErrorMessages.ErrorMessageUnauthorized, ex.ErrorMessage);
         }
+
+        [Fact]
+        public async Task Handle_ShouldSetStatusActive_WhenStartDateIsNowOrPast()
+        {
+            var options = new DbContextOptionsBuilder<DatabaseContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            await using var context = new DatabaseContext(options);
+
+            var userId = Guid.NewGuid();
+            var handler = CreateHandler(context, userId);
+
+            var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes("fake image content"));
+            var file = new FormFile(stream, 0, stream.Length, "thumbnail", "thumbnail.jpg");
+
+            var request = new CreateAdvertiseCommand
+            (
+                new CreateAdvertiseRequest
+                {
+                    Title = "Test Ad",
+                    Description = "Active Description",
+                    StartDate = DateTimeOffset.UtcNow.AddMinutes(-1),
+                    EndDate = DateTimeOffset.UtcNow.AddMonths(1),
+                    RedirectUrl = "https://link.com",
+                    ImageUrl = file
+                }
+            );
+
+            var resultId = await handler.Handle(request, CancellationToken.None);
+            var ad = await context.Advertises.FindAsync(resultId);
+
+            Assert.NotNull(ad);
+            Assert.Equal(BudgetStatus.Active.ToString(), ad.Status);
+        }
     }
 }

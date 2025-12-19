@@ -13,6 +13,7 @@ namespace ExpenseAssistant.Tests.Application.Utils
 
             var loggerMock = new Mock<ILogger<BudgetUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
             return new BudgetUtil(loggerMock.Object, uowMock.Object, timeProviderMock.Object);
         }
 
@@ -63,7 +64,7 @@ namespace ExpenseAssistant.Tests.Application.Utils
             // ✅ ASSERT
             budget.AmountUsed.Should().Be(110);
             users.Should().Contain("token-1");
-            Assert.Equal("Bạn đã chi tiêu vượt quá ngân sách.", messages[0]);
+            Assert.Equal("Bạn đã chi tiêu vượt quá ngân sách.", messages.Values.First());
         }
 
         [Fact]
@@ -113,7 +114,7 @@ namespace ExpenseAssistant.Tests.Application.Utils
             // ✅ ASSERT
             budget.AmountUsed.Should().Be(90);
             users.Should().Contain("token-1");
-            Assert.Equal("Bạn sắp chi tiêu vượt quá ngân sách rồi!", messages[0]);
+            Assert.Equal("Bạn sắp chi tiêu vượt quá ngân sách rồi!", messages.Values.First());
         }
 
         [Fact]
@@ -163,7 +164,7 @@ namespace ExpenseAssistant.Tests.Application.Utils
             // ✅ ASSERT
             budget.AmountUsed.Should().Be(50);
             users.Should().Contain("token-1");
-            Assert.Equal("Bạn đã chi tiêu được nửa ngân sách.", messages[0]);
+            Assert.Equal("Bạn đã chi tiêu được nửa ngân sách.", messages.Values.First());
         }
 
         [Fact]

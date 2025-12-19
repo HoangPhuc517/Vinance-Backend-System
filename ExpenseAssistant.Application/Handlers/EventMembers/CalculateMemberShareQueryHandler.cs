@@ -23,12 +23,20 @@ namespace ExpenseAssistant.Application.Handlers.EventMembers
             var existingEvent = await _unitOfWork.GetRepository<Event>()
                 .FirstOrDefaultWithIncludesAsync(s =>
                     s.Id == request.Id &&
+                    s.Status == EventStatus.Completed.ToString() &&
                     !s.DeletedTime.HasValue,
                     includes: s => s.Include(e => e.EventMembers.Where(em => !em.DeletedTime.HasValue))) // Tối ưu: Chỉ include thành viên chưa bị xóa
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             // 1. Tối ưu: LẤY TỔNG CHI PHÍ CỦA TẤT CẢ THÀNH VIÊN TRONG 1 TRUY VẤN DUY NHẤT
-            // Giảm độ phức tạp từ O(N*M) xuống O(M)
+
+            // Chuyển kết quả sang Dictionary để truy xuất nhanh
+            var activeEventMembers = existingEvent.EventMembers
+                .Where(em => !em.DeletedTime.HasValue)
+                .ToList(); // Chuyển sang List để sử dụng lại
+            Dictionary<Guid, decimal> memberTotalExpenses = activeEventMembers
+                .ToDictionary(x => x.UserId, _ => 0m);
+
             var allMemberExpenses = await _unitOfWork.GetRepository<Transaction>()
                 .Entities
                 .Where(s => s.EventId == request.Id && !s.DeletedTime.HasValue)
@@ -40,26 +48,57 @@ namespace ExpenseAssistant.Application.Handlers.EventMembers
                 })
                 .ToListAsync(cancellationToken);
 
-            // Chuyển kết quả sang Dictionary để truy xuất nhanh
-            Dictionary<Guid, decimal> memberTotalExpenses = allMemberExpenses
-                .ToDictionary(x => x.UserId, x => x.TotalExpense);
+            foreach (var e in allMemberExpenses)
+            {
+                if (memberTotalExpenses.ContainsKey(e.UserId))
+                {
+                    memberTotalExpenses[e.UserId] = e.TotalExpense;
+                }
+            }
 
             var totalEventExpense = memberTotalExpenses.Values.Sum();
-
-            // 2. Tối ưu: Lấy số lượng thành viên KHÔNG CẦN DÙNG .Where lại trên EventMembers
-            var activeEventMembers = existingEvent.EventMembers
-                .Where(em => !em.DeletedTime.HasValue)
-                .ToList(); // Chuyển sang List để sử dụng lại
 
             var eventMembersCount = activeEventMembers.Count;
 
             // Xử lý trường hợp không có thành viên hoặc không có chi phí
-            if (eventMembersCount == 0 || totalEventExpense == 0)
+            if (eventMembersCount == 0)
             {
                 return new MemberShareResponse();
             }
 
             var averageExpense = totalEventExpense / eventMembersCount;
+
+            if (totalEventExpense == 0)
+            {
+                var resultNoTransaction = new MemberShareResponse
+                {
+                    TotalExpense = 0,
+                    AverageExpense = 0
+                };
+
+                var allMembersIds = activeEventMembers.Select(em => em.UserId).ToList();
+
+                var membersDetails = await _unitOfWork.GetRepository<User>()
+                    .Entities
+                    .Where(u => allMembersIds.Contains(u.Id))
+                    .ToDictionaryAsync(u => u.Id);
+
+                foreach (var member in activeEventMembers)
+                {
+                    membersDetails.TryGetValue(member.UserId, out var user);
+
+                    resultNoTransaction.Members.Add(new MemberInEvent
+                    {
+                        UserId = member.UserId,
+                        FullName = user?.FullName ?? "Unknown",
+                        AvatarUrl = user?.AvatarUrl ?? string.Empty,
+                        TotalPersonExpense = 0,
+                        DebtList = new List<MemberDebt>()
+                    });
+                }
+
+                return resultNoTransaction;
+            }
 
             // Khởi tạo các danh sách nợ và thừa ròng
             List<Tuple<Guid, decimal>> debtors = new List<Tuple<Guid, decimal>>(); // Người nợ (Thiếu tiền)

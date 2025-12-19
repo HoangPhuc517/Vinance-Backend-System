@@ -15,6 +15,7 @@
 
             var loggerMock = new Mock<ILogger<DebtUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
 
             return new DebtUtil(uowMock.Object, loggerMock.Object, firebaseMock.Object, timeProviderMock.Object);
         }

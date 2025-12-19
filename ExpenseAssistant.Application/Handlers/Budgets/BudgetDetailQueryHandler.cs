@@ -149,7 +149,13 @@ namespace ExpenseAssistant.Application.Handlers.Budgets
             else
             {
                 result.ActualAverageDailySpending = budget.AmountUsed / elapsedDays;
-                result.RecommendedDailySpending = remainingBudget / remainingDays;
+                if (remainingDays > 0)
+                {
+                    result.RecommendedDailySpending = remainingBudget / remainingDays;
+                } else
+                {
+                    result.RecommendedDailySpending = remainingBudget;
+                }
             }
 
             result.ExpectedTotalSpending = result.ActualAverageDailySpending * totalDays;

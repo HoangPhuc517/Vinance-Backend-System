@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Background;
-using ExpenseAssistant.Domain.Events;
 
 namespace ExpenseAssistant.Application.EventHandlers
 {
@@ -26,7 +25,15 @@ namespace ExpenseAssistant.Application.EventHandlers
                         {
                             foreach (var msg in messages)
                             {
-                                await fcmService.SendNotificationAsync(device, "Cảnh báo ngân sách", msg);
+                                await fcmService.SendNotificationAsync(
+                                    device,
+                                    "Cảnh báo ngân sách",
+                                    msg.Value,
+                                    new Dictionary<string, string>
+                                    {
+                                        ["budgetId"] = msg.Key.ToString()
+                                    }
+                                );
                             }
                         }
                     }

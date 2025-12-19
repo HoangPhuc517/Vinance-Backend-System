@@ -27,6 +27,10 @@ namespace ExpenseAssistant.Domain.Entities
         {
             AddDomainEvent(new TransactionCreatedEvent(this.CategoryId, this.UserId, this.Amount, this.TransactionDate));
         }
-    }
 
+		public void MarkUpdated(decimal oldAmount, DateTimeOffset oldTransactionDate, Guid oldCategoryId)
+		{
+			AddDomainEvent(new TransactionUpdatedEvent(this.CategoryId, this.UserId, this.Amount, this.TransactionDate, oldAmount, oldTransactionDate, oldCategoryId));
+        }
+    }
 }

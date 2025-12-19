@@ -6,11 +6,17 @@
         {
             uowMock ??= MockingHelper.CreateMock<IUnitOfWork>();
             uowMock.Setup(u => u.GetRepository<Event>()).Returns(new GenericRepository<Event>(context));
+            uowMock.Setup(u => u.GetRepository<EventMember>()).Returns(new GenericRepository<EventMember>(context));
             uowMock.Setup(u => u.SaveAsync()).Returns(context.SaveChangesAsync());
 
             var loggerMock = new Mock<ILogger<EventUtil>>();
             var timeProviderMock = new Mock<TimeProvider>();
-            return new EventUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object);
+            timeProviderMock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
+            var firebaseServiceMock = new Mock<IFirebaseService>();
+            firebaseServiceMock
+                .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
+                .Returns(Task.CompletedTask);
+            return new EventUtil(uowMock.Object, loggerMock.Object, timeProviderMock.Object, firebaseServiceMock.Object);
         }
 
         [Fact]
