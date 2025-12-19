@@ -61,12 +61,11 @@
         {
             var eventId = Guid.NewGuid();
             var request = new EventRequest { /* điền dữ liệu mẫu */ };
-            var isDelete = true;
 
             _mockSender.Setup(s => s.Send(It.IsAny<UpdateEventCommand>(), It.IsAny<CancellationToken>()))
                        .ReturnsAsync(true);
 
-            var result = await _controller.UpdateEvent(eventId, request, isDelete);
+            var result = await _controller.UpdateEvent(eventId, request);
 
             var okResult = Assert.IsType<ActionResult<bool>>(result);
             Assert.True(okResult.Value);

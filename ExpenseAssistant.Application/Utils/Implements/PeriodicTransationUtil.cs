@@ -5,11 +5,13 @@
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<PeriodicTransationUtil> _logger;
         private readonly TimeProvider _timeProvider;
-        public PeriodicTransationUtil(IUnitOfWork unitOfWork, ILogger<PeriodicTransationUtil> logger, TimeProvider timeProvider)
+        private readonly IFirebaseService _firebaseService;
+        public PeriodicTransationUtil(IUnitOfWork unitOfWork, ILogger<PeriodicTransationUtil> logger, TimeProvider timeProvider, IFirebaseService firebaseService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _timeProvider = timeProvider;
+            _firebaseService = firebaseService;
         }
 
         public async Task CheckAndCreateTransaction()
@@ -25,12 +27,21 @@
 
                 foreach (var transaction in periodicTransactions)
                 {
+                    var walletId = await _unitOfWork.GetRepository<Wallet>()
+                        .Entities
+                        .Where(c => c.UserId == transaction.UserId
+                            && c.WalletType.Name == "Ví Tiền Mặt"
+                            && !c.DeletedTime.HasValue)
+                        .Select(c => c.Id)
+                        .FirstOrDefaultAsync();
+
                     var newTransaction = new Transaction
                     {
                         UserId = transaction.UserId,
                         Amount = transaction.Amount,
                         CategoryId = transaction.CategoryId,
                         TransactionDate = transaction.TransactionDate,
+                        WalletId = walletId,
                     };
 
                     await _unitOfWork.GetRepository<Transaction>().InsertAsync(newTransaction);
@@ -53,9 +64,29 @@
                     if (transaction.EndDate != null && nextTransactionDate > transaction.EndDate)
                     {
                         transaction.IsActive = false;
-                        break;
+                        continue;
                     }
                     transaction.TransactionDate = nextTransactionDate.ToUniversalTime();
+
+                    var userDevices = await _unitOfWork.GetRepository<PeriodicTransaction>()
+                        .Entities
+                        .Where(pt => pt.Id == transaction.Id
+                            && !pt.DeletedTime.HasValue)
+                        .SelectMany(pt => pt.User.UserDevices)
+                        .ToListAsync();
+
+                    foreach (var device in userDevices)
+                    {
+                        await _firebaseService.SendNotificationAsync(
+                            device.DeviceToken, 
+                            "Giao dịch định kỳ được tạo", 
+                            $"Giao dịch định kỳ của bạn đã được tạo.",
+                            new Dictionary<string, string>
+                            {
+                                ["transactionId"] = newTransaction.Id.ToString()
+                            }
+                        );
+                    }
                 }
 
                 await _unitOfWork.SaveAsync();
@@ -126,11 +157,54 @@
             }
             else if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Monthly.ToString())
             {
-                nextTransactionDate = nextTransactionDate.AddMonths(transaction.NumberOfPeriods);
+                var targetMonth = transaction.TransactionDate.Month;
+                var targetYear = transaction.TransactionDate.Year;
+                var day = transaction.TransactionDate.Day;
+                var offset = transaction.TransactionDate.Offset;
+
+                var found = 0;
+
+                // Tìm tháng hợp lệ tiếp theo (giữ nguyên ngày)
+                while (found < transaction.NumberOfPeriods)
+                {
+                    targetMonth++;
+
+                    if (targetMonth > 12)
+                    {
+                        targetMonth = 1;
+                        targetYear++;
+                    }
+
+                    var daysInMonth = DateTime.DaysInMonth(targetYear, targetMonth);
+
+                    if (day <= daysInMonth)
+                    {
+                        found++;
+                    }
+                }
+
+                nextTransactionDate = new DateTimeOffset(targetYear, targetMonth, day, transaction.TransactionDate.Hour, 0, 0, offset);
             }
             else if (transaction.TypeOfPeriod == TypeOfPeriodEnum.Yearly.ToString())
             {
-                nextTransactionDate = nextTransactionDate.AddYears(transaction.NumberOfPeriods);
+                var targetYear = transaction.TransactionDate.Year;
+                var day = transaction.TransactionDate.Day;
+                var month = transaction.TransactionDate.Month;
+                var offset = transaction.TransactionDate.Offset;
+                var found = 0;
+
+                // Tìm năm hợp lệ tiếp theo (giữ nguyên ngày, tháng)
+                while (found < transaction.NumberOfPeriods)
+                {
+                    targetYear++;
+
+                    if (DateTime.DaysInMonth(targetYear, month) >= day)
+                    {
+                        found++;
+                    }
+                }
+
+                nextTransactionDate = new DateTimeOffset(targetYear, month, day, transaction.TransactionDate.Hour, 0, 0, offset);
             }
 
             return nextTransactionDate;

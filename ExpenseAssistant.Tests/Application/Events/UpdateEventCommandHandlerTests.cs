@@ -63,7 +63,7 @@
                 Amount = 2000,
                 StartDate = DateTimeOffset.UtcNow.AddDays(-3).ToOffset(TimeSpan.FromHours(7)),
                 EndDate = DateTimeOffset.UtcNow.AddDays(10).ToOffset(TimeSpan.FromHours(7))
-            }, isDelete: false);
+            });
 
             // Act
             var result = await handler.Handle(command, default);
@@ -128,7 +128,7 @@
                 Amount = 2000,
                 StartDate = DateTimeOffset.UtcNow,
                 EndDate = DateTimeOffset.UtcNow.AddDays(10)
-            }, isDelete: false);
+            });
 
             // Act & Assert
             var ex = await Assert.ThrowsAsync<BaseException>(() => handler.Handle(command, default));
@@ -194,7 +194,7 @@
                 Amount = 2000,
                 StartDate = DateTimeOffset.UtcNow,
                 EndDate = DateTimeOffset.UtcNow.AddDays(10)
-            }, isDelete: true);
+            });
 
             // Act & Assert
             var result = await handler.Handle(command, default);
@@ -236,7 +236,7 @@
                 Amount = 2000,
                 StartDate = DateTimeOffset.UtcNow,
                 EndDate = DateTimeOffset.UtcNow.AddDays(10)
-            }, isDelete: false);
+            });
 
             // Act & Assert
             var ex = await Assert.ThrowsAsync<BaseException>(() => handler.Handle(command, default));
@@ -270,7 +270,7 @@
                 Amount = 2000,
                 StartDate = DateTimeOffset.UtcNow,
                 EndDate = DateTimeOffset.UtcNow.AddDays(10)
-            }, isDelete: false);
+            });
 
             // Act & Assert
             var ex = await Assert.ThrowsAsync<BaseException>(() => handler.Handle(command, default));

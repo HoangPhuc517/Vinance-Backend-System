@@ -21,6 +21,14 @@
             return result;
         }
 
+        [HttpGet("transaction-date")]
+        public async Task<ActionResult<List<GetEventResponse>>> GetEventByTransactionDate([FromQuery] string transactionDate)
+        {
+            var query = new EventActiveByDateQuery(transactionDate);
+            var result = await sender.Send(query);
+            return result;
+        }
+
         /// <summary>
         /// Nếu event là nhóm thì FullName và AvatarUrl sẽ có dữ liệu cho người tạo Transaction
         /// </summary>
@@ -36,17 +44,10 @@
             return result;
         }
 
-        /// <summary>
-        /// isDelete: true - người dùng đồng ý xóa các giao dịch nằm ngoài thời gian mới; false - chỉ cập nhật thông tin sự kiện
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="request"></param>
-        /// <param name="isDelete"></param>
-        /// <returns></returns>
         [HttpPut("{id}")]
-        public async Task<ActionResult<bool>> UpdateEvent(Guid id, EventRequest request, bool isDelete)
+        public async Task<ActionResult<bool>> UpdateEvent(Guid id, EventRequest request)
         {
-            var command = new UpdateEventCommand(id, request, isDelete);
+            var command = new UpdateEventCommand(id, request);
             var result = await sender.Send(command);
             return result;
         }

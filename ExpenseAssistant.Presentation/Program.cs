@@ -68,6 +68,13 @@ else
     Console.WriteLine("WARNING: Firebase not initialized. Credential variable is missing.");
 }
 
+// Initialize Firebase from a file (for local development)
+//var credential = GoogleCredential.FromFile("firebase-adminsdk.json");
+
+//FirebaseApp.Create(new AppOptions
+//{
+//    Credential = credential
+//});
 
 var cultureInfo = new CultureInfo("vi-VN");
 CultureInfo.DefaultThreadCurrentCulture = cultureInfo;

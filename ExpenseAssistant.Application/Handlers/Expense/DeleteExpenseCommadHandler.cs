@@ -24,6 +24,7 @@
 
         public async Task<bool> Handle(DeleteExpenseCommand request, CancellationToken cancellationToken)
         {
+            _unitOfWork.BeginTransaction();
             try
             {
                 var userId = _userContextService.GetUserId();
@@ -70,20 +71,35 @@
 
                 await _balanceUtil.AdjustBalanceForWalletAsync(expense.WalletId, amount, balanceAction);
 
+                var budgets = await _unitOfWork.GetRepository<Budget>()
+                    .Entities
+                    .Where(b => b.UserId == userId &&
+                                b.StartDate.Date <= expense.TransactionDate.Date &&
+                                b.EndDate.Date >= expense.TransactionDate.Date &&
+                                !b.DeletedTime.HasValue)
+                    .ToListAsync(cancellationToken);
+
+                foreach (var budget in budgets)
+                {
+                    budget.AmountUsed -= amount;
+                }
 
                 expense.UpdateIsDeleted(true, expense.UserId.ToString());
                 await _unitOfWork.GetRepository<Transaction>().UpdateAsync(expense);
 
                 await _unitOfWork.SaveAsync();
+                _unitOfWork.CommitTransaction();
                 return true;
             }
             catch (BaseException ex)
             {
+                _unitOfWork.RollBack();
                 _logger.LogWarning(ex, "MESSAGE: {GmailMessage}", ex.ErrorMessage);
                 throw;
             }
             catch (Exception ex)
             {
+                _unitOfWork.RollBack();
                 _logger.LogError(ex, "An error occurred while DELETING expense.");
                 throw;
             }

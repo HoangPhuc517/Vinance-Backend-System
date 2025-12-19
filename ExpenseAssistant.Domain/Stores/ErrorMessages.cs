@@ -59,8 +59,8 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageMinLength = "Độ dài quá ngắn.";
 		public const string ErrorMessageMaxLength = "Độ dài quá dài.";
         #region Event Error
-        public const string ErrorMessageEventUpdateTime = "Có giao dịch nằm ngoài khoảng thời gian mới của sự kiện. Bạn phải xóa giao dịch đó trước khi cập nhập thời gian này. Bạn có muốn xóa không?";
-        public const string ErrorMessageDeleteEvent = "Sự kiện này đã có giao dịch, Vui lòng xóa các giao dịch đang tồn tại trước.";
+        public const string ErrorMessageEventUpdateTime = "Có giao dịch nằm ngoài khoảng thời gian mới của sự kiện. Bạn phải xóa giao dịch đó trước khi cập nhập thời gian này.";
+        public const string ErrorMessageDeleteEvent = "Sự kiện này đã có giao dịch, vui lòng xóa các giao dịch đang tồn tại trước.";
         #endregion
 
         #region Event Member Error
@@ -82,7 +82,9 @@ namespace ExpenseAssistant.Domain.Stores
         public const string ErrorMessageDuplicateCategoryName = "Tên danh mục đã tồn tại:";
 		public const string ErrorMessageCannotUpdateCategoryNotCreatedByYou = "Không thể update category không phải bạn tạo.";
         public const string ErrorMessageInvalidCategory = "Danh mục không hợp lệ.";
-		public const string CannotUpdateDueToExistingChild = "Không thể thêm danh mục cha vì danh mục này có danh mục con.";
+        public const string ErrorMessageNotIncomeOrExpenseCategory = "Chỉ có thể cập nhập danh mục chi tiêu hoặc thu nhập.";
+        public const string ErrorMessageCannotUpdateCategoryNotSameType = "Không thể cập nhập danh mục khác loại.";
+        public const string CannotUpdateDueToExistingChild = "Không thể thêm danh mục cha vì danh mục này có danh mục con.";
 		public const string ParentCategoryNotFound = "Danh mục cha không tồn tại.";
 		public const string ParentHasChild = "Danh mục cha đã có con.";
 		public const string ParentCategoryIsChild = "Danh mục cha là danh mục con.";
