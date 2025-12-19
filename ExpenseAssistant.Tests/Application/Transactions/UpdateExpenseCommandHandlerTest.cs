@@ -7,6 +7,7 @@
         private readonly Mock<IUserContextService> _mockUser = new();
         private readonly Mock<ICategoryUtil> _mockCategory = new();
         private readonly Mock<IBalanceUtil> _mockBalance = new();
+        private readonly Mock<IEventPublisher> _mockEventPublisher = new();
         private readonly ILogger<UpdateExpenseCommandHandler> _logger;
 
         private readonly Guid _userId = Guid.NewGuid();
@@ -24,7 +25,8 @@
                 _mockCategory.Object,
                 _mockUser.Object,
                 _logger,
-                _mockBalance.Object
+                _mockBalance.Object,
+                _mockEventPublisher.Object
             );
         }
 
