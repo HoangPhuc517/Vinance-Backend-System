@@ -1,4 +1,5 @@
-﻿using ExpenseAssistant.Domain.Enums.Feature;
+﻿using ExpenseAssistant.Application.Handlers.PersonalCategorys;
+using ExpenseAssistant.Domain.Enums.Feature;
 using ExpenseAssistant.Presentation.Attributes;
 
 namespace ExpenseAssistant.Presentation.Controllers
@@ -73,6 +74,14 @@ namespace ExpenseAssistant.Presentation.Controllers
         {
             var command = new DeletePersonalCategoryCommand(id);
             var result = await sender.Send(command);
+            return result;
+        }
+
+        [HttpGet("bubbles")]
+        public async Task<ActionResult<List<CategoryIsParentResponse>>> GetCategoryBubbles(string? search)
+        {
+            var query = new CategoriesForBubblesQuery(search);
+            var result = await sender.Send(query);
             return result;
         }
     }

@@ -249,7 +249,8 @@ namespace ExpenseAssistant.Application.Mappers
             #endregion
 
             #region Bank Mappings
-            CreateMap<Bank, BankResponse>();
+            CreateMap<Bank, BankResponse>()
+                .ForMember(dest => dest.IsLinked, opt => opt.MapFrom(src => src.Wallet != null)); ;
             #endregion
         }
     }

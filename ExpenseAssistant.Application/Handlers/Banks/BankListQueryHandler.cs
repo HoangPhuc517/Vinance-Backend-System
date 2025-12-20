@@ -28,6 +28,7 @@ namespace ExpenseAssistant.Application.Handlers.Banks
 
                 var banks = await _unitOfWork.GetRepository<Bank>()
                                          .Entities
+                                         .Include(b => b.Wallet)
                                          .Where(b => b.UserId == userId
 												  && !b.DeletedTime.HasValue
                                                   && (request.IsUnLinked == false || b.Wallet == null))
@@ -36,7 +37,11 @@ namespace ExpenseAssistant.Application.Handlers.Banks
 
                 var bankResponses = _mapper.Map<List<BankResponse>>(banks);
 
-                return bankResponses;
+                
+
+                return bankResponses.OrderBy(_ => _.IsLinked)
+                                    .ThenByDescending(_ => _.CreatedTime)
+                                    .ToList();
             }
             catch (BaseException ex)
             {
