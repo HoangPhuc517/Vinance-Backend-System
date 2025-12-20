@@ -47,6 +47,7 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageInvalidEmailFormat = "Định dạng email không hợp lệ.";
 		public const string ErrorMessageOTPLengthFormat = "Mã OTP phải chính xác 6 kí tự.";
 		public const string ErrorMessageOTPDigitFormat = "Mã OTP phải chính xác 6 chữ số.";
+		public const string ErrorMessageInvalidOTP = "Mã OTP không hợp lệ.";
 
 		public const string ErrorMessagePhoneRequired = "Số điện thoại là bắt buộc.";
 		public const string ErrorMessageInvalidPhoneFormat = "Số điện thoại không hợp lệ. Phải bắt đầu bằng 0 và có 10 chữ số.";

@@ -2,7 +2,7 @@ using ExpenseAssistant.Application.DTOs.Requests.SePay;
 
 namespace ExpenseAssistant.Application.Commands.SePay
 {
-    public class HandleSePayTransactionWebhookCommand : IRequest<string>
+    public class HandleSePayTransactionWebhookCommand : IRequest
     {
         public SePayTransactionWebhookRequest WebhookRequest { get; }
 

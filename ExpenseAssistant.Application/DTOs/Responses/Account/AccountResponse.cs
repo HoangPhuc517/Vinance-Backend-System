@@ -14,5 +14,6 @@
         public string Location { get; set; }
         public string Job { get; set; }
         public bool IsActive { get; set; }
+        public bool TwoFactorEnabled { get; set; }
     }
 }

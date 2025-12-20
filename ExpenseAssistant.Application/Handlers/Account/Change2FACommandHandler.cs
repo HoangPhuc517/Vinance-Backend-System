@@ -1,7 +1,4 @@
-﻿using ExpenseAssistant.Domain.Bases;
-using Microsoft.AspNetCore.Http;
-
-namespace ExpenseAssistant.Application.Handlers.Account
+﻿namespace ExpenseAssistant.Application.Handlers.Account
 {
 	public class Change2FACommandHandler : IRequestHandler<Change2FACommand, string>
 	{
@@ -26,35 +23,37 @@ namespace ExpenseAssistant.Application.Handlers.Account
 				throw new BaseException(StatusCodes.Status400BadRequest, "Email not confirmed");
 			}
 
-			if (request.Change2FARequest.Enable == user.TwoFactorEnabled)
-			{
-				return request.Change2FARequest.Enable ? "Two-factor authentication is already enabled" : "Two-factor authentication is already disabled";
-			}
+		if (request.Change2FARequest.Enable == user.TwoFactorEnabled)
+		{
+			return request.Change2FARequest.Enable 
+				? "Xác thực 2 yếu tố đã được bật" 
+				: "Xác thực 2 yếu tố đã được tắt";
+		}
 
-			if (!request.Change2FARequest.Enable)
+		if (!request.Change2FARequest.Enable)
+		{
+			var disableResult = await _userManager.SetTwoFactorEnabledAsync(user, false);
+			if (disableResult.Succeeded)
 			{
-				var disableResult = await _userManager.SetTwoFactorEnabledAsync(user, false);
-				if (disableResult.Succeeded)
-				{
-					return "Two-factor authentication disabled successfully";
-				}
-				else
-				{
-					throw new BaseException(StatusCodes.Status400BadRequest, "Failed to disable two-factor authentication");
-				}
+				return "Tắt xác thực 2 yếu tố thành công";
 			}
 			else
 			{
-				var enableResult = await _userManager.SetTwoFactorEnabledAsync(user, false);
-				if (enableResult.Succeeded)
-				{
-					return "Two-factor authentication enabled successfully";
-				}
-				else
-				{
-					throw new BaseException(StatusCodes.Status400BadRequest, "Failed to enable two-factor authentication");
-				}
+				throw new BaseException(StatusCodes.Status400BadRequest, "Không thể tắt xác thực 2 yếu tố");
 			}
 		}
+		else
+		{
+			var enableResult = await _userManager.SetTwoFactorEnabledAsync(user, true);
+			if (enableResult.Succeeded)
+			{
+				return "Bật xác thực 2 yếu tố thành công";
+			}
+			else
+			{
+				throw new BaseException(StatusCodes.Status400BadRequest, "Không thể bật xác thực 2 yếu tố");
+			}
+		}
+	}
 	}
 }
