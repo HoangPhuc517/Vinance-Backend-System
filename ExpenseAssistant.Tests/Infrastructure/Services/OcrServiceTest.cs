@@ -1,8 +1,4 @@
-﻿using ExpenseAssistant.Domain.Options;
-using ExpenseAssistant.Infrastructure.Services;
-using Microsoft.Extensions.Options;
-using Moq.Protected;
-using System.Net;
+﻿using Moq.Protected;
 
 namespace ExpenseAssistant.Tests.Infrastructure.Services
 {

@@ -229,7 +229,7 @@
         [Fact]
         public async Task Handle_ShouldIncreaseSavingGoalAmount_WhenValid()
         {
-            SetupValidCategory(type: CategoryType.Saving.ToString());
+            SetupValidCategory(type: CategoryType.TransferSaving.ToString());
 
             var savingGoalId = Guid.NewGuid();
 

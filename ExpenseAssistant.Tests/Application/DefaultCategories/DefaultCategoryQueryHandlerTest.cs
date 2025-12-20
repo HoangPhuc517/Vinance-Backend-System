@@ -14,7 +14,7 @@
             CategoryType? type = null,
             int pageIndex = 1,
             int pageSize = 10,
-            bool? orderByName = null)
+            bool orderByName = false)
         {
             return new DefaultCategoryQuery(new GetDefaultCategoryListRequest
             {

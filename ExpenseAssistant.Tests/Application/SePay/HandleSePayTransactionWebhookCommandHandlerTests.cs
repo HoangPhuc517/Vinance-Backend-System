@@ -78,7 +78,7 @@ namespace ExpenseAssistant.Tests.Application.SePay
 			var savingCategory = new DefaultCategory
 			{
 				Id = Guid.NewGuid(),
-				Type = CategoryType.Saving.ToString()
+				Type = CategoryType.TransferSaving.ToString()
 			};
 
 			var transactionDate = DateTimeOffset.UtcNow;
@@ -151,7 +151,7 @@ namespace ExpenseAssistant.Tests.Application.SePay
 			var savingCategory = new DefaultCategory
 			{
 				Id = Guid.NewGuid(),
-				Type = CategoryType.Saving.ToString()
+				Type = CategoryType.TransferSaving.ToString()
 			};
 
 			await Context.Users.AddAsync(user);
@@ -232,7 +232,7 @@ namespace ExpenseAssistant.Tests.Application.SePay
 			var savingCategory = new DefaultCategory
 			{
 				Id = Guid.NewGuid(),
-				Type = CategoryType.Saving.ToString()
+				Type = CategoryType.TransferSaving.ToString()
 			};
 
 			await Context.Users.AddAsync(user);
