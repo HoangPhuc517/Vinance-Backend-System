@@ -15,36 +15,6 @@
     "DeletedBy": null
   },
   {
-    "Id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa02",
-    "Name": "Dự án nhỏ",
-    "Type": "Income",
-    "Icon": "📝",
-    "ParentId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01",
-    "DefaultParentId": null,
-    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
-    "CreatedBy": "System",
-    "CreatedTime": "2024-10-01T00:00:00Z",
-    "LastUpdatedTime": "2024-10-01T00:00:00Z",
-    "LastUpdatedBy": "System",
-    "DeletedTime": null,
-    "DeletedBy": null
-  },
-  {
-    "Id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa03",
-    "Name": "Dự án lớn",
-    "Type": "Income",
-    "Icon": "📋",
-    "ParentId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01",
-    "DefaultParentId": null,
-    "UserId": "e3f4a5b6-7890-4cde-8a2b-123456789abc",
-    "CreatedBy": "System",
-    "CreatedTime": "2024-10-01T00:00:00Z",
-    "LastUpdatedTime": "2024-10-01T00:00:00Z",
-    "LastUpdatedBy": "System",
-    "DeletedTime": null,
-    "DeletedBy": null
-  },
-  {
     "Id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa04",
     "Name": "Chi phí sở thích",
     "Type": "Expense",

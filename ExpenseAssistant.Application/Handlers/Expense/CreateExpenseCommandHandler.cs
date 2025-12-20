@@ -57,7 +57,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var transactionDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
 
-                var day = DateTime.UtcNow.Day + 1 ;
+                var day = DateTime.UtcNow.Day ;
                 var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.Zero);
 
                 var dateNow = DateTimeHelper.ParseToUtc(now.ToString("dd/MM/yyyy"));
@@ -157,6 +157,7 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletNotFound);
                 }
+                expense.WalletId = wallet.Id;
 
                 await _balanceUtil.AdjustBalanceForWalletAsync(wallet.Id, param.Amount, balanceAction);
 

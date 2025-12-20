@@ -609,5 +609,18 @@
     "LastUpdatedBy": "System",
     "DeletedTime": null,
     "DeletedBy": null
+  },
+  {
+    "Id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    "Name": "Chuyển tiền giữa các ví",
+    "Type": "InternalTransfer",
+    "Icon": "💱",
+    "ParentId": null,
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
   }
 ]

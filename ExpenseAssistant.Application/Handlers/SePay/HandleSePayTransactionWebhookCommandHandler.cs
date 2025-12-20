@@ -1,163 +1,138 @@
+using ExpenseAssistant.Application.Background;
 using ExpenseAssistant.Application.Commands.SePay;
-using System.Text.RegularExpressions;
 
 namespace ExpenseAssistant.Application.Handlers.SePay
 {
-	public class HandleSePayTransactionWebhookCommandHandler : IRequestHandler<HandleSePayTransactionWebhookCommand, string>
-    {
-        private readonly IUnitOfWork _unitOfWork;
-        private readonly ILogger<HandleSePayTransactionWebhookCommandHandler> _logger;
-		private readonly IMapper _mapper;
-		private readonly IBalanceUtil _balanceUtil;
+	public class HandleSePayTransactionWebhookCommandHandler : IRequestHandler<HandleSePayTransactionWebhookCommand>
+	{
+		private readonly ILogger<HandleSePayTransactionWebhookCommandHandler> _logger;
+		private readonly IBackgroundTaskQueue _taskQueue;
+		private readonly IServiceScopeFactory	_scopeFactory;
 
-		public HandleSePayTransactionWebhookCommandHandler(
-            IUnitOfWork unitOfWork,
-            ILogger<HandleSePayTransactionWebhookCommandHandler> logger, IMapper mapper, IBalanceUtil balanceUtil)
-        {
-            _unitOfWork = unitOfWork;
-            _logger = logger;
-            _mapper = mapper;
-            _balanceUtil = balanceUtil;
-        }
-
-        public async Task<string> Handle(HandleSePayTransactionWebhookCommand request, CancellationToken cancellationToken)
-        {
-            var webhook = request.WebhookRequest;
-
-            var savingGoalId = ParseSavingGoalIdFromDescription(webhook.Description);
-
-            var savingGoal = await _unitOfWork.GetRepository<SavingGoal>()
-                .Entities
-                .FirstOrDefaultAsync(sg => sg.Id == savingGoalId.Value, cancellationToken);
-
-            if (savingGoal == null)
-            {
-                _logger.LogWarning("Saving goal not found: {SavingGoalId}", savingGoalId.Value);
-                throw new BaseException(StatusCodes.Status404NotFound, "Mục tiết kiệm không tồn tại.");
-            }
-
-            var existingTransaction = await _unitOfWork.GetRepository<Transaction>()
-                .Entities
-                .FirstOrDefaultAsync(t => 
-                    t.SavingGoalId == savingGoalId.Value &&
-                    t.Amount == webhook.TransferAmount &&
-                    Math.Abs((t.TransactionDate - ParseTransactionDate(webhook.TransactionDate)).TotalMinutes) < 5,
-                    cancellationToken);
-
-            if (existingTransaction != null)
-            {
-                _logger.LogInformation("Transaction already exists for this webhook. TransactionId: {TransactionId}", existingTransaction.Id);
-                return "Giao dịch đã được ghi nhận.";
-            }
-			var transactionRequest = new CreateSavingTransactionRequest
-			{
-				Amount = webhook.TransferAmount,
-				Note = $"Tiết kiệm qua SePay"
-			};
-			
-			try
-			{
-				_unitOfWork.BeginTransaction();
-
-
-				var savingcate = await _unitOfWork.GetRepository<DefaultCategory>()
-											.Entities
-											.FirstOrDefaultAsync(s => s.Type == CategoryType.TransferSaving.ToString()) ?? throw new BaseException(StatusCodes.Status404NotFound, "Tính năng tiết kiệm không còn khả dụng.");
-
-				var transaction = _mapper.Map<Transaction>(transactionRequest);
-				transaction.UserId = savingGoal.UserId;
-				transaction.SavingGoalId = savingGoal.Id;
-				transaction.CategoryId = savingcate.Id;
-
-                var dateValid = DateTimeHelper.ParseToUtc(DateTimeOffset.UtcNow.ToString("dd/MM/yyyy"));
-
-                transaction.TransactionDate = dateValid!.Value;
-				await _unitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
-
-				await _balanceUtil.AdjustBalanceAsync(savingGoal.UserId, transaction.Amount, BalanceEnum.Minus);
-
-				savingGoal.AmountAvailable += transaction.Amount;
-				if (savingGoal.AmountAvailable >= savingGoal.TargetAmount)
-				{
-					savingGoal.Status = SavingGoalStatus.Completed.ToString();
-				}
-				await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(savingGoal);
-				await _unitOfWork.SaveAsync();
-
-				_unitOfWork.CommitTransaction();
-
-				return transaction.Id.ToString();
-			}
-			catch
-			{
-				_unitOfWork.RollBack();
-				_logger.LogError("CreateSavingGoalTran: An error occurred while creating saving goal transaction for user.");
-				throw;
-			}
-
+		public HandleSePayTransactionWebhookCommandHandler(ILogger<HandleSePayTransactionWebhookCommandHandler> logger, IMapper mapper, IBackgroundTaskQueue taskQueue, IServiceScopeFactory scopeFactory)
+		{
+			_logger = logger;
+			_taskQueue = taskQueue;
+			_scopeFactory = scopeFactory;
 		}
 
-        private Guid? ParseSavingGoalIdFromDescription(string? description)
-        {
-            if (string.IsNullOrWhiteSpace(description))
-            {
-                return null;
-            }
+		public async Task Handle(HandleSePayTransactionWebhookCommand request, CancellationToken cancellationToken)
+		{
+			_taskQueue.QueueBackgroundWorkItem(async token =>
+			{
+				using var scope = _scopeFactory.CreateScope();
+				var _mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
+				var _unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+				try
+				{
+					_unitOfWork.BeginTransaction();
 
-            var descriptionText = description.Trim();
-            
-            try
-            {
-                var parts = descriptionText.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                
-                if (parts.Length == 0)
-                {
-                    _logger.LogWarning("Empty description parts. Description: {Description}", descriptionText);
-                    return null;
-                }
-                
-                var hexString = parts[parts.Length - 1].Trim();
-                
-                if (hexString.Length == 32 && Regex.IsMatch(hexString, @"^[0-9A-Fa-f]+$"))
-                {
-                    var bytes = Convert.FromHexString(hexString);
-                    if (bytes.Length == 16)
-                    {
-                        var guid = new Guid(bytes);
-                        _logger.LogInformation("Successfully parsed GUID from description. Hex: {Hex}, GUID: {Guid}", 
-                            hexString, guid);
-                        return guid;
-                    }
-                }
-                else
-                {
-                    _logger.LogWarning("Invalid hex string format. Expected 32 hex characters, got: {HexString}. Description: {Description}", 
-                        hexString, descriptionText);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to parse savingGoalId from description. Description: {Description}, Error: {Error}", 
-                    descriptionText, ex.Message);
-            }
+					var webhook = request.WebhookRequest;
 
-            return null;
-        }
+					//lấy bank theo số tài khoản và bank chưa bị xóa
+					var bank = await _unitOfWork.GetRepository<Bank>()
+						.Entities
+						.FirstOrDefaultAsync(b => b.BankNumber == webhook.AccountNumber && !b.DeletedTime.HasValue, cancellationToken);
 
-        private DateTimeOffset ParseTransactionDate(string? transactionDate)
-        {
-            if (string.IsNullOrWhiteSpace(transactionDate))
-            {
-                return DateTimeOffset.UtcNow;
-            }
+					if (bank == null)
+					{
+						throw new BaseException(StatusCodes.Status404NotFound, "Ngân hàng không tồn tại trong hệ thống.");
+					}
 
-            if (DateTimeOffset.TryParse(transactionDate, out var parsedDate))
-            {
-                return parsedDate.ToUniversalTime();
-            }
+					//lấy ví theo số tài khoản ngân hàng và ví chưa bị xóa, có cả thông tin bank và wallettype
+					var wallet = await _unitOfWork.GetRepository<Wallet>()
+					   .FirstOrDefaultWithIncludesAsync(
+						predicate: w => w.BankId == bank.Id && !w.DeletedTime.HasValue,
+						includes: _ => _.Include(w => w.Bank)
+										.Include(w => w.WalletType));
 
-            return DateTimeOffset.UtcNow;
-        }
-    }
+					//cập nhật accumulated cho bank
+					bank.Accumulated = webhook.Accumulated;
+					//check nếu k có wallet thì chỉ cập nhật accumulated cho bank và dừng
+					if (wallet == null)
+					{
+						await _unitOfWork.GetRepository<Bank>().UpdateAsync(bank);
+						await _unitOfWork.SaveAsync();
+						_unitOfWork.CommitTransaction();
+						return;
+					}
+
+					var isSaving = wallet!.WalletType.Code == WalletTypeCodeEnum.SAVINGS.ToString();
+
+					//lấy category theo loại giao dịch, nếu "in" và là ví tiết kiệm thì là ReceiveSaving, "in" và ví thường thì ReceiveBank, "out" thì TransferBank
+					var category = await _unitOfWork.GetRepository<DefaultCategory>()
+						.Entities
+						.FirstOrDefaultAsync(c =>
+						(webhook.TransferType == "in" ?
+						(isSaving ?
+						c.Type == CategoryType.ReceiveSaving.ToString() :
+						c.Type == CategoryType.ReceiveBank.ToString()) :
+						c.Type == CategoryType.TransferBank.ToString())
+						, cancellationToken);
+
+					var transactionRequest = new Transaction
+					{
+						Amount = webhook.TransferAmount,
+						Note = webhook.Content,
+						TransactionDate = ParseTransactionDate(webhook.TransactionDate),
+						UserId = wallet.UserId,
+						WalletId = wallet.Id,
+						CategoryId = category!.Id
+					};
+
+					if (isSaving)
+					{
+						var saving = await _unitOfWork.GetRepository<SavingGoal>()
+							.Entities
+							.FirstOrDefaultAsync(sg => sg.WalletId == wallet.Id, cancellationToken);
+
+						if (webhook.TransferType == "in")
+						{
+							saving.AmountAvailable += webhook.TransferAmount;
+							if (saving.AmountAvailable >= saving.TargetAmount)
+							{
+								saving.Status = SavingGoalStatus.Completed.ToString();
+							}
+							transactionRequest.SavingGoalId = saving.Id;
+							await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(saving);
+						}
+					}
+
+					var transaction = _mapper.Map<Transaction>(transactionRequest);
+
+					await _unitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
+
+					await _unitOfWork.GetRepository<Bank>().UpdateAsync(bank);
+					wallet.Balance = webhook.Accumulated;
+					await _unitOfWork.GetRepository<Wallet>().UpdateAsync(wallet);
+
+					await _unitOfWork.SaveAsync();
+
+					_unitOfWork.CommitTransaction();
+				}
+				catch
+				{
+					_unitOfWork.RollBack();
+					_logger.LogError("CreateSavingGoalTran: An error occurred while creating saving goal transaction for user.");
+					throw;
+				}
+			});
+		}
+
+		private DateTimeOffset ParseTransactionDate(string? transactionDate)
+		{
+			if (string.IsNullOrWhiteSpace(transactionDate))
+			{
+				return DateTimeOffset.UtcNow;
+			}
+
+			if (DateTimeOffset.TryParse(transactionDate, out var parsedDate))
+			{
+				return parsedDate.ToUniversalTime();
+			}
+
+			return DateTimeOffset.UtcNow;
+		}
+	}
 }
 

@@ -56,10 +56,15 @@
 
                 result.SavingGoals = _mapper.Map<List<SavingGoalRender>>(savingList);
 
-                var nowOffset = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.FromHours(0)).ToUniversalTime();
+                var nowOffset = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
+                var nowParse = DateTimeHelper.ParseToUtc(nowOffset.ToString("dd/MM/yyyy"));
 
-                var startDay = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.FromHours(0)).ToUniversalTime().AddDays(-1);
-                var endDay = new DateTimeOffset(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month), 0, 0, 0, TimeSpan.FromHours(0)).ToUniversalTime().AddDays(-1);
+                var startDay = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
+                var startDayParse = DateTimeHelper.ParseToUtc(startDay.ToString("dd/MM/yyyy"));
+                
+
+                var endDay = new DateTimeOffset(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month), 0, 0, 0, TimeSpan.Zero);
+                var endDayParse = DateTimeHelper.ParseToUtc(endDay.ToString("dd/MM/yyyy"));
 
                 foreach (var saving in result.SavingGoals)
                 {
@@ -68,7 +73,7 @@
                                               .Entities
                                               .AsNoTracking()
                                               .Where(t => t.SavingGoalId == saving.Id
-                                                       && t.TransactionDate.Date == nowOffset.Date)
+                                                       && t.TransactionDate.Date == nowParse!.Value.Date)
                                               .SumAsync(t => t.Amount, cancellationToken);
                     saving.SavingToday = savingToday;
                 }
@@ -77,8 +82,8 @@
                     .Entities
                     .AsNoTracking()
                     .Where(t => t.UserId == userId
-                             && t.TransactionDate.Date >= startDay.Date
-                             && t.TransactionDate.Date <= endDay.Date
+                             && t.TransactionDate >= startDayParse!.Value
+                             && t.TransactionDate <= endDayParse
                              && !t.DeletedTime.HasValue )
                     .ToListAsync(cancellationToken);
 
@@ -131,7 +136,7 @@
                 var tranTopEntity = await _unitOfWork.GetRepository<Transaction>()
                                          .Entities
                                          .AsNoTracking()
-                                         .Where(t => t.TransactionDate.Date <= nowOffset.Date
+                                         .Where(t => t.TransactionDate <= nowParse!.Value
                                                   && t.UserId == userId
                                                   && !t.DeletedTime.HasValue)
                                          .OrderByDescending(t => t.TransactionDate)
@@ -172,14 +177,15 @@
                 for (int i = 1; i <= DateTime.DaysInMonth(now.Year, now.Month); i++)
                 {
                     
-                    var DateI = new DateTimeOffset(now.Year, now.Month, i, 0, 0, 0, TimeSpan.FromHours(7)).ToUniversalTime();
+                    var DateI = new DateTimeOffset(now.Year, now.Month, i, 0, 0, 0, TimeSpan.Zero);
+                    var DateIParse = DateTimeHelper.ParseToUtc(DateI.ToString("dd/MM/yyyy"));
 
                     var income = expenses
-                            .Where(e => e.TransactionDate.Date == DateI.Date
+                            .Where(e => e.TransactionDate == DateIParse
                                      && e.Category.Type == CategoryType.Income.ToString())
                             .Sum(e => e.Amount);
                     var expense = expenses
-                            .Where(e => e.TransactionDate.Date == DateI.Date
+                            .Where(e => e.TransactionDate == DateIParse
                                      && (e.Category.Type == CategoryType.Expense.ToString()))
                             .Sum(e => e.Amount);
 
