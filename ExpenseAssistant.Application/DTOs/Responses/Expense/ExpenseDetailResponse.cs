@@ -11,5 +11,6 @@
         public DateTimeOffset LastUpdatedTime { get; set; }
         public string? InvoiceBase64 { get; set; } = null;
         public CategoryInfo Category { get; set; } = null!;
+        public WalletResponse Wallet { get; set; } = null!;
     }
 }

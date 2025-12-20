@@ -24,27 +24,27 @@
 
                 var categoryRepository = _unitOfWork.GetRepository<DefaultCategory>();
 
-                var douplicateCategory = await categoryRepository.FirstOrDefaultWithIncludesAsync(
+                var category = await categoryRepository.FirstOrDefaultWithIncludesAsync(
+                    predicate: x => x.Id == request.Id &&
+                                    !x.DeletedTime.HasValue,
+                    includes: _ => _.Include(c => c.Children)
+                                    .Include(c => c.PersonalCategories)
+                    );
+
+                if (category == null)
+                {
+                    throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+                }
+
+                var IsNamedouplicate = await categoryRepository.FirstOrDefaultWithIncludesAsync(
                     predicate: x => x.Name == param.Name && 
                                     x.Id != request.Id && 
                                     !x.DeletedTime.HasValue
                 );
 
-                if (douplicateCategory != null)
+                if (IsNamedouplicate != null)
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, $"{ErrorMessages.ErrorMessageDuplicateCategoryName} {param.Name}");
-                }
-
-                var category = await categoryRepository.FirstOrDefaultWithIncludesAsync(
-                    predicate: x => x.Id == request.Id &&
-                                    !x.DeletedTime.HasValue,
-                    includes: _ => _.Include(c => c.Children) 
-                                    .Include(c => c.PersonalCategories)
-                    );
-
-                if (category == null )
-                {
-                    throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
                 }
 
                 if (category.ParentId != param.ParentId && param.ParentId != null)

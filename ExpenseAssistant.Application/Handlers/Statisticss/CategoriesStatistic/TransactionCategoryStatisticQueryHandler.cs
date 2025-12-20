@@ -43,7 +43,8 @@
                         !t.DeletedTime.HasValue &&
                         (param.CategoryId == null || t.CategoryId == param.CategoryId) &&
                         t.TransactionDate.Date >= startUtc.Value.Date &&
-                        t.TransactionDate.Date <= endUtc.Value.Date)
+                        t.TransactionDate.Date <= endUtc.Value.Date &&
+                        param.WalletId == null || t.WalletId == param.WalletId)
                     .ToListAsync(cancellationToken);
 
                 var response = new TransactionCategoryStatisticResponse();

@@ -110,13 +110,11 @@
                     .Where(e => e.Category.Type == CategoryType.Income.ToString())
                     .Sum(e => e.Amount);
                 result.ExpenseThisMonth = expenses
-                    .Where(e => e.Category.Type == CategoryType.Expense.ToString()
-                             || e.Category.Type == CategoryType.Saving.ToString())
+                    .Where(e => e.Category.Type == CategoryType.Expense.ToString())
                     .Sum(e => e.Amount);
 
                 result.CategoriesTops = expenses
-                    .Where(e => e.Category.Type == CategoryType.Expense.ToString()
-                             || e.Category.Type == CategoryType.Saving.ToString())
+                    .Where(e => e.Category.Type == CategoryType.Expense.ToString())
                     .GroupBy(e => e.Category.Id)
                     .Select(e => new CategoriesTop
                     {
@@ -182,8 +180,7 @@
                             .Sum(e => e.Amount);
                     var expense = expenses
                             .Where(e => e.TransactionDate.Date == DateI.Date
-                                     && (e.Category.Type == CategoryType.Expense.ToString()
-                                      || e.Category.Type == CategoryType.Saving.ToString()))
+                                     && (e.Category.Type == CategoryType.Expense.ToString()))
                             .Sum(e => e.Amount);
 
                     estimateDates.TryGetValue(i, out decimal estimateI);

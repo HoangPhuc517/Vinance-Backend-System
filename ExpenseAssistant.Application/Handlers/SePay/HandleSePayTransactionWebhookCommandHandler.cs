@@ -62,7 +62,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 
 				var savingcate = await _unitOfWork.GetRepository<DefaultCategory>()
 											.Entities
-											.FirstOrDefaultAsync(s => s.Type == CategoryType.Saving.ToString()) ?? throw new BaseException(StatusCodes.Status404NotFound, "Tính năng tiết kiệm không còn khả dụng.");
+											.FirstOrDefaultAsync(s => s.Type == CategoryType.TransferSaving.ToString()) ?? throw new BaseException(StatusCodes.Status404NotFound, "Tính năng tiết kiệm không còn khả dụng.");
 
 				var transaction = _mapper.Map<Transaction>(transactionRequest);
 				transaction.UserId = savingGoal.UserId;

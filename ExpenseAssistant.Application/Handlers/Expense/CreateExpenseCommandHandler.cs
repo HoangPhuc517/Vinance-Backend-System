@@ -57,8 +57,8 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var transactionDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
 
-                var day = DateTime.UtcNow.Day + 1;
-                var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.FromHours(0));
+                var day = DateTime.UtcNow.Day + 1 ;
+                var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.Zero);
 
                 var dateNow = DateTimeHelper.ParseToUtc(now.ToString("dd/MM/yyyy"));
                 if (transactionDate == null || transactionDate.Value.Date > dateNow!.Value.Date)
@@ -74,6 +74,14 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                                                                               && e.Status == EventStatus.Active.ToString()
                                                                               && !e.DeletedTime.HasValue, 
                                                                            cancellationToken);
+                    
+                    if (eventEntity is null ||
+                        transactionDate < eventEntity.StartDate ||
+                        transactionDate > eventEntity.EndDate)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventInValid);
+                    }
+
                     var isOwner = eventEntity?.UserId == userId;
 
                     var isMember = await _unitOfWork.GetRepository<EventMember>()
@@ -89,17 +97,15 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                         throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventInValid);
                     }
 
-                    if (eventEntity is null ||
-                        transactionDate < eventEntity.StartDate ||
-                        transactionDate > eventEntity.EndDate)
-                    {
-                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventInValid);
-                    }
-
                 }
 
                 if (param.SavingGoalId.HasValue)
                 {
+                    if (cateOfTran.Type != CategoryType.TransferBank.ToString())
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCategoryNotSavingType);
+                    }
+
                     var savingGoalEntity = await _unitOfWork.GetRepository<SavingGoal>()
                                                             .Entities
                                                             .FirstOrDefaultAsync(s => s.Id == param.SavingGoalId.Value
@@ -110,11 +116,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     if (savingGoalEntity is null)
                     {
                         throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageSavingInValid);
-                    }
-
-                    if (cateOfTran.Type != CategoryType.Saving.ToString())
-                    {
-                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCategoryNotSavingType);
                     }
 
                     savingGoalEntity.AmountAvailable += param.Amount;
@@ -146,8 +147,18 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 var balanceAction = cateOfTran.Type.GetFlowDirection() == FlowDirection.Income
                                                                         ? BalanceEnum.Plus
                                                                         : BalanceEnum.Minus;
+                var wallet = await _unitOfWork.GetRepository<Wallet>()
+                                             .Entities
+                                             .FirstOrDefaultAsync(w => w.UserId == userId
+                                                                    && !w.DeletedTime.HasValue
+                                                                    && w.WalletType.Code == WalletTypeCodeEnum.CASH.ToString(),
+                                                                   cancellationToken);
+                if (wallet == null)
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletNotFound);
+                }
 
-                await _balanceUtil.AdjustBalanceForWalletAsync(param.WalletId, param.Amount, balanceAction);
+                await _balanceUtil.AdjustBalanceForWalletAsync(wallet.Id, param.Amount, balanceAction);
 
                 await _unitOfWork.GetRepository<Transaction>().InsertAsync(expense);
 

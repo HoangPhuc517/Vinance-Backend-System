@@ -8,7 +8,7 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
         public string? Note { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
-        [Range(0.01, double.MaxValue, ErrorMessage = "Số tiền phải lớn hơn 0.")]
+        [Range(1000, double.MaxValue, ErrorMessage = "Số tiền phải lớn hơn 0.")]
         public decimal Amount { get; set; }
 
         [Required(ErrorMessage = "Ngày giao dịch là bắt buộc.")]

@@ -4,7 +4,7 @@
     {
         Expense,
         Income,
-        Saving,
+        TransferSaving,
         Debt
     }
 }

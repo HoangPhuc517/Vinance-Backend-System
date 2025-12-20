@@ -29,17 +29,19 @@
                 
                 var userId = _userContextService.GetUserId();
                 if (userId == null || userId == Guid.Empty)
-                    throw new UnauthorizedAccessException("User is not authorized.");
+                    throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
                 var param = request.Request;
                 
                 var startDate = DateTimeHelper.ParseToUtc(param.StartDate);
                 var endDate = DateTimeHelper.ParseToUtc(param.EndDate);
 
-                if (startDate != null && endDate != null && startDate > endDate || startDate == null && endDate == null)
+                if (startDate == null || endDate == null || startDate > endDate)
+                {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidDateRange);
+                }
 
-                
+
                 var transactions = await _unitOfWork.GetRepository<Transaction>()
                     .Entities
                     .AsNoTracking()
@@ -50,10 +52,11 @@
                                 && (param.WalletId == null || t.WalletId == param.WalletId))
                     .ToListAsync(cancellationToken);
 
+                var response = new TransactionStateResponse();
+
                 if (!transactions.Any())
                 {
-                    var responseN = new TransactionStateResponse();
-                    return responseN;
+                    return response;
                 }
 
 
@@ -68,16 +71,13 @@
 
                 if (param.State != State.Income)
                 {
-                    categories = categories.Where(c => c.Value.Type == CategoryType.Expense.ToString()
-                                                    || c.Value.Type == CategoryType.Saving.ToString())
+                    categories = categories.Where(c => c.Value.Type == CategoryType.Expense.ToString())
                                            .ToDictionary(k => k.Key, v => v.Value);
                 }
 
                 categories = categories.Where(c => c.Value.Type == param.State.ToString())
                                        .ToDictionary(k => k.Key, v => v.Value);
 
-
-                var response = new TransactionStateResponse();
                 var totalDays = (endDate!.Value.Date - startDate!.Value.Date).TotalDays + 1;
 
                 foreach (var categoryPair in categories)
@@ -91,9 +91,9 @@
 
                     response.CategoryTotal.Add(new CategoryTotal
                     {
-                        Id = categoryPair.Value.Id,
+                        Id = categoryPair.Value!.Id,
                         Name = categoryPair.Value.Name,
-                        Icon = categoryPair.Value?.Icon,
+                        Icon = categoryPair.Value.Icon!,
                         AmountTotal = totalAmount
                     });
 

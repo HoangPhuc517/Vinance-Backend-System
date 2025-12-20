@@ -8,7 +8,7 @@
 			var attribute = memberInfo?.GetCustomAttributes(typeof(FlowDirectionAttribute), false)
 									  .FirstOrDefault() as FlowDirectionAttribute;
 
-			return attribute?.Direction ?? FlowDirection.Expense;
+			return attribute?.Direction ?? FlowDirection.Nore;
 		}
 
 		public static FlowDirection GetFlowDirection(this string categoryTypeString)

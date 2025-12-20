@@ -116,7 +116,7 @@
                     // Calculate totals
                     foreach (var ex in day.Expenses)
                     {
-                        if (ex.Category.Type.GetFlowDirection() == FlowDirection.Income)
+                        if (ex.Category.Type!.GetFlowDirection() == FlowDirection.Income)
                             response.TotalIn += ex.Amount;
                         else
                             response.TotalOut += ex.Amount;
