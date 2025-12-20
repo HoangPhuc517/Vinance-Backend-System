@@ -132,6 +132,7 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageCannotCreateCashWallet = "Ví tiền mặt là mặc định không thể tạo.";
 		public const string ErrorMessageCannotDeleteCashWallet = "Ví tiền mặt là mặc định không thể xóa.";
 		public const string ErrorMessageCannotUpdateBalanceNonCashWallet = "Chỉ có thể cập nhật số dư cho ví tiền mặt.";
+		public const string ErrorMessageCashWalletNotFound = "Ví tiền mặt không tồn tại.";
         #endregion
     }
 }

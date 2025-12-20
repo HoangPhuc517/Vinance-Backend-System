@@ -31,9 +31,10 @@
                 if (userId == null || userId == Guid.Empty)
                     throw new UnauthorizedAccessException("User is not authorized.");
 
+                var param = request.Request;
                 
-                var startDate = DateTimeHelper.ParseToUtc(request.Request.StartDate);
-                var endDate = DateTimeHelper.ParseToUtc(request.Request.EndDate);
+                var startDate = DateTimeHelper.ParseToUtc(param.StartDate);
+                var endDate = DateTimeHelper.ParseToUtc(param.EndDate);
 
                 if (startDate != null && endDate != null && startDate > endDate || startDate == null && endDate == null)
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidDateRange);
@@ -45,7 +46,8 @@
                     .Where(t => t.UserId == userId
                                 && !t.DeletedTime.HasValue
                                 && t.TransactionDate.Date >= startDate!.Value.Date
-                                && t.TransactionDate.Date <= endDate!.Value.Date)
+                                && t.TransactionDate.Date <= endDate!.Value.Date
+                                && (param.WalletId == null || t.WalletId == param.WalletId))
                     .ToListAsync(cancellationToken);
 
                 if (!transactions.Any())
@@ -64,14 +66,14 @@
 
                 var categories = await _categoryUtil.GetCategoriesAsync(categoryIds, userId);
 
-                if (request.Request.State != State.Income)
+                if (param.State != State.Income)
                 {
                     categories = categories.Where(c => c.Value.Type == CategoryType.Expense.ToString()
                                                     || c.Value.Type == CategoryType.Saving.ToString())
                                            .ToDictionary(k => k.Key, v => v.Value);
                 }
 
-                categories = categories.Where(c => c.Value.Type == request.Request.State.ToString())
+                categories = categories.Where(c => c.Value.Type == param.State.ToString())
                                        .ToDictionary(k => k.Key, v => v.Value);
 
 
