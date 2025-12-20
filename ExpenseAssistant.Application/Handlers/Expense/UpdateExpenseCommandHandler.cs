@@ -1,5 +1,4 @@
 ﻿using ExpenseAssistant.Application.Background;
-using ExpenseAssistant.Domain.Entities;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -54,17 +53,33 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     throw new BaseException(StatusCodes.Status403Forbidden, ErrorMessages.ErrorMessageForbidden);
 
                 var param = request.updateExpenseRequest;
+
                 var newDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
-                var dateNow = DateTimeHelper.ParseToUtc(DateTime.UtcNow.Date.ToString("dd/MM/yyyy"));
-                if (newDate == null || newDate.Value.Date > dateNow!.Value.Date)
+
+                var now = DateTime.UtcNow;
+                var dateNow = DateTimeHelper.ParseToUtc(new DateTimeOffset(now.Year, now.Month, now.Day, 0,0,0, TimeSpan.Zero).ToString("dd/MM/yyyy"));
+
+                if (newDate == null || newDate.Value > dateNow!.Value)
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDateTime);
+                }
+
+                var wallet = await _unitOfWork.GetRepository<Wallet>()
+                                              .Entities
+                                              .Include(w => w.WalletType)
+                                              .FirstOrDefaultAsync(w => w.Id == expense.WalletId, 
+                                                                   cancellationToken);
+
+                // Validate if wallet is not CASH type
+                if (wallet!.WalletType.Code != WalletTypeCodeEnum.CASH.ToString() && (expense.Amount != param.Amount || expense.TransactionDate != newDate))
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageUpdateNonCashInvalid);
                 }
 
                 var transactionCategory = await GetTransactionCategory(expense.CategoryId, param.CategoryId, userId.Value);
 
                 // ------------------ HANDLE AMOUNT CHANGE ------------------
-                if (expense.Amount != param.Amount || expense.TransactionDate.Date != newDate.Value.Date)
+                if (expense.Amount != param.Amount || expense.TransactionDate != newDate.Value)
                 {
                     var amountDiff = param.Amount - expense.Amount;
 

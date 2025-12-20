@@ -8,6 +8,9 @@
 
             builder.HasKey(e => e.Id);
 
+            builder.Property(b => b.Name)
+                .IsRequired();
+
             builder.Property(b => b.Balance)
                 .HasColumnType("decimal(18,2)")
                 .IsRequired();

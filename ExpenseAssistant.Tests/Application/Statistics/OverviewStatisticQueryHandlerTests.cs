@@ -138,7 +138,7 @@
                                      {
                                          Id = cateId,
                                          Name = "HaHa",
-                                         Type = CategoryType.Saving.ToString()
+                                         Type = CategoryType.TransferSaving.ToString()
                                      }
                                  }
                              };
@@ -183,7 +183,7 @@
                                      {
                                          Id = cateId,
                                          Name = "HaHa",
-                                         Type = CategoryType.Saving.ToString()
+                                         Type = CategoryType.TransferSaving.ToString()
                                      }
                                  }
                              };

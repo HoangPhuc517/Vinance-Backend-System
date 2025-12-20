@@ -84,24 +84,57 @@ namespace ExpenseAssistant.Presentation.Controllers
 		}
 
 
-		[HttpPut("change-2fa")]
-		public async Task<ActionResult<string>> EnableTwoFactor([FromQuery] ChangeTwoFactorRequest request)
-		{
-			var command = new Change2FACommand(request);
+	[HttpPut("change-2fa")]
+	public async Task<ActionResult<string>> EnableTwoFactor([FromQuery] ChangeTwoFactorRequest request)
+	{
+		var command = new Change2FACommand(request);
 
-			var result = await sender.Send(command);
+		var result = await sender.Send(command);
 
-			return result;
-		}
+		return result;
+	}
 
-		[AllowAnonymous]
-		[HttpPost("refresh-token")]
-		public async Task<ActionResult<AuthenResponse>> RefreshToken(RefreshTokenRequest request)
-		{
-			var result = await jwtTokenService.RefreshTokenAsync(request.RefreshToken);
+	[AllowAnonymous]
+	[HttpPost("forgot-password")]
+	public async Task<ActionResult<string>> ForgotPassword(ForgotPasswordRequest request)
+	{
+		var command = new ForgotPasswordCommand(request);
 
-			return result;
-		}
+		var result = await sender.Send(command);
+
+		return result;
+	}
+
+	[AllowAnonymous]
+	[HttpPost("verify-forgot-password-otp")]
+	public async Task<ActionResult<VerifyOtpResponse>> VerifyForgotPasswordOtp(VerifyForgotPasswordOtpRequest request)
+	{
+		var command = new VerifyForgotPasswordOtpCommand(request);
+
+		var result = await sender.Send(command);
+
+		return result;
+	}
+
+	[AllowAnonymous]
+	[HttpPost("reset-password")]
+	public async Task<ActionResult<string>> ResetPassword(ResetPasswordRequest request)
+	{
+		var command = new ResetPasswordCommand(request);
+
+		var result = await sender.Send(command);
+
+		return result;
+	}
+
+	[AllowAnonymous]
+	[HttpPost("refresh-token")]
+	public async Task<ActionResult<AuthenResponse>> RefreshToken(RefreshTokenRequest request)
+	{
+		var result = await jwtTokenService.RefreshTokenAsync(request.RefreshToken);
+
+		return result;
+	}
 
 		[Authorize]
 		[HttpPost("logout")]

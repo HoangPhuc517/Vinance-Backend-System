@@ -28,8 +28,9 @@
         {
             try
             {
-                var startDate = DateTimeHelper.ParseToUtc(request.Request.StartDate);
-                var endDate = DateTimeHelper.ParseToUtc(request.Request.EndDate);
+                var param = request.Request;
+                var startDate = DateTimeHelper.ParseToUtc(param.StartDate);
+                var endDate = DateTimeHelper.ParseToUtc(param.EndDate);
 
                 if (startDate == null || endDate == null)
                     throw new BaseException(StatusCodes.Status400BadRequest, "Ngày bắt đầu và kết thúc không được để trống.");
@@ -47,15 +48,16 @@
                         .Where(t =>
                             t.UserId == userId &&
                             !t.DeletedTime.HasValue &&
-                            t.TransactionDate.Date >= startDate.Value.Date &&
-                            t.TransactionDate.Date <= endDate.Value.Date)
+                            t.TransactionDate >= startDate.Value &&
+                            t.TransactionDate <= endDate.Value &&
+                            (param.WalletId == null || t.WalletId == param.WalletId))
                         .ToListAsync(cancellationToken);
 
+                var response = new OverviewResponse();
 
                 if (transactions.Count == 0)
                 {
-                    var responseNull = new OverviewResponse();
-                    return responseNull;
+                    return response;
                 }
 
                 var categoryIds = transactions.Select(t => t.CategoryId).Distinct().ToList();
@@ -79,18 +81,15 @@
                 }
 
                 transMapped = transMapped.Where(_ => _.Category.Type == CategoryType.Income.ToString()
-                                                  || _.Category.Type == CategoryType.Saving.ToString()
                                                   || _.Category.Type == CategoryType.Expense.ToString())
                                          .ToList(); 
                 
                 if (transMapped.Count == 0)
                 {
-                    return new OverviewResponse();
+                    return response;
                 }
 
-                var response = new OverviewResponse();
-
-                if (request.Request.PeriodType == PeriodType.Monthly)
+                if (param.PeriodType == PeriodType.Monthly)
                 {
                     var periods = TransactionStatisticHelper.SplitIntoMonths(startDate.Value.ToOffset(TimeSpan.FromHours(7)), endDate.Value.ToOffset(TimeSpan.FromHours(7)));
 
@@ -115,7 +114,7 @@
                         {
                             if (t.Category.Type == CategoryType.Income.ToString())
                                 periodData.Income += t.Amount;
-                            else if (t.Category.Type == CategoryType.Expense.ToString() || t.Category.Type == CategoryType.Saving.ToString())
+                            else if (t.Category.Type == CategoryType.Expense.ToString())
                                 periodData.Expense += t.Amount;
                         }
 
@@ -126,7 +125,7 @@
                 else
                 {
                     // Chọn loại chia theo PeriodType
-                    IEnumerable<(DateTimeOffset Start, DateTimeOffset End, int Index)> periods = request.Request.PeriodType switch
+                    IEnumerable<(DateTimeOffset Start, DateTimeOffset End, int Index)> periods = param.PeriodType switch
                     {
                         PeriodType.Daily => TransactionStatisticHelper.SplitIntoDays(startDate.Value, endDate.Value),
                         PeriodType.Weekly => TransactionStatisticHelper.SplitIntoWeeks(startDate.Value, endDate.Value),
@@ -154,7 +153,7 @@
                         {
                             if (t.Category.Type == CategoryType.Income.ToString())
                                 periodData.Income += t.Amount;
-                            else if (t.Category.Type == CategoryType.Expense.ToString() || t.Category.Type == CategoryType.Saving.ToString())
+                            else if (t.Category.Type == CategoryType.Expense.ToString())
                                 periodData.Expense += t.Amount;
                         }
 

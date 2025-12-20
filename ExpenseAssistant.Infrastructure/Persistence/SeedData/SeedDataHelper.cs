@@ -1,44 +1,39 @@
-
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using ExpenseAssistant.Domain.Entities;
 using ExpenseAssistant.Domain.ValueObjects;
 using ExpenseAssistant.Domain.Enums.Feature;
 
 namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 {
-    public static class SeedDataHelper
+	public static class SeedDataHelper
 	{
-	public static void SeedAllEntities(DatabaseContext context)
-	{
-		SeedRoles(context);
-		SeedEntity(context, context.Users, "user.json");
-		SeedUserRoles(context);
+		public static void SeedAllEntities(DatabaseContext context)
+		{
+			SeedRoles(context);
+			SeedEntity(context, context.Users, "user.json");
+			SeedUserRoles(context);
 
-		SeedEntity(context, context.DefaultCategories, "defaultcategory.json");
-		SeedEntity(context, context.PersonalCategories, "personalcategory.json");
-		SeedEntity(context, context.SavingTypes, "savingtype.json");
-		SeedEntity(context, context.ReportTypes, "reporttype.json");
-		SeedEntity(context, context.SystemConfigs, "systemconfig.json");
-		SeedSubscriptions(context);
-		SeedEntity(context, context.Advertises, "advertise.json");
-		SeedEntity(context, context.UserDevices, "userdevice.json");
-		SeedEntity(context, context.UserProfiles, "userprofile.json");
-		SeedEntity(context, context.Memberships, "membership.json");
-		SeedEntity(context, context.SavingGoals, "savinggoal.json");
-		SeedEntity(context, context.Budgets, "budget.json");
-		SeedEntity(context, context.Debts, "debt.json");
-		SeedEntity(context, context.Events, "event.json");
-		SeedEntity(context, context.Transactions, "transaction.json");
-		SeedEntity(context, context.PeriodicTransactions, "periodictransaction.json");
-        SeedEntity(context, context.WalletTypes, "wallettype.json");
-        SeedEntity(context, context.Wallets, "wallet.json");
-		SeedInvoices(context);
-		SeedBlogs(context);
-		SeedEntity(context, context.Reports, "report.json");
-	}
+			SeedEntity(context, context.DefaultCategories, "defaultcategory.json");
+			SeedEntity(context, context.PersonalCategories, "personalcategory.json");
+			SeedEntity(context, context.SavingTypes, "savingtype.json");
+			SeedEntity(context, context.ReportTypes, "reporttype.json");
+			SeedEntity(context, context.SystemConfigs, "systemconfig.json");
+			SeedSubscriptions(context);
+			SeedEntity(context, context.Advertises, "advertise.json");
+			SeedEntity(context, context.UserDevices, "userdevice.json");
+			SeedEntity(context, context.UserProfiles, "userprofile.json");
+			SeedEntity(context, context.Memberships, "membership.json");
+			SeedEntity(context, context.Budgets, "budget.json");
+			SeedEntity(context, context.Debts, "debt.json");
+			SeedEntity(context, context.Events, "event.json");
+			SeedEntity(context, context.PeriodicTransactions, "periodictransaction.json");
+			SeedEntity(context, context.Banks, "bank.json");
+			SeedEntity(context, context.WalletTypes, "wallettype.json");
+			SeedEntity(context, context.Wallets, "wallet.json");
+			SeedEntity(context, context.SavingGoals, "savinggoal.json");
+			SeedEntity(context, context.Transactions, "transaction.json");
+			SeedInvoices(context);
+			SeedBlogs(context);
+			SeedEntity(context, context.Reports, "report.json");
+		}
 
 		private static void SeedEntity<T>(DatabaseContext context, DbSet<T> dbSet, string fileName) where T : class
 		{
@@ -185,7 +180,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 								{
 									var featureTypeProp = fp.GetProperty("FeatureType");
 									FeatureType featureType;
-									
+
 									// Support both string enum and integer (for backward compatibility)
 									if (featureTypeProp.ValueKind == JsonValueKind.String)
 									{
@@ -197,7 +192,7 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 									}
 									else
 									{
-										
+
 										featureType = (FeatureType)featureTypeProp.GetInt32();
 									}
 
@@ -205,8 +200,8 @@ namespace ExpenseAssistant.Infrastructure.Persistence.SeedData
 									{
 										FeatureType = featureType,
 										IsEnabled = fp.GetProperty("IsEnabled").GetBoolean(),
-										MaxLimit = fp.TryGetProperty("MaxLimit", out var maxLimit) && maxLimit.ValueKind != JsonValueKind.Null 
-											? maxLimit.GetInt32() 
+										MaxLimit = fp.TryGetProperty("MaxLimit", out var maxLimit) && maxLimit.ValueKind != JsonValueKind.Null
+											? maxLimit.GetInt32()
 											: null
 									};
 								})

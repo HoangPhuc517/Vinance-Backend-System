@@ -1,6 +1,12 @@
 ﻿using ExpenseAssistant.Application.Background;
 using ExpenseAssistant.Application.Commands.Gmails;
 using ExpenseAssistant.Application.DTOs.Requests.Gmail;
+using ExpenseAssistant.Application.DTOs.Responses.Gmail;
+using ExpenseAssistant.Domain.Options;
+using Microsoft.Extensions.Options;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 
 namespace ExpenseAssistant.Application.Handlers.Gmails
@@ -10,16 +16,22 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 		private readonly IBackgroundTaskQueue _taskQueue;
 		private readonly IServiceScopeFactory _scopeFactory;
 		private readonly ILogger<ProcessWebhookCommandHandler> _logger;
+        private readonly AiModuleOptions _aiModuleOptions;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-		public ProcessWebhookCommandHandler(
+        public ProcessWebhookCommandHandler(
 			IBackgroundTaskQueue taskQueue, 
 			IServiceScopeFactory scopeFactory,
-			ILogger<ProcessWebhookCommandHandler> logger)
+			ILogger<ProcessWebhookCommandHandler> logger, 
+			IOptions<AiModuleOptions> aiModuleOptions,
+            IHttpClientFactory httpClientFactory)
 		{
 			_taskQueue = taskQueue;
 			_scopeFactory = scopeFactory;
 			_logger = logger;
-		}
+            _aiModuleOptions = aiModuleOptions.Value;
+            _httpClientFactory = httpClientFactory;
+        }
 
 		public Task Handle(ProcessWebhookCommand request, CancellationToken cancellationToken)
 		{
@@ -32,8 +44,9 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 					var gemini = scope.ServiceProvider.GetRequiredService<IGeminiService>();
 					var heuristic = scope.ServiceProvider.GetRequiredService<ITransactionHeuristicUtil>();
 					var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-					
-					var payloadObj = JsonSerializer.Deserialize<WebhookPayload>(request.Payload, new JsonSerializerOptions
+
+
+                    var payloadObj = JsonSerializer.Deserialize<WebhookPayload>(request.Payload, new JsonSerializerOptions
 					{
 						PropertyNameCaseInsensitive = true
 					});
@@ -109,14 +122,34 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 								continue;
 							}
 
-							if (!heuristic.LooksLikeTransaction(subject, messageDetail.Snippet, bodyText))
+							var isCheck = await heuristic.LooksLikeTransaction(subject, messageDetail.Snippet, bodyText);
+
+
+                            if (!isCheck)
 							{
 								continue;
 							}
 
-							var classification = await gemini.ClassifyInvoiceAsync(subject, messageDetail.Snippet, bodyText, categoriesResult);
+                            var url = _aiModuleOptions.EmailUrl;
 
-							if (classification.IsInvoice && classification.Confidence > 0.5)
+                            var payload = new
+                            {
+                                subject = subject,
+                                snippet = messageDetail.Snippet,
+                                body = bodyText,
+                                categories = categoriesResult // C# sẽ tự serialize List<CategoryDefine> thành JSON
+                            };
+
+                            using var client = _httpClientFactory.CreateClient();
+
+                            var response = await client.PostAsJsonAsync(url, payload, token);
+
+                            var classification = await response.Content.ReadFromJsonAsync<InvoiceClassificationResponse>(new JsonSerializerOptions
+                            {
+                                PropertyNameCaseInsensitive = true
+                            });
+
+                            if (classification.IsInvoice && classification.Confidence > 0.5)
 							{
 								var transactionDate = DateTimeOffset.UtcNow;
 								if (!string.IsNullOrEmpty(classification.TransactionDate) &&
@@ -129,7 +162,7 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 									transactionDate = DateTimeOffset.FromUnixTimeMilliseconds(ts);
 								}
 
-								transactionDate = transactionDate.ToUniversalTime();
+							
 
 								Guid? categoryId = null;
 								if (!string.IsNullOrEmpty(classification.CategoryId) && Guid.TryParse(classification.CategoryId, out var cid))
@@ -146,7 +179,7 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 									Subject = subject,
 									From = from,
 									Snippet = messageDetail.Snippet,
-									TransactionDate = transactionDate,
+									TransactionDate = (DateTimeOffset)DateTimeHelper.ParseToUtc(transactionDate.ToString("dd/MM/yyyy")),
 									Amount = classification.Amount,
 									Note = classification.Note,
 									CategoryId = categoryId,

@@ -44,6 +44,9 @@
     <None Update="Persistence\SeedData\advertise.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Persistence\SeedData\bank.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Persistence\SeedData\blog.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

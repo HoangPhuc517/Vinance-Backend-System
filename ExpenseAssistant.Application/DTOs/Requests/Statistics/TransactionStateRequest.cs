@@ -11,6 +11,7 @@
 
         [Required]
         public State State { get; set; }
+        public Guid? WalletId { get; set; }
     }
 
     public enum State

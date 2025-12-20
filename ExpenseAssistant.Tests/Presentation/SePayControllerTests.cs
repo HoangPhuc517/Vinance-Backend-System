@@ -82,9 +82,9 @@ namespace ExpenseAssistant.Tests.Presentation
 				TransferAmount = 100000
 			};
 
-			senderMock
-				.Setup(x => x.Send(It.IsAny<HandleSePayTransactionWebhookCommand>(), It.IsAny<CancellationToken>()))
-				.ReturnsAsync("Transaction processed");
+			//senderMock
+			//	.Setup(x => x.Send(It.IsAny<HandleSePayTransactionWebhookCommand>(), It.IsAny<CancellationToken>()))
+			//	.ReturnsAsync("Transaction processed");
 
 			// Act
 			var result = await controller.ReceiveTransactionWebhook(webhookRequest);

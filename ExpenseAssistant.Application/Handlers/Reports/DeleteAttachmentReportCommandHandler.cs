@@ -1,7 +1,4 @@
-﻿
-using ExpenseAssistant.Domain.Enums.Report;
-
-namespace ExpenseAssistant.Application.Handlers.Reports
+﻿namespace ExpenseAssistant.Application.Handlers.Reports
 {
     public class DeleteAttachmentReportCommandHandler : IRequestHandler<DeleteAttachmentReportCommand>
     {

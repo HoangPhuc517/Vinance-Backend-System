@@ -1,4 +1,6 @@
 ﻿
+using ExpenseAssistant.Domain.Enums.Wallet;
+
 namespace ExpenseAssistant.Application.Handlers.Wallets
 {
     public class CreateWalletCommandHandler : IRequestHandler<CreateWalletCommand>
@@ -30,29 +32,39 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
-                if (request.WalletRequest.BankId.HasValue)
-                {
-                    var walletExists = await _unitOfWork.GetRepository<Wallet>()
-                        .Entities
-                        .AnyAsync(w => w.BankId == request.WalletRequest.BankId 
-                                    && w.UserId == userId.Value, 
-                                  cancellationToken);
-                    if (walletExists) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletExisted);
-                }
+                var IsNameExists = await _unitOfWork.GetRepository<Wallet>()
+                                             .Entities
+                                             .AnyAsync(w => w.Name.ToLower() == request.WalletRequest.Name.ToLower()
+                                                          && w.UserId == userId
+                                                          && !w.DeletedTime.HasValue,
+                                                       cancellationToken);
 
-                var checkWalletTypeExists = await _unitOfWork.GetRepository<Wallet>()
-                                                             .Entities
-                                                             .AnyAsync(wt => wt.WalletTypeId == request.WalletRequest.WalletTypeId
-                                                                          && wt.UserId == userId
-                                                                          && !wt.DeletedTime.HasValue,
-                                                                       cancellationToken);
-                if (checkWalletTypeExists)
+                if (IsNameExists)
                 {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageWalletOfTypeExisted);
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageWalletNameExisted);
                 }
+                var bank = await _unitOfWork.GetRepository<Bank>()
+                    .Entities
+                    .Include(_ => _.Wallet)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(w => w.Id == request.WalletRequest.BankId
+                                && !w.DeletedTime.HasValue,
+                              cancellationToken);
+                if (bank is null || bank.Wallet != null) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageBankWalletExisted);
+
+                var walletType = await _unitOfWork.GetRepository<WalletType>()
+                    .Entities
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(wt => wt.Id == request.WalletRequest.WalletTypeId
+                                            && !wt.DeletedTime.HasValue,
+                                          cancellationToken);
+                if (walletType == null) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidWalletType);
+
+                if (walletType.Code == WalletTypeCodeEnum.CASH.ToString()) throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotCreateCashWallet);
 
                 var wallet = _mapper.Map<Wallet>(request.WalletRequest);
                 wallet.UserId = userId.Value;
+                wallet.Balance = bank.Accumulated;
 
                 await _unitOfWork.GetRepository<Wallet>().InsertAsync(wallet);
                 await _unitOfWork.SaveAsync();

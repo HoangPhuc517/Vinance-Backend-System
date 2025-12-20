@@ -1,5 +1,4 @@
-﻿
-namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
+﻿namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
 {
     public class DeleteDefaultCategoryCommandHandler : IRequestHandler<DeleteDefaultCategoryCommand, bool>
     {

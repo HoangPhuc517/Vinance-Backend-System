@@ -54,7 +54,7 @@ namespace ExpenseAssistant.Tests.Application.SavingGoals
 			var savingCategory = new DefaultCategory
 			{
 				Id = Guid.NewGuid(),
-				Type = CategoryType.Saving.ToString()
+				Type = CategoryType.TransferSaving.ToString()
 			};
 
 			var savingGoal = new SavingGoal
@@ -134,7 +134,7 @@ namespace ExpenseAssistant.Tests.Application.SavingGoals
 			var savingCategory = new DefaultCategory
 			{
 				Id = Guid.NewGuid(),
-				Type = CategoryType.Saving.ToString()
+				Type = CategoryType.TransferSaving.ToString()
 			};
 
 			var savingGoal = new SavingGoal
@@ -210,7 +210,7 @@ namespace ExpenseAssistant.Tests.Application.SavingGoals
 			var savingCategory = new DefaultCategory
 			{
 				Id = Guid.NewGuid(),
-				Type = CategoryType.Saving.ToString()
+				Type = CategoryType.TransferSaving.ToString()
 			};
 
 			var savingGoal = new SavingGoal

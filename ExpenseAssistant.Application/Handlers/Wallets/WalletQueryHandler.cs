@@ -25,16 +25,20 @@
                     throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
                 }
 
+                var param = request.Request;
+
                 var wallets = await _unitOfWork.GetRepository<Wallet>()
                                          .Entities
                                          .Where(w => w.UserId == userId
                                                   && !w.DeletedTime.HasValue
-                                                  && (request.Id == null || request.Id == w.Id))
+                                                  && (param.Id == null || param.Id == w.Id)
+                                                  && (param.Name == null || w.Name.Contains(param.Name))
+                                                  && (param.Code == null || w.WalletType.Code == param.Code))
                                          .Include(w => w.WalletType)
                                          .Include(w => w.Bank)
                                          .ToListAsync(cancellationToken);
 
-                if (request.SortByCreatedTimeDesc)
+                if (param.SortByCreatedTimeDesc)
                 {
                     wallets = wallets.OrderByDescending(w => w.CreatedTime).ToList();
                 }

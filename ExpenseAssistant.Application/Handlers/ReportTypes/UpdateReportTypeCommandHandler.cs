@@ -1,5 +1,4 @@
-﻿
-namespace ExpenseAssistant.Application.Handlers.ReportTypes
+﻿namespace ExpenseAssistant.Application.Handlers.ReportTypes
 {
     public class UpdateReportTypeCommandHandler : IRequestHandler<UpdateReportTypeCommand>
     {

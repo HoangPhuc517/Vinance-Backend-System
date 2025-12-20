@@ -11,6 +11,7 @@
 
         [Required]
         public PeriodType PeriodType { get; set; }
+        public Guid? WalletId { get; set; }
     }
 
 

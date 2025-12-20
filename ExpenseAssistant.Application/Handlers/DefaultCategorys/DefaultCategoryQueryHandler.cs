@@ -1,6 +1,4 @@
-﻿using ExpenseAssistant.Application.DTOs.Responses.Category;
-
-namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
+﻿namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
 {
     public class DefaultCategoryQueryHandler : IRequestHandler<DefaultCategoryQuery, BasePaginatedList<DefaultCategoryResponse>>
     {
@@ -28,9 +26,8 @@ namespace ExpenseAssistant.Application.Handlers.DefaultCategorys
                                                         includes: null,
                                                         pageIndex: request.PageIndex,
                                                         pageSize: request.PageSize,
-                                                        orderBy: request.OrderByName != null ? 
-                                                                                (x => x.Name) : null,
-                                                        isDescending: request.OrderByName ?? false,
+                                                        orderBy: x => x.Name,
+                                                        isDescending: !request.OrderByName,
                                                         cancellationToken: cancellationToken
                                                      );
                 var result = _mapper.Map<BasePaginatedList<DefaultCategoryResponse>>(listDefaultCategory);

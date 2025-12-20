@@ -71,7 +71,7 @@
                 await _unitOfWork.GetRepository<PeriodicTransaction>().UpdateAsync(periodicEntity);
                 await _unitOfWork.SaveAsync();
 
-            }
+            }   
             catch (BaseException ex)
             {
                 _logger.LogWarning(ex, "MESSAGE: {message}", ex.ErrorMessage);

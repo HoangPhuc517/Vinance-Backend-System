@@ -1,5 +1,4 @@
-﻿
-namespace ExpenseAssistant.Application.Handlers.Wallets
+﻿namespace ExpenseAssistant.Application.Handlers.Wallets
 {
     public class DeleteWalletCommandHandler : IRequestHandler<DeleteWalletCommand>
     {
@@ -25,10 +24,28 @@ namespace ExpenseAssistant.Application.Handlers.Wallets
                 }
                 var wallets = await _unitOfWork.GetRepository<Wallet>()
                                          .Entities
+                                         .Include(_ => _.WalletType)
                                          .FirstOrDefaultAsync(w => w.Id == request.WalletId
                                                                 && w.UserId == userId, 
                                                              cancellationToken);
                 if (wallets == null) throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+
+                var IsWalletInSavingExists = await _unitOfWork.GetRepository<SavingGoal>()
+                                .Entities
+                                .AsNoTracking()
+                                .AnyAsync(s => s.WalletId == request.WalletId
+                                                       && s.Status == SavingGoalStatus.Active.ToString(),
+                                                    cancellationToken);
+
+                if (IsWalletInSavingExists)
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageWalletInSavingGoal);
+                }
+
+                if (wallets.WalletType.Code == WalletTypeCodeEnum.CASH.ToString())
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotDeleteCashWallet);
+                }
 
                 wallets.UpdateIsDeleted(true);
                 wallets.BankId = null;

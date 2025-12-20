@@ -34,34 +34,25 @@
                 var expense = await _unitOfWork.GetRepository<Transaction>()
                                          .Entities
                                          .FirstOrDefaultAsync(_ => _.Id == request.ExpenseId &&
-                                                                   !_.DeletedTime.HasValue,
+                                                                   !_.DeletedTime.HasValue &&
+                                                                   _.UserId == userId,
                                                                cancellationToken);
 
                 if (expense == null)
                     throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
 
-                if (expense.UserId != userId)
-                    throw new BaseException(StatusCodes.Status403Forbidden, ErrorMessages.ErrorMessageForbidden);
-
+                var walletType = await _unitOfWork.GetRepository<WalletType>()
+                                            .Entities
+                                            .AsNoTracking()
+                                            .FirstOrDefaultAsync(wt => wt.Wallets
+                                                                         .Any(w => w.Id == expense.WalletId),
+                                                                 cancellationToken);
+                if (walletType!.Code != WalletTypeCodeEnum.CASH.ToString())
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotDeleteExpenseInNonCashWallet);
+                }
 
                 var amount = expense.Amount;
-
-
-                if (expense.SavingGoalId.HasValue)
-                {
-                    var savingGoalEntity = await _unitOfWork.GetRepository<SavingGoal>()
-                        .Entities
-                        .FirstOrDefaultAsync(s => s.Id == expense.SavingGoalId.Value
-                                               && s.UserId == userId
-                                               && !s.DeletedTime.HasValue,
-                                           cancellationToken);
-
-                    if (savingGoalEntity != null)
-                    {
-                        savingGoalEntity.AmountAvailable -= amount;
-                        await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(savingGoalEntity);
-                    }
-                }
 
                 var cate = await _categoryLookupService.GetCategoryAsync(expense.CategoryId);
 
