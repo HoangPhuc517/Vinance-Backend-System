@@ -3,6 +3,6 @@
     public interface IEstimateCalculatorUltil
     {
         Task<Dictionary<int, decimal>> GetEstimate(IUnitOfWork unitOfWork, DateTime now, Guid userId, ICategoryUtil categoryUtil, IMapper map);
-        Task<List<ExpenseEstimateResult>> EstimateMonthlyExpense(Guid userId);
+        Task<ExpenseEstimateResponse> EstimateMonthlyExpense(Guid userId);
     }
 }

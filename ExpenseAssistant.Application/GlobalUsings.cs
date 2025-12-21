@@ -85,6 +85,7 @@ global using ExpenseAssistant.Domain.Enums.PreiodicTransactions;
 global using ExpenseAssistant.Domain.Enums.SavingGoal;
 global using ExpenseAssistant.Domain.Enums.Debt;
 global using ExpenseAssistant.Domain.Enums.Feature;
+global using ExpenseAssistant.Domain.Enums.Estimate;
 global using ExpenseAssistant.Domain.Interfaces.UnitOfWork;
 global using ExpenseAssistant.Domain.Events;
 global using ExpenseAssistant.Domain.Enums.Wallet;

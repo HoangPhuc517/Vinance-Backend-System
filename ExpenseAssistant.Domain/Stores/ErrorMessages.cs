@@ -83,7 +83,9 @@ namespace ExpenseAssistant.Domain.Stores
         public const string ErrorMessageDuplicateCategoryName = "Tên danh mục đã tồn tại:";
 		public const string ErrorMessageCannotUpdateCategoryNotCreatedByYou = "Không thể update category không phải bạn tạo.";
         public const string ErrorMessageInvalidCategory = "Danh mục không hợp lệ.";
-        public const string ErrorMessageNotIncomeOrExpenseCategory = "Chỉ có thể cập nhập danh mục chi tiêu hoặc thu nhập.";
+        public const string ErrorMessageNotSameFlow = "Không thể cập nhập danh mục khác dòng tiền.";
+        public const string ErrorMessageCannotUpdateCategorySaving = "Không thể cập nhập với danh mục tiết kiệm";
+        public const string ErrorMessageCannotUpdateCategoryDebt = "Không thể cập nhập danh mục khác khi giao dịch thuộc danh mục nợ.";
         public const string ErrorMessageCannotUpdateCategoryNotSameType = "Không thể cập nhập danh mục khác loại.";
         public const string CannotUpdateDueToExistingChild = "Không thể thêm danh mục cha vì danh mục này có danh mục con.";
 		public const string ParentCategoryNotFound = "Danh mục cha không tồn tại.";

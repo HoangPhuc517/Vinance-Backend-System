@@ -18,7 +18,5 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Debt
         public Guid CategoryId { get; set; }
         public string? Owner { get; set; }
         public DateTimeOffset? EstimateDate { get; set; }
-        [Required(ErrorMessage = "Ví là bắt buộc.")]
-        public Guid WalletId { get; set; }
-        }
+    }
 }

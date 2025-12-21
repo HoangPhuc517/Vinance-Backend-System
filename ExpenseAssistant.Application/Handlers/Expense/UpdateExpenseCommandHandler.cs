@@ -76,6 +76,26 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageUpdateNonCashInvalid);
                 }
 
+                if (param.DebtId != null)
+                {
+                    var debt = await _unitOfWork.GetRepository<Debt>()
+                        .Entities
+                        .FirstOrDefaultAsync(s => 
+                            s.Id == param.DebtId &&
+                            s.UserId == userId.Value &&
+                            !s.DeletedTime.HasValue)
+                        ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
+
+                    debt.Remain -= expense.Amount;
+
+                    if (debt.Remain <= 0)
+                    {
+                        debt.IsPaid = true;
+                    }
+
+                    debt.UpdateModifiedProperties(null, userId.ToString());
+                }
+
                 var transactionCategory = await GetTransactionCategory(expense.CategoryId, param.CategoryId, userId.Value);
 
                 // ------------------ HANDLE AMOUNT CHANGE ------------------
@@ -208,14 +228,31 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             // Lấy danh mục cũ của giao dịch
             var transactionCategory = await _categoryLookupService.GetCategoryAsync(categoryId);
 
+            var newTransactionCategory = await _categoryLookupService.GetCategoryAsync(newCategoryId);
+
+            if (newTransactionCategory.Type == CategoryType.ReceiveSaving.ToString() || 
+                newTransactionCategory.Type == CategoryType.TransferSaving.ToString() ||
+                transactionCategory.Type == CategoryType.ReceiveSaving.ToString() ||
+                transactionCategory.Type == CategoryType.TransferSaving.ToString())
+            {
+                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotUpdateCategorySaving);
+            }
+
+            if (transactionCategory.Type == CategoryType.DebtCollection.ToString() ||
+                transactionCategory.Type == CategoryType.Repay.ToString() ||
+                transactionCategory.Type == CategoryType.Borrow.ToString() ||
+                transactionCategory.Type == CategoryType.Lend.ToString())
+            {
+                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotUpdateCategoryDebt);
+            }
+
             // Kiểm tra danh mục trong request có phải danh mục mới hay không?
             if (categoryId != newCategoryId)
             {
-                // Nếu là danh mục mới, kiểm tra tính hợp lệ của danh mục (có phải loại chi tiêu hay thu nhập hay không)
-                if (transactionCategory.Type != CategoryType.Income.ToString() &&
-                transactionCategory.Type != CategoryType.Expense.ToString())
+                // Nếu là danh mục mới, kiểm tra tính hợp lệ của danh mục (có cùng loại giao dịch ko, tiền vào hay ra)
+                if (transactionCategory.Type.GetFlowDirection() != newTransactionCategory.Type.GetFlowDirection())
                 {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotIncomeOrExpenseCategory);
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotSameFlow);
                 }
 
                 var catePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
