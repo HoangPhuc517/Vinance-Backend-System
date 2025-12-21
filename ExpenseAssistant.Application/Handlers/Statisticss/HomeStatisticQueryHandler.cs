@@ -132,6 +132,8 @@ namespace ExpenseAssistant.Application.Handlers.Statisticss
                     .Take(3) 
                     .ToList();
 
+                result.EstimateResults = await _estimation.EstimateMonthlyExpense(userId.Value);
+
                 var tranTopEntity = await _unitOfWork.GetRepository<Transaction>()
                                          .Entities
                                          .AsNoTracking()

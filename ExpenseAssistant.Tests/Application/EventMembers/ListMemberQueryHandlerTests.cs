@@ -5,13 +5,18 @@
         private static ListMemberQueryHandler CreateHandler(DatabaseContext context)
         {
             var uow = MockingHelper.CreateMock<IUnitOfWork>();
+            var userId = Guid.NewGuid();
+
+            var userService = MockingHelper.CreateMock<IUserContextService>();
+            userService.Setup(u => u.GetUserId()).Returns(userId);
 
             uow.Setup(x => x.GetRepository<Event>())
                .Returns(new GenericRepository<Event>(context));
 
             return new ListMemberQueryHandler(
                 Mock.Of<ILogger<ListMemberQueryHandler>>(),
-                uow.Object
+                uow.Object,
+                userService.Object
             );
         }
 
