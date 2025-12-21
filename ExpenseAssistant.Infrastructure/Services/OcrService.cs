@@ -4,11 +4,11 @@ namespace ExpenseAssistant.Infrastructure.Services
 {
     public class OcrService : IOcrService
     {
-        private readonly OcrModuleOptions _aiModuleOptions;
+        private readonly AiModuleOptions _aiModuleOptions;
         private readonly HttpClient _httpClient;
         private readonly ILogger<OcrService> _logger;
 
-        public OcrService(HttpClient httpClient, IOptions<OcrModuleOptions> aiModuleOptions, ILogger<OcrService> logger)
+        public OcrService(HttpClient httpClient, IOptions<AiModuleOptions> aiModuleOptions, ILogger<OcrService> logger)
         {
             _httpClient = httpClient;
             _aiModuleOptions = aiModuleOptions.Value;

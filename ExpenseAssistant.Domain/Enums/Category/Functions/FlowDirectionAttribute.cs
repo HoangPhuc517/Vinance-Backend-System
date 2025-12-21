@@ -14,7 +14,8 @@
     public enum FlowDirection
     {
         Income,
-        Expense
+        Expense,
+        Nore
     }
 
 }

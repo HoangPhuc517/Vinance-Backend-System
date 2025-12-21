@@ -1,8 +1,4 @@
-﻿using ExpenseAssistant.Domain.Options;
-using ExpenseAssistant.Infrastructure.Services;
-using Microsoft.Extensions.Options;
-using Moq.Protected;
-using System.Net;
+﻿using Moq.Protected;
 
 namespace ExpenseAssistant.Tests.Infrastructure.Services
 {
@@ -10,7 +6,7 @@ namespace ExpenseAssistant.Tests.Infrastructure.Services
     {
         private readonly Mock<HttpMessageHandler> _handler;
         private readonly HttpClient _httpClient;
-        private readonly IOptions<OcrModuleOptions> _options;
+        private readonly IOptions<AiModuleOptions> _options;
         private readonly Mock<ILogger<OcrService>> _logger;
         private readonly OcrService _service;
 
@@ -19,7 +15,7 @@ namespace ExpenseAssistant.Tests.Infrastructure.Services
             _handler = new Mock<HttpMessageHandler>();
             _httpClient = new HttpClient(_handler.Object);
 
-            _options = Options.Create(new OcrModuleOptions
+            _options = Options.Create(new AiModuleOptions
             {
                 OCRUrl = "http://fake-ocr/test"
             });

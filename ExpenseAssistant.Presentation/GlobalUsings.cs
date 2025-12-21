@@ -84,7 +84,6 @@ global using ExpenseAssistant.Application.Utils.Interface;
 global using ExpenseAssistant.Application.Commands.EventMember;
 global using ExpenseAssistant.Application.DTOs.Responses.EventMember;
 global using ExpenseAssistant.Application.Queries.EventMember;
-global using ExpenseAssistant.Application.Utils.Interface;
 global using ExpenseAssistant.Application.Commands.Wallets;
 global using ExpenseAssistant.Application.Commands.WalletTypes;
 global using ExpenseAssistant.Application.DTOs.Requests.Wallets;

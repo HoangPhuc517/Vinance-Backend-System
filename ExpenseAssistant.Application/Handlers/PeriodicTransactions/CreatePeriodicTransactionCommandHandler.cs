@@ -59,7 +59,6 @@
                 var periodicTransaction = _mapper.Map<PeriodicTransaction>(request.PeriodicTransactionRequest);
 
                 periodicTransaction.UserId = userId.Value;
-                //periodicTransaction.TransactionDate = transactionDate!.Value;
                 periodicTransaction.EndDate = endDate;
                 periodicTransaction.StartDate = startDate!.Value;
 

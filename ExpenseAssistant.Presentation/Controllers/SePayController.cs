@@ -39,7 +39,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 		public async Task<IActionResult> ReceiveTransactionWebhook([FromBody] SePayTransactionWebhookRequest payload)
 		{
 			var command = new HandleSePayTransactionWebhookCommand(payload);
-			var result = await _sender.Send(command);
+			 await _sender.Send(command);
 
 			return Ok(new
 			{

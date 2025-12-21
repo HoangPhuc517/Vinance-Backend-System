@@ -2,8 +2,8 @@
 {
     public class CreateWalletCommand : IRequest
     {
-        public WalletRequest WalletRequest { get; set; }
-        public CreateWalletCommand(WalletRequest walletRequest)
+        public CreateWalletRquest WalletRequest { get; set; }
+        public CreateWalletCommand(CreateWalletRquest walletRequest)
         {
             WalletRequest = walletRequest;
         }

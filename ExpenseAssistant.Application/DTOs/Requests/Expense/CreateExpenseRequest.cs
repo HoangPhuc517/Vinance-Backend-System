@@ -8,7 +8,7 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
         public string? Note { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
-        [Range(0.01, double.MaxValue, ErrorMessage = "Số tiền phải lớn hơn 0.")]
+        [Range(1000, double.MaxValue, ErrorMessage = "Số tiền phải lớn hơn 0.")]
         public decimal Amount { get; set; }
 
         [Required(ErrorMessage = "Ngày giao dịch là bắt buộc.")]
@@ -16,7 +16,6 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
         [NotFutureDate]
         public string TransactionDate { get; set; }
 
-        [AllowedImage]
         public IFormFile? Invoice { get; set; }
         public string? ImageType { get; set; }
         public string? AseKey { get; set; }
@@ -26,6 +25,5 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 
         [Required(ErrorMessage = "Danh mục chi tiêu là bắt buộc.")]
         public Guid CategoryId { get; set; }
-        public Guid WalletId { get; set; }
     }
 }

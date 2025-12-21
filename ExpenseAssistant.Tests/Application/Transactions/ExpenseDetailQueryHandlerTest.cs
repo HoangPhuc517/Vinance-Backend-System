@@ -5,6 +5,7 @@
         private readonly ExpenseDetailQueryHandler _handler;
         private readonly Mock<ICategoryUtil> _mockCategoryUtil;
         private readonly ILogger<ExpenseDetailQueryHandler> _logger;
+        private readonly Mock<IRsaService> _mockRsaServce;
 
         private readonly Guid _categoryId = Guid.NewGuid();
         private readonly Guid _expenseId = Guid.NewGuid();
@@ -12,13 +13,15 @@
         public ExpenseDetailQueryHandlerTest()
         {
             _mockCategoryUtil = new Mock<ICategoryUtil>();
+            _mockRsaServce = new Mock<IRsaService>();
             _logger = LoggerFactory.CreateLogger<ExpenseDetailQueryHandler>();
 
             _handler = new ExpenseDetailQueryHandler(
                 UnitOfWork,
                 Mapper,
                 _mockCategoryUtil.Object,
-                _logger
+                _logger,
+                _mockRsaServce.Object
             );
         }
 

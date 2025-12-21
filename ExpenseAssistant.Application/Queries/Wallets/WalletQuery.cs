@@ -2,13 +2,11 @@
 {
     public class WalletQuery : IRequest<List<WalletResponse>>
     {
-        public Guid? Id { get; set; }
-        public bool SortByCreatedTimeDesc { get; set; } = false;
+        public GetWalletRequest Request { get; set; }
 
-        public WalletQuery(Guid? id, bool sortByCreatedTimeDesc)
+        public WalletQuery(GetWalletRequest request)
         {
-            Id = id;
-            SortByCreatedTimeDesc = sortByCreatedTimeDesc;
+            Request = request;
         }
     }
 }

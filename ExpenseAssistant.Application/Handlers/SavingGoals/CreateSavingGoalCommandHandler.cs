@@ -1,4 +1,4 @@
-﻿using ExpenseAssistant.Application.Commands.SavingGoals;
+using ExpenseAssistant.Application.Commands.SavingGoals;
 
 namespace ExpenseAssistant.Application.Handlers.SavingGoals
 {
@@ -33,13 +33,12 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 
 				var userId = _userContextService.GetUserId();
 
-				var hasBankAccount = await _unitOfWork.GetRepository<Bank>()
-											.Entities
-											.AnyAsync(b => b.UserId == userId);
+				var isUseWallet = await _unitOfWork.GetRepository<SavingGoal>()
+													.Entities
+													.AnyAsync(g => g.UserId == userId && g.Status == SavingGoalStatus.Active.ToString() && g.WalletId == request.goalRequest.WalletId);
 
-				if (!hasBankAccount)
-				{
-					throw new BaseException(StatusCodes.Status400BadRequest, "Vui lòng liên kết tài khoản ngân hàng.");
+				if (isUseWallet) {
+					throw new BaseException(StatusCodes.Status403Forbidden, "Ví đã được sử dụng.");
 				}
 
 				var type = await _unitOfWork.GetRepository<SavingType>()
@@ -62,19 +61,24 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				}
 
 
-				var savingGoal = _mapper.Map<SavingGoal>(request.goalRequest);
+			var savingGoal = _mapper.Map<SavingGoal>(request.goalRequest);
 
-				if (request.goalRequest.StartDate.Date > DateTimeOffset.UtcNow.Date)
-				{
-					savingGoal.Status = SavingGoalStatus.NotStarted.ToString();
-				}
+			var dateNow = DateTimeOffset.UtcNow.Date;
+				var startdate = DateTimeHelper.ParseToUtc(request.goalRequest.StartDate.ToString("dd/MM/yyyy"))!.Value;
+				if (startdate.Date > dateNow)
+			{
+				savingGoal.Status = SavingGoalStatus.NotStarted.ToString();
+			}
 
-				savingGoal.UserId = (Guid)userId;
+				savingGoal.UserId = userId!.Value;
+				savingGoal.StartDate = startdate;
+
+				var endDate = DateTimeHelper.ParseToUtc(request.goalRequest.EndDate.ToString("dd/MM/yyyy"));
+				savingGoal.EndDate = endDate!.Value;
 
 				await _unitOfWork.GetRepository<SavingGoal>().InsertAsync(savingGoal);
 				await _unitOfWork.SaveAsync();
 
-				// Tăng usage count sau khi tạo thành công
 				await _featurePermissionUtil.IncrementFeatureUsageAsync(userId.Value, FeatureType.SavingsGoalLimit);
 
 				_unitOfWork.CommitTransaction();

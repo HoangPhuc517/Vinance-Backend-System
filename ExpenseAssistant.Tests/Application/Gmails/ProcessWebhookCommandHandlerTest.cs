@@ -10,6 +10,8 @@ namespace ExpenseAssistant.Tests.Application.Gmails
         private readonly Mock<IBackgroundTaskQueue> _mockTaskQueue;
         private readonly Mock<IServiceScopeFactory> _mockScopeFactory;
         private readonly ILogger<ProcessWebhookCommandHandler> _logger;
+        private readonly IOptions<AiModuleOptions> _options;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         public ProcessWebhookCommandHandlerTest()
         {
@@ -20,7 +22,9 @@ namespace ExpenseAssistant.Tests.Application.Gmails
             _handler = new ProcessWebhookCommandHandler(
                 _mockTaskQueue.Object,
                 _mockScopeFactory.Object,
-                _logger
+                _logger,
+                _options,
+                _httpClientFactory
             );
         }
 

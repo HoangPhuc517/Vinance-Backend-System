@@ -13,6 +13,14 @@
             return Ok(result);
         }
 
+        [HttpGet("{id}")]
+        public async Task<ActionResult<PeriodicTransactionResponse>> GetPeriodicByIdAsync(Guid id)
+        {
+            var query = new PeriodicTransactionDetailQuery(id);
+            var result = await sender.Send(query);
+            return Ok(result);
+        }
+
         [HttpPost]
         public async Task<IActionResult> CreatePeriodicTransaction(PeriodicTransactionRequest periodicTransactionRequest)
         {

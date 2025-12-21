@@ -8,7 +8,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
         private readonly Mock<IUserContextService> _mockUserContextService;
         private readonly HttpClient _httpClient;
         private readonly MockHttpMessageHandler _httpMessageHandler;
-        private readonly Mock<IOptions<OcrModuleOptions>> _mockOcrModuleOptions;
+        private readonly Mock<IOptions<AiModuleOptions>> _mockOcrModuleOptions;
 
         private readonly Guid _userId = Guid.NewGuid();
         private readonly Guid _defaultCategoryId1 = Guid.NewGuid();
@@ -24,8 +24,8 @@ namespace ExpenseAssistant.Tests.Application.Transactions
             _httpMessageHandler = new MockHttpMessageHandler();
             _httpClient = new HttpClient(_httpMessageHandler);
 
-            _mockOcrModuleOptions = MockingHelper.CreateMock<IOptions<OcrModuleOptions>>();
-            _mockOcrModuleOptions.Setup(x => x.Value).Returns(new OcrModuleOptions
+            _mockOcrModuleOptions = MockingHelper.CreateMock<IOptions<AiModuleOptions>>();
+            _mockOcrModuleOptions.Setup(x => x.Value).Returns(new AiModuleOptions
             {
                 VoiceUrl = "https://test-api.example.com/voice"
             });

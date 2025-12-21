@@ -47,6 +47,7 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageInvalidEmailFormat = "Định dạng email không hợp lệ.";
 		public const string ErrorMessageOTPLengthFormat = "Mã OTP phải chính xác 6 kí tự.";
 		public const string ErrorMessageOTPDigitFormat = "Mã OTP phải chính xác 6 chữ số.";
+		public const string ErrorMessageInvalidOTP = "Mã OTP không hợp lệ.";
 
 		public const string ErrorMessagePhoneRequired = "Số điện thoại là bắt buộc.";
 		public const string ErrorMessageInvalidPhoneFormat = "Số điện thoại không hợp lệ. Phải bắt đầu bằng 0 và có 10 chữ số.";
@@ -96,8 +97,10 @@ namespace ExpenseAssistant.Domain.Stores
         public const string ErrorMessageOnlyEventOrSaving = "Chỉ có thể thêm giao dịch cho sự kiện hoặc tiết kiệm.";
 		public const string ErrorMessageEventInValid = "Sự kiện không hợp lệ HOẶC ngày giao dịch không trong thời gian sự kiện.";
 		public const string ErrorMessageSavingInValid = "Tiết kiệm không hợp lệ.";
-		public const string ErrorMessageCategoryNotSavingType = "Danh mục không phải là danh mục tiết kiệm.";
+		public const string ErrorMessageCategoryNotSavingType = "Danh mục không phải là danh mục chuyển tiền tiết kiệm.";
 		public const string ErrorMessageTransactionDateIsNull = "Loại lặp này không được chọn ngày diễn ra.";
+		public const string ErrorMessageCannotDeleteExpenseInNonCashWallet = "Chỉ có thể xóa giao dịch chi tiêu trong ví tiền mặt.";
+		public const string ErrorMessageUpdateNonCashInvalid = "Bạn không thể cập nhật thời gian hoặc tiền khi giao dịch không phải là ví tiền mặt";
         #endregion
 
         #region Report Error
@@ -123,8 +126,18 @@ namespace ExpenseAssistant.Domain.Stores
 
         #region Wallet Error
 		public const string ErrorMessageWalletTypeNameExisted = "Tên WalletType này đã được tồn tại.";
-		public const string ErrorMessageBankWalletExisted = "Ngân hàng này đã có ví được tạo.";
+		public const string ErrorMessageBankWalletExisted = "Ngân hàng này đã liên kết với ví khác hoặc không tồn tại.";
 		public const string ErrorMessageWalletOfTypeExisted = "Ví loại này đã được tạo.";
+		public const string ErrorMessageWalletNameExisted = "Tên ví này đã được sử dụng.";
+		public const string ErrorMessageCannotRemoveBankFromWallet = "Không thể xóa ngân hàng khỏi ví.";
+		public const string ErrorMessageCashWalletCannotHaveBank = "Ví tiền mặt không thể có ngân hàng.";
+		public const string ErrorMessageBankWalletMustHaveBank = "Tất cả loại ví không phải ví tiền mặt phải có ngân hàng.";
+		public const string ErrorMessageWalletInSavingGoal = "Ví này đang được sử dụng trong mục tiêu tiết kiệm.";
+		public const string ErrorMessageInvalidWalletType = "Loại ví không hợp lệ.";
+		public const string ErrorMessageCannotCreateCashWallet = "Ví tiền mặt là mặc định không thể tạo.";
+		public const string ErrorMessageCannotDeleteCashWallet = "Ví tiền mặt là mặc định không thể xóa.";
+		public const string ErrorMessageCannotUpdateBalanceNonCashWallet = "Chỉ có thể cập nhật số dư cho ví tiền mặt.";
+		public const string ErrorMessageCashWalletNotFound = "Ví tiền mặt không tồn tại.";
         #endregion
     }
 }

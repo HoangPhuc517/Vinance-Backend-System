@@ -12,6 +12,7 @@ namespace ExpenseAssistant.Application.DTOs.Responses.Banks
         public string HolderName { get; set; } = string.Empty;
         public decimal Accumulated { get; set; }
         public string? SubNumber { get; set; }
+        public bool IsLinked { get; set; }
     }
 }
 

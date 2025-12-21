@@ -58,10 +58,28 @@
 				newUser.AvatarUrl = null;
                 newUser.LockoutEnabled = lockoutEnabled;
 
-                IdentityResult? result = await _userManager.CreateAsync(newUser, request.RegisterRequest.Password);
+				//Tạo Wallet "Ví tiền mặt" mặc định cho user
+				var walletTypeCash = await _unitOfWork.GetRepository<WalletType>()
+                    .Entities
+                    .FirstOrDefaultAsync(wt => wt.Code == "CASH" 
+											&& !wt.DeletedTime.HasValue, 
+										cancellationToken);
+                if (walletTypeCash != null)
+				{
+                    var wallet = new Wallet
+                    {
+                        Name = "Ví tiền mặt",
+                        Balance = 0,
+                        UserId = newUser.Id,
+                        WalletTypeId = walletTypeCash.Id
+                    };
+					newUser.Wallets.Add(wallet);
+                }
+
+                    IdentityResult? result = await _userManager.CreateAsync(newUser, request.RegisterRequest.Password);
 				if (result.Succeeded)
 				{
-					await _emailService.SendConfirmEmailAsync(newUser.Email);
+					await _emailService.SendConfirmEmailAsync(newUser.Email!);
 					await _userManager.AddToRoleAsync(newUser, RoleEnum.Member.ToString());
 
 					// Tạo membership với gói Basic (Price = 0)
@@ -92,7 +110,8 @@
 					var errors = string.Join(" | ", result.Errors.Select(e => e.Description));
 					throw new BaseException(StatusCodes.Status400BadRequest, errors);
 				}
-				await _unitOfWork.SaveAsync();
+
+                await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
 				return newUser.Id.ToString();
 			}

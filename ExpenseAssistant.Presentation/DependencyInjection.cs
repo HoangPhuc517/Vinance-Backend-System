@@ -14,7 +14,7 @@ namespace ExpenseAssistant.Presentation
 			services.Configure<WhisperOptions>(configuration.GetSection(WhisperOptions.SectionName));
 			services.Configure<RSAOptions>(configuration.GetSection(RSAOptions.SectionName));
 			services.Configure<SePayOptions>(configuration.GetSection(SePayOptions.SectionName));
-            services.Configure<OcrModuleOptions>(configuration.GetSection(OcrModuleOptions.SectionName));
+            services.Configure<AiModuleOptions>(configuration.GetSection(AiModuleOptions.SectionName));
 			services.Configure<CloudinaryOptions>(configuration.GetSection(CloudinaryOptions.SectionName));
 			services.Configure<PayOSOptions>(configuration.GetSection(PayOSOptions.SectionName));
 			services.Configure<MomoOptions>(configuration.GetSection(MomoOptions.SectionName));

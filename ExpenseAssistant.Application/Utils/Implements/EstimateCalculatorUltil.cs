@@ -28,7 +28,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
 
                 if (_cache.TryGetValue(cacheKey, out Dictionary<int, decimal> cached))
                 {
-                    return cached;
+                    return cached!;
                 }
 
                 var repo = unitOfWork.GetRepository<Transaction>();
@@ -73,8 +73,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
                     }
                 }
 
-                tranMapped = tranMapped.Where(t => t.Category.Type == CategoryType.Expense.ToString()
-                                                || t.Category.Type == CategoryType.Saving.ToString())
+                tranMapped = tranMapped.Where(t => t.Category.Type == CategoryType.Expense.ToString())
                                        .ToList();
 
                 var monthNumber = tranMapped.GroupBy(t => new { t.TransactionDate.Year, t.TransactionDate.Month })

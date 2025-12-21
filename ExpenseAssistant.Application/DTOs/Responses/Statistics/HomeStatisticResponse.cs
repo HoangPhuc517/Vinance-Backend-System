@@ -6,6 +6,7 @@
         public decimal IncomeThisMonth { get; set; } = 0;
         public decimal ExpenseThisMonth { get; set; } = 0;
         public decimal MaxAmount { get; set; } = 0;
+        public WalletResponse WalletCash { get; set; } = new WalletResponse();
         public List<SavingGoalRender> SavingGoals { get; set; } = new List<SavingGoalRender>();
         public List<PeriodOfDate> Chart { get; set; } = new List<PeriodOfDate>();
         public List<CategoriesTop> CategoriesTops { get; set; } = new List<CategoriesTop>();

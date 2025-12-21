@@ -3,6 +3,7 @@
     public class WalletResponse
     {
         public Guid Id { get; set; }
+        public string Name { get; set; }
         public DateTimeOffset CreatedTime { get; set; }
         public decimal Balance { get; set; } = 0;
         public WalletTypeResponse WalletType { get; set; }
