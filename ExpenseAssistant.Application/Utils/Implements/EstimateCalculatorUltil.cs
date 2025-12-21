@@ -1,15 +1,23 @@
-﻿
+﻿using ExpenseAssistant.Domain.Options;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
+using System.Threading;
 
 namespace ExpenseAssistant.Application.Utils.Implements
 {
     public class EstimateCalculatorUltil : IEstimateCalculatorUltil
     {
         private readonly IMemoryCache _cache;
+        private readonly List<EstimateCategoriesOptions> _estimateCategoriesOptions;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ICategoryUtil _categoryUtil;
 
-        public EstimateCalculatorUltil(IMemoryCache memoryCache)
+        public EstimateCalculatorUltil(IMemoryCache memoryCache, IOptions<List<EstimateCategoriesOptions>> estimateCategoriesOptions, IUnitOfWork unitOfWork, ICategoryUtil categoryUtil)
         {
             _cache = memoryCache;
+            _estimateCategoriesOptions = estimateCategoriesOptions.Value;
+            _unitOfWork = unitOfWork;
+            _categoryUtil = categoryUtil;
         }
 
         public async Task<Dictionary<int, decimal>> GetEstimate(IUnitOfWork unitOfWork, DateTime now, Guid userId, ICategoryUtil categoryUtil, IMapper map)
@@ -101,6 +109,193 @@ namespace ExpenseAssistant.Application.Utils.Implements
             {
                 throw;
             }
+        }
+
+        public async Task<List<ExpenseEstimateResult>> EstimateMonthlyExpense(Guid userId)
+        {
+            List<ExpenseEstimateResult> results = new List<ExpenseEstimateResult>();
+            List<EstimateCategoriesOptions> baselineCategories = _estimateCategoriesOptions;
+            var categoriesList = await _categoryUtil.GetCategoriesByUserIdAsync(userId);
+            var targetTime = DateTimeOffset.UtcNow.AddMonths(-7);
+            var firstDayOfMonth = new DateTime(
+                targetTime.Year,
+                targetTime.Month,
+                1,
+                0, 0, 0,
+                DateTimeKind.Unspecified
+            );
+
+            var endTarget = new DateTime(
+                DateTime.UtcNow.Year,
+                DateTime.UtcNow.Month,
+                1,
+                0, 0, 0,
+                DateTimeKind.Unspecified
+            );
+
+            var endTargetTime = new DateTimeOffset(endTarget, TimeSpan.FromHours(7)).ToUniversalTime();
+
+            var targetMonth = new DateTimeOffset(firstDayOfMonth, TimeSpan.FromHours(7)).ToUniversalTime();
+            var salary = await _unitOfWork.GetRepository<UserProfile>()
+                .Entities
+                .AsNoTracking()
+                .Where(s => s.UserId == userId)
+                .Select(s => s.Salary)
+                .FirstOrDefaultAsync();
+
+            var parentCategoryList = categoriesList.Where(c => c.Type == CategoryType.Expense.ToString() && c.ParentId == null)
+                .ToList();
+
+            foreach (var category in parentCategoryList)
+            {
+                var childCategoryIds = categoriesList
+                    .Where(c => c.ParentId == category.Id)
+                    .Select(c => c.Id)
+                    .ToList();
+
+                var monthlyTotals = await _unitOfWork
+                        .GetRepository<Transaction>()
+                        .Entities
+                        .AsNoTracking()
+                        .Where(t =>
+                            t.CategoryId == category.Id || childCategoryIds.Contains(t.CategoryId) &&
+                            t.UserId == userId &&
+                            t.TransactionDate >= targetMonth &&
+                            t.TransactionDate <= endTargetTime &&
+                            !t.DeletedTime.HasValue)
+                        .GroupBy(t => new
+                        {
+                            t.TransactionDate.Year,
+                            t.TransactionDate.Month
+                        })
+                        .Select(g => g.Sum(x => x.Amount))
+                        .ToListAsync();
+
+                ExpenseEstimateResult estimateCategory = new();
+
+                if (baselineCategories.Find(s => s.Name == category.Name) != null)
+                {
+                    decimal baselineAmount = (decimal)(baselineCategories.First(s => s.Name == category.Name).PercentageOfIncome) * salary;
+                    estimateCategory = monthlyTotals.Count switch
+                    {
+                        >= 6 => EstimateWithOutlierFilter(monthlyTotals),
+                        >= 3 => EstimateWithTrimmedMean(monthlyTotals),
+                        _ => EstimateWithBaselineBlend(monthlyTotals, baselineAmount)
+                    };
+                } else
+                {
+                    if (monthlyTotals.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    estimateCategory = monthlyTotals.Count switch
+                    {
+                        >= 6 => EstimateWithOutlierFilter(monthlyTotals),
+                        >= 3 => EstimateWithTrimmedMean(monthlyTotals),
+                        >= 2 => new ExpenseEstimateResult()
+                        {
+                            EstimatedAmount = monthlyTotals.Average(),
+                            Confidence = EstimateConfidence.VeryLow
+                        },
+                    };
+                }
+
+                estimateCategory.CategoryInfo = new CategoryInfo()
+                {
+                    Id = category.Id,
+                    Name = category.Name,
+                    Icon = category.Icon,
+                    Type = category.Type
+                };
+
+                if (estimateCategory.EstimatedAmount == 0) continue;
+                results.Add(estimateCategory);
+            }
+
+            return results;
+        }
+
+        public ExpenseEstimateResult EstimateMonthlyExpenseOfCategory(List<decimal> monthlyTotals, decimal baselineAmount)
+        {
+            // baseline theo categor
+            if (monthlyTotals == null || monthlyTotals.Count == 0)
+            {
+                return new ExpenseEstimateResult()
+                {
+                    EstimatedAmount = baselineAmount,
+                    Confidence = EstimateConfidence.VeryLow
+                };
+            }
+
+            return monthlyTotals.Count switch
+            {
+                >= 6 => EstimateWithOutlierFilter(monthlyTotals),
+                >= 3 => EstimateWithTrimmedMean(monthlyTotals),
+                _ => EstimateWithBaselineBlend(monthlyTotals, baselineAmount)
+            };
+        }
+
+        private ExpenseEstimateResult EstimateWithOutlierFilter(List<decimal> monthlyTotals)
+        {
+            var sorted = monthlyTotals.OrderBy(x => x).ToList();
+
+            decimal median = sorted.Count % 2 == 0
+                ? (sorted[sorted.Count / 2 - 1] + sorted[sorted.Count / 2]) / 2
+                : sorted[sorted.Count / 2];
+
+            var filtered = sorted
+                .Where(x => x >= median * 0.5m && x <= median * 1.5m)
+                .ToList();
+
+            var estimate = filtered.Any()
+                ? filtered.Average()
+                : median;
+
+            return new ExpenseEstimateResult()
+            {
+                EstimatedAmount = Math.Round(estimate, 0),
+                Confidence = EstimateConfidence.High
+            };
+        }
+
+        private ExpenseEstimateResult EstimateWithTrimmedMean(List<decimal> monthlyTotals)
+        {
+            var sorted = monthlyTotals.OrderBy(x => x).ToList();
+
+            // Nếu đủ >=4 tháng → bỏ min & max
+            var trimmed = sorted.Count >= 4
+                ? sorted.Skip(1).Take(sorted.Count - 2).ToList()
+                : sorted;
+
+            var estimate = trimmed.Average();
+
+            return new ExpenseEstimateResult() 
+            {
+                EstimatedAmount = Math.Round(estimate, 0),
+                Confidence = EstimateConfidence.Medium
+            };
+        }
+
+        private ExpenseEstimateResult EstimateWithBaselineBlend(List<decimal> monthlyTotals, decimal baselineAmount)
+        {
+            if (monthlyTotals.Count == 0)
+            {
+                return new ExpenseEstimateResult()
+                {
+                    EstimatedAmount = Math.Round(baselineAmount),
+                    Confidence = EstimateConfidence.VeryLow
+                };
+            }
+            var userAvg = monthlyTotals.Average();
+            // 70% baseline + 30% user data
+            var estimate = (baselineAmount * 0.7m) + (userAvg * 0.3m);
+
+            return new ExpenseEstimateResult()
+            {
+                EstimatedAmount = Math.Round(estimate, 0),
+                Confidence = EstimateConfidence.Low
+            };
         }
     }
 }

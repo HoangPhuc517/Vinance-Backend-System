@@ -11,6 +11,7 @@
         public List<PeriodOfDate> Chart { get; set; } = new List<PeriodOfDate>();
         public List<CategoriesTop> CategoriesTops { get; set; } = new List<CategoriesTop>();
         public List<ExpenseResponse> ExpenseResponses { get; set; } = new List<ExpenseResponse>();
+        public List<ExpenseEstimateResult> EstimateResults { get; set; } = new List<ExpenseEstimateResult>();
     }
 
     public class PeriodOfDate
@@ -50,5 +51,21 @@
         public string? Icon { get; set; }
         public string? Type { get; set; }
         public decimal TotalAmount { get; set; }
+    }
+
+    // Estimate theo chi tiêu
+    public enum EstimateConfidence
+    {
+        VeryLow,
+        Low,
+        Medium,
+        High
+    }
+
+    public class ExpenseEstimateResult
+    {
+        public decimal EstimatedAmount { get; set; }
+        public EstimateConfidence Confidence { get; set; }
+        public CategoryInfo CategoryInfo { get; set; }
     }
 }

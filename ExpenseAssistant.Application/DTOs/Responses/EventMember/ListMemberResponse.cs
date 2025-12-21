@@ -4,6 +4,7 @@
     {
         public MemberInforDetail Owner { get; set; } = new MemberInforDetail();
         public List<MemberInforDetail> Members { get; set; } = new List<MemberInforDetail>();
+        public bool IsOwner { get; set; }
     }
 
     public class MemberInforDetail

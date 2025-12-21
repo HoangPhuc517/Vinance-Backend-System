@@ -4,16 +4,21 @@
     {
         private readonly ILogger<ListMemberQueryHandler> _logger;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IUserContextService _userContextService;
 
-        public ListMemberQueryHandler(ILogger<ListMemberQueryHandler> logger, IUnitOfWork unitOfWork)
+        public ListMemberQueryHandler(ILogger<ListMemberQueryHandler> logger, IUnitOfWork unitOfWork, IUserContextService userContextService)
         {
             _logger = logger;
             _unitOfWork = unitOfWork;
+            _userContextService = userContextService;
         }
         public async Task<ListMemberResponse> Handle(ListMemberQuery request, CancellationToken cancellationToken)
         {
             try
             {
+                Guid? userId = _userContextService.GetUserId()
+                    ?? throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
+
                 var existingEvent = await _unitOfWork.GetRepository<Event>()
                     .Entities
                     .Include(e => e.User)
@@ -29,7 +34,8 @@
                         Id = existingEvent.UserId,
                         FullName = existingEvent.User.FullName,
                         AvatarUrl = existingEvent.User?.AvatarUrl ?? "",
-                    }
+                    },
+                    IsOwner = existingEvent.UserId == userId
                 };
 
                 var members = existingEvent.EventMembers

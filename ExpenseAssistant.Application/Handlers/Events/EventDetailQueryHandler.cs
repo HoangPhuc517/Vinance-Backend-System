@@ -77,6 +77,8 @@ namespace ExpenseAssistant.Application.Handlers.Events
 
             var categories = await CategoryLookupUtil.GetCategoriesAsync(categoryIds, null);
 
+            result.IsOwner = eventDetail.UserId == userId;
+
             result.TransactionGroups = new();
 
             // 3. Tạo transaction groups
