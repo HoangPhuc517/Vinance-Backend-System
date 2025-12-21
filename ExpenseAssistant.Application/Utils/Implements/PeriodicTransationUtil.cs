@@ -30,7 +30,7 @@
                     var walletId = await _unitOfWork.GetRepository<Wallet>()
                         .Entities
                         .Where(c => c.UserId == transaction.UserId
-                            && c.WalletType.Name == "Ví Tiền Mặt"
+                            && c.WalletType.Code == WalletTypeCodeEnum.CASH.ToString()
                             && !c.DeletedTime.HasValue)
                         .Select(c => c.Id)
                         .FirstOrDefaultAsync();

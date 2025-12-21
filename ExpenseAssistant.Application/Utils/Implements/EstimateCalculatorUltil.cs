@@ -1,7 +1,6 @@
 ﻿using ExpenseAssistant.Domain.Options;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
-using System.Threading;
 
 namespace ExpenseAssistant.Application.Utils.Implements
 {
@@ -111,9 +110,9 @@ namespace ExpenseAssistant.Application.Utils.Implements
             }
         }
 
-        public async Task<List<ExpenseEstimateResult>> EstimateMonthlyExpense(Guid userId)
+        public async Task<ExpenseEstimateResponse> EstimateMonthlyExpense(Guid userId)
         {
-            List<ExpenseEstimateResult> results = new List<ExpenseEstimateResult>();
+            ExpenseEstimateResponse results = new ExpenseEstimateResponse();
             List<EstimateCategoriesOptions> baselineCategories = _estimateCategoriesOptions;
             var categoriesList = await _categoryUtil.GetCategoriesByUserIdAsync(userId);
             var targetTime = DateTimeOffset.UtcNow.AddMonths(-7);
@@ -210,7 +209,8 @@ namespace ExpenseAssistant.Application.Utils.Implements
                 };
 
                 if (estimateCategory.EstimatedAmount == 0) continue;
-                results.Add(estimateCategory);
+                results.EstimateResults.Add(estimateCategory);
+                results.MaxAmount = Math.Max(results.MaxAmount, estimateCategory.EstimatedAmount);
             }
 
             return results;

@@ -99,19 +99,39 @@ namespace ExpenseAssistant.Application.Handlers.AdminStatistic.RevenueStatistic
                 var currentDate = fromDate.Value;
                 var endDateDate = toDate.Value;
 
-                while (currentDate <= endDateDate)
+                if (filter.PeriodType == RevenuePeriodType.Yearly)
                 {
-                    var dayRevenue = currentMemberships
-                        .Where(m => m.CreatedTime.Date == currentDate.Date)
-                        .Sum(m => m.Subscription.Price);
-
-                    dailyRevenues.Add(new DailyRevenue
+                    while (currentDate <= endDateDate)
                     {
-                        Date = currentDate,
-                        Revenue = dayRevenue
-                    });
+                        var dayRevenue = currentMemberships
+                            .Where(m => m.CreatedTime.Date >= currentDate.Date && m.CreatedTime.Date <= currentDate.AddMonths(1).Date)
+                            .Sum(m => m.Subscription.Price);
 
-                    currentDate = currentDate.AddDays(1);
+                        dailyRevenues.Add(new DailyRevenue
+                        {
+                            Date = currentDate,
+                            Revenue = dayRevenue
+                        });
+
+                        currentDate = currentDate.AddMonths(1);
+                    }
+                } 
+                else
+                {
+                    while (currentDate <= endDateDate)
+                    {
+                        var dayRevenue = currentMemberships
+                            .Where(m => m.CreatedTime.Date == currentDate.Date)
+                            .Sum(m => m.Subscription.Price);
+
+                        dailyRevenues.Add(new DailyRevenue
+                        {
+                            Date = currentDate,
+                            Revenue = dayRevenue
+                        });
+
+                        currentDate = currentDate.AddDays(1);
+                    }
                 }
 
                 var maxRevenue = dailyRevenues.Any()

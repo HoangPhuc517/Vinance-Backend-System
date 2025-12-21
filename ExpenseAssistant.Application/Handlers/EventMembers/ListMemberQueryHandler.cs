@@ -22,8 +22,8 @@
                 var existingEvent = await _unitOfWork.GetRepository<Event>()
                     .Entities
                     .Include(e => e.User)
-                    .Include(e => e.EventMembers)
-                    .ThenInclude(em => em.User)
+                    .Include(e => e.EventMembers.Where(em => !em.DeletedTime.HasValue))
+                        .ThenInclude(em => em.User)
                     .FirstOrDefaultAsync(s => s.Id == request.Id && !s.DeletedTime.HasValue)
                     ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
@@ -32,7 +32,7 @@
                     Owner = new MemberInforDetail
                     {
                         Id = existingEvent.UserId,
-                        FullName = existingEvent.User.FullName,
+                        FullName = (userId == existingEvent.UserId) ? existingEvent.User.FullName + " (Bạn)" : existingEvent.User.FullName,
                         AvatarUrl = existingEvent.User?.AvatarUrl ?? "",
                     },
                     IsOwner = existingEvent.UserId == userId
@@ -50,7 +50,7 @@
                         result.Members.Add(new MemberInforDetail
                         {
                             Id = member.Id,
-                            FullName = member.FullName,
+                            FullName = (userId == member.Id) ? member.FullName + " (Bạn)" : member.FullName,
                             AvatarUrl = member.AvatarUrl ?? "",
                         });
                     }
