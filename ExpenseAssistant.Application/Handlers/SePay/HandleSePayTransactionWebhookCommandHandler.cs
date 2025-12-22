@@ -1,5 +1,7 @@
 using ExpenseAssistant.Application.Background;
 using ExpenseAssistant.Application.Commands.SePay;
+using System.Globalization;
+using System.Text;
 
 namespace ExpenseAssistant.Application.Handlers.SePay
 {
@@ -7,7 +9,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 	{
 		private readonly ILogger<HandleSePayTransactionWebhookCommandHandler> _logger;
 		private readonly IBackgroundTaskQueue _taskQueue;
-		private readonly IServiceScopeFactory	_scopeFactory;
+		private readonly IServiceScopeFactory _scopeFactory;
 
 		public HandleSePayTransactionWebhookCommandHandler(ILogger<HandleSePayTransactionWebhookCommandHandler> logger, IMapper mapper, IBackgroundTaskQueue taskQueue, IServiceScopeFactory scopeFactory)
 		{
@@ -39,6 +41,13 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 						throw new BaseException(StatusCodes.Status404NotFound, "Ngân hàng không tồn tại trong hệ thống.");
 					}
 
+					var user = await _unitOfWork.GetRepository<User>()
+										.Entities.FirstOrDefaultAsync(u => u.Id == bank.UserId && !u.DeletedTime.HasValue);
+
+					if (user == null)
+					{
+						throw new BaseException(StatusCodes.Status404NotFound, "Người dùng không tồn tại.");
+					}
 					//lấy ví theo số tài khoản ngân hàng và ví chưa bị xóa, có cả thông tin bank và wallettype
 					var wallet = await _unitOfWork.GetRepository<Wallet>()
 					   .FirstOrDefaultWithIncludesAsync(
@@ -57,50 +66,124 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 						return;
 					}
 
-					var isSaving = wallet!.WalletType.Code == WalletTypeCodeEnum.SAVINGS.ToString();
-
 					//lấy category theo loại giao dịch, nếu "in" và là ví tiết kiệm thì là ReceiveSaving, "in" và ví thường thì ReceiveBank, "out" thì TransferBank
-					var category = await _unitOfWork.GetRepository<DefaultCategory>()
-						.Entities
-						.FirstOrDefaultAsync(c =>
-						(webhook.TransferType == "in" ?
-						(isSaving ?
-						c.Type == CategoryType.ReceiveSaving.ToString() :
-						c.Type == CategoryType.ReceiveBank.ToString()) :
-						c.Type == CategoryType.TransferBank.ToString())
-						, cancellationToken);
+
+					var defaultQuery = _unitOfWork.GetRepository<DefaultCategory>()
+												.Entities
+												.Where(c => !c.DeletedTime.HasValue &&
+												(c.Type == CategoryType.Expense.ToString()
+												|| c.Type == CategoryType.InternalTransferIn.ToString()
+                                                || c.Type == CategoryType.InternalTransferOut.ToString()
+                                                || c.Type == CategoryType.TransferSaving.ToString()
+												|| c.Type == CategoryType.TransferBank.ToString()
+												|| c.Type == CategoryType.ReceiveBank.ToString()
+												|| c.Type == CategoryType.ReceiveSaving.ToString()
+												|| c.Type == CategoryType.Lend.ToString()
+												|| c.Type == CategoryType.Repay.ToString()))
+												.Select(c => new CategoryInfo
+												{
+													Id = c.Id,
+													Name = c.Name,
+													Icon = c.Icon,
+													Type = c.Type
+												});
+
+					var personalQuery = _unitOfWork.GetRepository<PersonalCategory>()
+												.Entities
+												.Where(c => !c.DeletedTime.HasValue
+												&& c.UserId == bank.UserId
+												&& c.Type == CategoryType.Expense.ToString())
+												.Select(c => new CategoryInfo
+												{
+													Id = c.Id,
+													Name = c.Name,
+													Icon = c.Icon,
+													Type = c.Type
+												});
+
+					var categoriesResult = await defaultQuery.Concat(personalQuery).ToListAsync(token);
+
+					var normalizedContent = RemoveDiacritics(webhook.Content);
+					var category = categoriesResult.FirstOrDefault(c => normalizedContent.Equals(RemoveDiacritics(c.Name)));
+
+					Guid? targetSavingGoalId = null;
+
+
+
+					if (category == null)
+					{
+						category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
+						c.Type == CategoryType.ReceiveBank.ToString()
+						: c.Type == CategoryType.TransferBank.ToString());
+						targetSavingGoalId = category!.Id;
+					}
+					else
+					{
+						var isSaving = wallet!.WalletType.Code == WalletTypeCodeEnum.SAVINGS.ToString();
+						var isInternalTranfer = category.Type == CategoryType.InternalTransferOut.ToString();
+
+						if (isSaving)
+						{
+							var saving = await _unitOfWork.GetRepository<SavingGoal>()
+								.Entities
+								.FirstOrDefaultAsync(sg => sg.WalletId == wallet.Id, cancellationToken);
+
+							category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
+										c.Type == CategoryType.ReceiveSaving.ToString()
+										: c.Type == CategoryType.TransferSaving.ToString());
+
+							if (webhook.TransferType == "in")
+							{
+								saving!.AmountAvailable += webhook.TransferAmount;
+								if (saving.AmountAvailable >= saving.TargetAmount)
+								{
+									saving.Status = SavingGoalStatus.Completed.ToString();
+								}
+								targetSavingGoalId = saving.Id;
+								await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(saving);
+							}
+						}
+
+						if (isInternalTranfer)
+						{
+							category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
+										c.Type == CategoryType.InternalTransferIn.ToString()
+						: c.Type == CategoryType.InternalTransferOut.ToString());   // cần sửa khi có InternalTranferIn && InternalTranferOut
+						}
+
+						targetSavingGoalId = category!.Id;
+					}
 
 					var transactionRequest = new Transaction
 					{
 						Amount = webhook.TransferAmount,
 						Note = webhook.Content,
-						TransactionDate = ParseTransactionDate(webhook.TransactionDate),
+						TransactionDate = (DateTimeOffset)ParseTransactionDate(webhook.TransactionDate)!,
 						UserId = wallet.UserId,
 						WalletId = wallet.Id,
 						CategoryId = category!.Id
 					};
-
-					if (isSaving)
-					{
-						var saving = await _unitOfWork.GetRepository<SavingGoal>()
-							.Entities
-							.FirstOrDefaultAsync(sg => sg.WalletId == wallet.Id, cancellationToken);
-
-						if (webhook.TransferType == "in")
-						{
-							saving.AmountAvailable += webhook.TransferAmount;
-							if (saving.AmountAvailable >= saving.TargetAmount)
-							{
-								saving.Status = SavingGoalStatus.Completed.ToString();
-							}
-							transactionRequest.SavingGoalId = saving.Id;
-							await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(saving);
-						}
-					}
-
+					//Luôn tạo transaction
 					var transaction = _mapper.Map<Transaction>(transactionRequest);
-
 					await _unitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
+
+					//nếu là cho vay thì tạo thêm debt
+					var isLend = category.Type == CategoryType.Lend.ToString();
+					if (isLend)
+					{
+						var debt = new Debt
+						{
+							Owner = user.FullName,
+							UserId = user.Id,
+							Amount = webhook.TransferAmount,
+							Type = DebtType.Lend.ToString(),
+							Remain = webhook.TransferAmount,
+							IsPaid = false,
+							TransactionId = transaction.Id
+						};
+
+						await _unitOfWork.GetRepository<Debt>().InsertAsync(debt);
+					}
 
 					await _unitOfWork.GetRepository<Bank>().UpdateAsync(bank);
 					wallet.Balance = webhook.Accumulated;
@@ -114,24 +197,46 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 				{
 					_unitOfWork.RollBack();
 					_logger.LogError("CreateSavingGoalTran: An error occurred while creating saving goal transaction for user.");
-					throw;
 				}
 			});
 		}
 
-		private DateTimeOffset ParseTransactionDate(string? transactionDate)
+		private DateTimeOffset? ParseTransactionDate(string? transactionDate)
 		{
 			if (string.IsNullOrWhiteSpace(transactionDate))
 			{
-				return DateTimeOffset.UtcNow;
+				return DateTimeHelper.ParseToUtc(DateTimeOffset.UtcNow.ToString("dd/MM/yyyy"));
 			}
 
 			if (DateTimeOffset.TryParse(transactionDate, out var parsedDate))
 			{
-				return parsedDate.ToUniversalTime();
+				return DateTimeHelper.ParseToUtc(parsedDate.ToString("dd/MM/yyyy"));
 			}
 
-			return DateTimeOffset.UtcNow;
+			return DateTimeHelper.ParseToUtc(DateTimeOffset.UtcNow.ToString("dd/MM/yyyy"));
+		}
+
+		public static string RemoveDiacritics(string text)
+		{
+			if (string.IsNullOrWhiteSpace(text))
+				return string.Empty;
+
+			// 1. Chuẩn hóa chuỗi sang dạng FormD (tách các dấu ra khỏi ký tự gốc)
+			var normalizedString = text.Normalize(NormalizationForm.FormD);
+			var stringBuilder = new StringBuilder();
+
+			foreach (var c in normalizedString)
+			{
+				var unicodeCategory = CharUnicodeInfo.GetUnicodeCategory(c);
+				// 2. Chỉ giữ lại các ký tự không phải là dấu (NonSpacingMark)
+				if (unicodeCategory != UnicodeCategory.NonSpacingMark)
+				{
+					stringBuilder.Append(c);
+				}
+			}
+
+			// 3. Trả về dạng FormC và chuyển thành chữ thường để so sánh chính xác
+			return stringBuilder.ToString().Normalize(NormalizationForm.FormC).ToLower();
 		}
 	}
 }

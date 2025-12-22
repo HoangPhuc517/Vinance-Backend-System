@@ -78,7 +78,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         }
 
         [HttpGet("bubbles")]
-        public async Task<ActionResult<List<CategoryIsParentResponse>>> GetCategoryBubbles(string? search)
+        public async Task<ActionResult<Dictionary<string, List<CategoryIsParentResponse>>>> GetCategoryBubbles(string? search)
         {
             var query = new CategoriesForBubblesQuery(search);
             var result = await sender.Send(query);

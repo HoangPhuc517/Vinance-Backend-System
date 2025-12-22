@@ -69,12 +69,12 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 					var categoriesResult = new List<CategoryDefine>();
 					var defaultCategories = await uow.GetRepository<DefaultCategory>()
 						.Entities
-						.Where(c => !c.ParentId.HasValue)
+						.Where(c => !c.DeletedTime.HasValue)
 						.ToListAsync(token);
 
 					var personalCategories = await uow.GetRepository<PersonalCategory>()
 						.Entities
-						.Where(c => !c.ParentId.HasValue && c.UserId == gmail.UserId)
+						.Where(c => !c.DeletedTime.HasValue && c.UserId == gmail.UserId)
 						.ToListAsync(token);
 
 					categoriesResult.AddRange(defaultCategories.Select(c => new CategoryDefine { Id = c.Id, Name = c.Name }));

@@ -2,7 +2,7 @@
 
 namespace ExpenseAssistant.Domain.Enums.Category
 {
-    public enum     CategoryType
+    public enum CategoryType
     {
         /// <summary>
         /// Tiền vào (Income)
@@ -59,10 +59,16 @@ namespace ExpenseAssistant.Domain.Enums.Category
         TransferBank,
 
         /// <summary>
-        /// Chuyền tiền giữa các tài khoản ngân hàng
+        /// Chuyền tiền giữa các tài khoản ngân hàng, chuyển
         /// </summary>
         [FlowDirection(FlowDirection.Nore)]
-        InternalTransfer,
+        InternalTransferOut,
+
+        /// <summary>
+        /// Chuyền tiền giữa các tài khoản ngân hàn, nhận
+        /// </summary>
+        [FlowDirection(FlowDirection.Nore)]
+        InternalTransferIn,
 
         /// <summary>
         /// Nhận tiền từ webhook Saving

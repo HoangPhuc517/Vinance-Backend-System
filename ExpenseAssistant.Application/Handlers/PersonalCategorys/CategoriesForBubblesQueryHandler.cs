@@ -1,7 +1,7 @@
 ﻿
 namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
 {
-    public class CategoriesForBubblesQueryHandler : IRequestHandler<CategoriesForBubblesQuery, List<CategoryIsParentResponse>>
+    public class CategoriesForBubblesQueryHandler : IRequestHandler<CategoriesForBubblesQuery, Dictionary<string, List<CategoryIsParentResponse>>>
     {
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _unitOfWork;
@@ -18,7 +18,7 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
             _userContextService = userContextService;
             _logger = logger;
         }
-        public async Task<List<CategoryIsParentResponse>> Handle(CategoriesForBubblesQuery request, CancellationToken cancellationToken)
+        public async Task<Dictionary<string, List<CategoryIsParentResponse>>> Handle(CategoriesForBubblesQuery request, CancellationToken cancellationToken)
         {
             try
             {
@@ -32,9 +32,9 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                 var defaultQuery = _unitOfWork.GetRepository<DefaultCategory>()
                     .Entities
                     .Include(c => c.Children)
-                    .Include(c => c.PersonalCategories)
+                    .Include(c => c.PersonalCategories.Where(pc => pc.UserId == userId))
                     .AsQueryable()
-                    .Where(_ => _.Type == CategoryType.InternalTransfer.ToString()
+                    .Where(_ => _.Type == CategoryType.InternalTransferOut.ToString()
                              || _.Type == CategoryType.Expense.ToString()
                              || _.Type == CategoryType.Lend.ToString()
                              || _.Type == CategoryType.Repay.ToString()
@@ -66,7 +66,7 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                     .Where(c => c.UserId == userId)
                     .Include(c => c.Children)
                     .AsQueryable()
-                    .Where(_ => _.Type == CategoryType.InternalTransfer.ToString()
+                    .Where(_ => _.Type == CategoryType.InternalTransferOut.ToString()
                              || _.Type == CategoryType.Expense.ToString()
                              || _.Type == CategoryType.Lend.ToString()
                              || _.Type == CategoryType.Repay.ToString()
@@ -97,8 +97,25 @@ namespace ExpenseAssistant.Application.Handlers.PersonalCategorys
                 // ========== Kết quả cuối ==========
                 if (!categoriesResult.Any())
                     throw new BaseException(StatusCodes.Status404NotFound, ErrorMessages.ErrorMessageNotFound);
+                // Helper function to map Type string to Vietnamese display name
+                string GetGroupKey(string type)
+                {
+                    // Note: Ensure these string matches exactly what .ToString() returns for your Enum
+                    if (type == CategoryType.InternalTransferOut.ToString()) return "Chuyển tiền giữa các ví";
+                    if (type == CategoryType.Expense.ToString()) return "Chi tiêu";
+                    if (type == CategoryType.Lend.ToString()) return "Cho vay";
+                    if (type == CategoryType.Repay.ToString()) return "Trả nợ";
+                    if (type == CategoryType.TransferSaving.ToString()) return "Gửi tiền tiết kiệm";
 
-                return categoriesResult;
+                    return "Khác"; 
+                }
+
+                var result = categoriesResult
+                    .OrderByDescending(c => c.CreatedTime) 
+                    .GroupBy(c => GetGroupKey(c.Type))     
+                    .ToDictionary(g => g.Key, g => g.ToList()); 
+
+                return result;
             }
             catch (BaseException ex)
             {

@@ -37,5 +37,25 @@
             return Ok(result);
         }
 
+        [HttpGet("export-excel")]
+        public async Task<IActionResult> ExportTransactionHistory(string? startDate, string? endDate)
+        {
+            // 1. Tạo Query object
+            var query = new ExportTransactionHistoryQuery(startDate, endDate);
+            // Nếu query của bạn có tham số (ví dụ từ ngày - đến ngày), hãy truyền vào đây
+
+            // 2. Gửi Query đến Handler thông qua Mediator
+            // Handler bạn vừa viết sẽ xử lý và trả về byte[]
+            var fileContent = await sender.Send(query);
+
+            // 3. Đặt tên file (kèm ngày tháng cho dễ quản lý)
+            string fileName = $"LichSuGiaoDich_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+            // 4. Định nghĩa loại file (MIME Type của Excel .xlsx)
+            string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+            // 5. Trả về file cho người dùng tải xuống
+            return File(fileContent, contentType, fileName);
+        }
     }
 }
