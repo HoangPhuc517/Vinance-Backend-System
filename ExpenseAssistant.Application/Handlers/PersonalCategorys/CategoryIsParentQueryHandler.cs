@@ -33,7 +33,7 @@
                 var defaultQuery = _unitOfWork.GetRepository<DefaultCategory>()
                     .Entities
                     .Include(c => c.Children)
-                    .Include(c => c.PersonalCategories)
+                    .Include(c => c.PersonalCategories.Where(pc => pc.UserId == userId))
                     .AsQueryable();
 
                 // Lọc theo Type nếu có

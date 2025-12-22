@@ -22,7 +22,20 @@ namespace ExpenseAssistant.Presentation.MiddleWares
 			{
 				await _next(context);
 
-				if (context.Response.HasStarted)
+                var contentType = context.Response.ContentType;
+                if (!string.IsNullOrEmpty(contentType) &&
+                    (contentType.Contains("application/vnd.openxmlformats") || // Excel .xlsx
+                     contentType.Contains("application/vnd.ms-excel") ||       // Excel .xls
+                     contentType.Contains("application/octet-stream") ||       // Binary chung
+                     contentType.Contains("application/pdf") ||                // PDF
+                     contentType.Contains("image/")))                          // Ảnh
+                {
+                    newBody.Seek(0, SeekOrigin.Begin);
+                    await newBody.CopyToAsync(originalBodyStream);
+                    return;
+                }
+
+                if (context.Response.HasStarted)
 				{
 					return;
 				}

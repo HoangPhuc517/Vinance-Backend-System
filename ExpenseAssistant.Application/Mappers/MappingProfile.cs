@@ -250,7 +250,23 @@ namespace ExpenseAssistant.Application.Mappers
 
             #region Bank Mappings
             CreateMap<Bank, BankResponse>()
-                .ForMember(dest => dest.IsLinked, opt => opt.MapFrom(src => src.Wallet != null)); ;
+                .ForMember(dest => dest.IsLinked, opt => opt.MapFrom(src => src.Wallet != null));
+            #endregion
+
+            #region ExportExcel
+            CreateMap<Bank, BankExcel>();
+            CreateMap<Wallet, WalletExcel>()
+                .ForMember(dest => dest.Bank, opt => opt.MapFrom(src => src.Bank))
+                .ForMember(dest => dest.WalletTypeName, opt => opt.MapFrom(src => src.WalletType.Name));
+            CreateMap<CategoryLookupResponse, CategoryInfoExcel>();
+            CreateMap<Transaction, TransactionHistoryExcel>()
+                .ForMember(dest => dest.CategoryInfo, opt => opt.Ignore());
+
+            CreateMap<Transaction, TransactionHistoryExcel>()
+                .ForMember(dest => dest.CategoryInfo,
+                    opt => opt.MapFrom(src => src.CategoryId != null
+                        ? new CategoryInfo { Id = src.CategoryId }
+                        : new CategoryInfo { Id = Guid.Empty }));
             #endregion
         }
     }
