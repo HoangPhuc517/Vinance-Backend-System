@@ -13,16 +13,22 @@
             if (value == null)
                 return ValidationResult.Success;
 
+            var now = DateTime.UtcNow;
+            var dateNow = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
+            var dateNowParse = DateTimeHelper.ParseToUtc(dateNow.ToString("dd/MM/yyyy"));
+
             if (value is DateTimeOffset dateValue)
             {
-                if (dateValue > DateTimeOffset.Now)
+                var dateValueParse = DateTimeHelper.ParseToUtc(dateValue.ToString("dd/MM/yyyy"));
+                if (dateValueParse > dateNowParse)
                 {
                     return new ValidationResult(ErrorMessage);
                 }
             }
             else if (value is DateTime dateTimeValue)
             {
-                if (dateTimeValue > DateTime.Now)
+                var dateTimeParse = DateTimeHelper.ParseToUtc(dateTimeValue.ToString("dd/MM/yyyy"));
+                if (dateTimeParse > dateNowParse)
                 {
                     return new ValidationResult(ErrorMessage);
                 }

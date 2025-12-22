@@ -7,6 +7,7 @@
         private readonly IRsaService _rsaService;
         private readonly ICategoryUtil _categoryLookupService;
         private readonly ILogger<ExpenseDetailQueryHandler> _logger;
+
         public ExpenseDetailQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICategoryUtil categoryLookupService, ILogger<ExpenseDetailQueryHandler> logger, IRsaService rsaService)
         {
             _unitOfWork = unitOfWork;
@@ -15,6 +16,7 @@
             _logger = logger;
             _rsaService = rsaService;
         }
+
         public async Task<ExpenseDetailResponse> Handle(ExpenseDetailQuery request, CancellationToken cancellationToken)
         {
             try
@@ -41,19 +43,18 @@
 
                 if (transaction.Invoice != null)
                 {
-                    //xử lý ảnh.
-                   var aesKey = Convert.FromBase64String(_rsaService.Decrypt(transaction.Invoice.AESKey));
+                    var hexAesKey = _rsaService.Decrypt(transaction.Invoice.AESKey);
 
-                    var decryptedBytes = _rsaService.DecryptImage(transaction.Invoice.ImageByte, aesKey);
+                    var decryptedBytes = _rsaService.DecryptImage(transaction.Invoice.ImageByte, hexAesKey);
 
                     expenseDetailResponse.InvoiceBase64 =
                         $"data:{transaction.Invoice.Type};base64,{Convert.ToBase64String(decryptedBytes)}";
                 }
 
                 var wallet = await _unitOfWork.GetRepository<Wallet>()
-                                            .Entities
-                                            .Include(_ => _.WalletType)
-                                            .FirstOrDefaultAsync(w => w.Id == transaction.WalletId,
+                                              .Entities
+                                              .Include(_ => _.WalletType)
+                                              .FirstOrDefaultAsync(w => w.Id == transaction.WalletId,
                                                                    cancellationToken);
 
                 expenseDetailResponse.Wallet = _mapper.Map<WalletResponse>(wallet);
