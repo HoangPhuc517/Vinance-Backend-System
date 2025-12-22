@@ -39,7 +39,7 @@ namespace ExpenseAssistant.Presentation.Controllers
         /// <param name="id">Gán debtId</param>
         /// <param name="transactionId">Gán transactionId khi transaction Type DebtCollection || Repay</param>
         /// <returns></returns>
-        [HttpGet()]
+        [HttpGet("detail")]
         public async Task<ActionResult<GetDebtDetailResponse>> GetDebtDetail(Guid id, Guid? transactionId)
         {
             var query = new DebtDetailQuery(id, transactionId);
