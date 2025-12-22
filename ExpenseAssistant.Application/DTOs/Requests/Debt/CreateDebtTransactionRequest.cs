@@ -18,7 +18,5 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Debt
 
         [Required(ErrorMessage = "Danh mục chi tiêu là bắt buộc.")]
         public Guid CategoryId { get; set; }
-        [Required(ErrorMessage = "Ví là bắt buộc.")]
-        public Guid WalletId { get; set; }
     }
 }
