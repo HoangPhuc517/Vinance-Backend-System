@@ -8,6 +8,7 @@
         public decimal AmountUsed { get; set; }
         public string? Note { get; set; }
         public string Status { get; set; } = string.Empty;
+        public bool IsOwner { get; set; }
         public DateTimeOffset StartDate { get; set; }
         public DateTimeOffset EndDate { get; set; }
         public List<TransactionDateGroup> TransactionGroups { get; set; } = new();

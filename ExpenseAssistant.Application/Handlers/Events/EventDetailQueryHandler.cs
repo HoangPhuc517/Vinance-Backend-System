@@ -22,7 +22,7 @@ namespace ExpenseAssistant.Application.Handlers.Events
             var eventDetail = await UnitOfWork.GetRepository<Event>()
                 .Entities
                 .AsNoTracking()
-                .Include(s => s.EventMembers)
+                .Include(s => s.EventMembers.Where(em => !em.DeletedTime.HasValue))
                 .FirstOrDefaultAsync(s =>
                     (s.EventMembers.Any(e => e.UserId == userId && !e.DeletedTime.HasValue) 
                     || s.UserId == userId) &&
@@ -34,6 +34,8 @@ namespace ExpenseAssistant.Application.Handlers.Events
             bool isGroup = eventDetail.EventMembers.Any();
 
             var result = Mapper.Map<GetEventDetailResponse>(eventDetail);
+
+            result.IsOwner = eventDetail.UserId == userId;
 
             var skip = (request.PageIndex - 1) * request.PageSize;
 
