@@ -58,8 +58,7 @@
                 Owner = "John",
                 Note = "Test debt",
                 TransactionDate = DateTimeOffset.UtcNow,
-                EstimateDate = DateTimeOffset.UtcNow.AddDays(5),
-                WalletId = Guid.NewGuid()
+                EstimateDate = DateTimeOffset.UtcNow.AddDays(5)
             };
 
             var command = new CreateDebtCommand(request);
@@ -82,7 +81,7 @@
             Assert.Equal(category.Id, transaction.CategoryId);
             Assert.Equal("Test debt", transaction.Note);
 
-            balanceUtil.Verify(b => b.AdjustBalanceForWalletAsync(request.WalletId, 100000, BalanceEnum.Plus), Times.Once);
+            balanceUtil.Verify(b => b.AdjustBalanceForWalletAsync(Guid.NewGuid(), 100000, BalanceEnum.Plus), Times.Once);
         }
 
         [Fact]

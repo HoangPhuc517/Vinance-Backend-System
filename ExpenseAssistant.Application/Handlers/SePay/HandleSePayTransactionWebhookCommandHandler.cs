@@ -72,11 +72,12 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 												.Entities
 												.Where(c => !c.DeletedTime.HasValue &&
 												(c.Type == CategoryType.Expense.ToString()
-												|| c.Type == CategoryType.InternalTransfer.ToString()
-												|| c.Type == CategoryType.TransferSaving.ToString()
+												|| c.Type == CategoryType.InternalTransferIn.ToString()
+                                                || c.Type == CategoryType.InternalTransferOut.ToString()
+                                                || c.Type == CategoryType.TransferSaving.ToString()
 												|| c.Type == CategoryType.TransferBank.ToString()
 												|| c.Type == CategoryType.ReceiveBank.ToString()
-												|| c.Type == CategoryType.TransferSaving.ToString()
+												|| c.Type == CategoryType.ReceiveSaving.ToString()
 												|| c.Type == CategoryType.Lend.ToString()
 												|| c.Type == CategoryType.Repay.ToString()))
 												.Select(c => new CategoryInfo
@@ -119,7 +120,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 					else
 					{
 						var isSaving = wallet!.WalletType.Code == WalletTypeCodeEnum.SAVINGS.ToString();
-						var isInternalTranfer = category.Type == CategoryType.InternalTransfer.ToString();
+						var isInternalTranfer = category.Type == CategoryType.InternalTransferOut.ToString();
 
 						if (isSaving)
 						{
@@ -146,8 +147,8 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 						if (isInternalTranfer)
 						{
 							category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
-										c.Type == CategoryType.ReceiveBank.ToString()
-						: c.Type == CategoryType.TransferBank.ToString());   // cần sửa khi có InternalTranferIn && InternalTranferOut
+										c.Type == CategoryType.InternalTransferIn.ToString()
+						: c.Type == CategoryType.InternalTransferOut.ToString());   // cần sửa khi có InternalTranferIn && InternalTranferOut
 						}
 
 						targetSavingGoalId = category!.Id;
@@ -157,7 +158,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 					{
 						Amount = webhook.TransferAmount,
 						Note = webhook.Content,
-						TransactionDate = (DateTimeOffset)ParseTransactionDate(webhook.TransactionDate),
+						TransactionDate = (DateTimeOffset)ParseTransactionDate(webhook.TransactionDate)!,
 						UserId = wallet.UserId,
 						WalletId = wallet.Id,
 						CategoryId = category!.Id
