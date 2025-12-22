@@ -20,20 +20,19 @@ namespace ExpenseAssistant.Application.Handlers.EventMembers
             var userId = _userContextService.GetUserId()
                 ?? throw new BaseException(StatusCodes.Status401Unauthorized, ErrorMessages.ErrorMessageUnauthorized);
 
+            // Lấy event đã hoàn thành cùng với thành viên chưa bị xóa
             var existingEvent = await _unitOfWork.GetRepository<Event>()
                 .FirstOrDefaultWithIncludesAsync(s =>
                     s.Id == request.Id &&
                     s.Status == EventStatus.Completed.ToString() &&
                     !s.DeletedTime.HasValue,
-                    includes: s => s.Include(e => e.EventMembers.Where(em => !em.DeletedTime.HasValue))) // Tối ưu: Chỉ include thành viên chưa bị xóa
+                    includes: s => s.Include(e => e.EventMembers.Where(em => !em.DeletedTime.HasValue))) 
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
-            // 1. Tối ưu: LẤY TỔNG CHI PHÍ CỦA TẤT CẢ THÀNH VIÊN TRONG 1 TRUY VẤN DUY NHẤT
+            // List thành viên còn hoạt động trong sự kiện
+            var activeEventMembers = existingEvent.EventMembers;
 
             // Chuyển kết quả sang Dictionary để truy xuất nhanh
-            var activeEventMembers = existingEvent.EventMembers
-                .Where(em => !em.DeletedTime.HasValue)
-                .ToList(); // Chuyển sang List để sử dụng lại
             Dictionary<Guid, decimal> memberTotalExpenses = activeEventMembers
                 .ToDictionary(x => x.UserId, _ => 0m);
 
@@ -90,7 +89,10 @@ namespace ExpenseAssistant.Application.Handlers.EventMembers
                     resultNoTransaction.Members.Add(new MemberInEvent
                     {
                         UserId = member.UserId,
-                        FullName = user?.FullName ?? "Unknown",
+                        FullName = userId == member.UserId 
+                                        ? user?.FullName + " (Bạn)" 
+                                        : user?.FullName 
+                                   ?? "Unknown",
                         AvatarUrl = user?.AvatarUrl ?? string.Empty,
                         TotalPersonExpense = 0,
                         DebtList = new List<MemberDebt>()

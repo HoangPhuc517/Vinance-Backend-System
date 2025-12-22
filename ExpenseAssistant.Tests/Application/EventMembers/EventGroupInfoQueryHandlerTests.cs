@@ -5,12 +5,14 @@
         private static EventGroupInfoQueryHandler CreateHandler(DatabaseContext context)
         {
             var uow = MockingHelper.CreateMock<IUnitOfWork>();
+            var userContextService = MockingHelper.CreateMock<IUserContextService>();
             uow.Setup(x => x.GetRepository<Event>())
                .Returns(new GenericRepository<Event>(context));
 
             return new EventGroupInfoQueryHandler(
                 Mock.Of<ILogger<EventGroupInfoQueryHandler>>(),
-                uow.Object
+                uow.Object,
+                userContextService.Object
             );
         }
 

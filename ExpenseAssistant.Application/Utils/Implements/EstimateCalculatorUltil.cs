@@ -192,10 +192,10 @@ namespace ExpenseAssistant.Application.Utils.Implements
                     {
                         >= 6 => EstimateWithOutlierFilter(monthlyTotals),
                         >= 3 => EstimateWithTrimmedMean(monthlyTotals),
-                        >= 2 => new ExpenseEstimateResult()
+                        _ => new ExpenseEstimateResult()
                         {
                             EstimatedAmount = monthlyTotals.Average(),
-                            Confidence = EstimateConfidence.VeryLow
+                            Confidence = EstimateConfidence.Low
                         },
                     };
                 }
@@ -210,7 +210,10 @@ namespace ExpenseAssistant.Application.Utils.Implements
 
                 if (estimateCategory.EstimatedAmount == 0) continue;
                 results.EstimateResults.Add(estimateCategory);
-                results.MaxAmount = Math.Max(results.MaxAmount, estimateCategory.EstimatedAmount);
+
+                decimal step = 500_000m;
+
+                results.MaxAmount = Math.Max(results.MaxAmount, (Math.Floor(estimateCategory.EstimatedAmount / step) + 1) * step);
             }
 
             return results;

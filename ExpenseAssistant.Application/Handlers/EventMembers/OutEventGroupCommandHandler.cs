@@ -30,6 +30,18 @@
                     !s.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
+            var checkTransaction = await _unitOfWork.GetRepository<Transaction>()
+                .Entities
+                .AnyAsync(s => 
+                    s.UserId == userId && 
+                    s.EventId == request.Id && 
+                    !s.DeletedTime.HasValue,
+                    cancellationToken);
+
+            if (checkTransaction)
+            {
+                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageOutEventGroup);
+            }
             eventMember.UpdateIsDeleted(true, userId.ToString());
             try
             {

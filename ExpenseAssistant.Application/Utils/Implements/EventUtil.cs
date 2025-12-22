@@ -21,7 +21,7 @@
                 var now = _timeProvider.GetUtcNow();
                 var endEventUtils = await _unitOfWork.GetRepository<Event>()
                     .Entities
-                    .Where(b => b.EndDate < now && !b.DeletedTime.HasValue)
+                    .Where(b => b.EndDate < now && b.Status != EventStatus.Active.ToString() && !b.DeletedTime.HasValue)
                     .ToListAsync();
 
                 foreach (var userEvent in endEventUtils)
