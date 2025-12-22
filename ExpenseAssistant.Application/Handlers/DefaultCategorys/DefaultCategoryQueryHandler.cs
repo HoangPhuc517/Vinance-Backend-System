@@ -23,7 +23,7 @@
                                                         predicate: x => !x.DeletedTime.HasValue
                                                                     && (request.CategoryType == null ||
                                                                         x.Type == request.CategoryType.ToString())
-                                                                    && x.ParentId == null,
+                                                                        && x.ParentId == null,
                                                         includes: null,
                                                         pageIndex: request.PageIndex,
                                                         pageSize: request.PageSize,

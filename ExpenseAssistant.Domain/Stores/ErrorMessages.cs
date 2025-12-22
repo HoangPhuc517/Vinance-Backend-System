@@ -67,6 +67,7 @@ namespace ExpenseAssistant.Domain.Stores
         #region Event Member Error
         public const string ErrorMessageDeleteEventMember = "Thành viên này đã có giao dịch trong sự kiện!";
         public const string ErrorMessageCalculateMemberShare = "Sự kiện không tồn tại hoặc sự kiện chưa hoàn thành.";
+        public const string ErrorMessageOutEventGroup = "Bạn không thể rời nhóm khi đã có giao dịch trong sự kiện.";
         #endregion
 
         #region Base Error

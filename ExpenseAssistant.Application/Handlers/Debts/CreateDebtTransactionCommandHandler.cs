@@ -49,13 +49,20 @@
                 CategoryId = param.CategoryId,
                 TransactionDate = param.TransactionDate.ToUniversalTime(),
                 DebtId = param.DebtId,
-                WalletId = param.WalletId,
             };
+
+            var wallet = await UnitOfWork.GetRepository<Wallet>()
+                .Entities
+                .FirstOrDefaultAsync(w => 
+                    w.WalletType.Code == WalletTypeCodeEnum.CASH.ToString() && 
+                    w.UserId == userId && 
+                    !w.DeletedTime.HasValue, cancellationToken)
+                ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletNotFound);
 
             UnitOfWork.BeginTransaction();
             try
             {
-                await BalanceUtil.AdjustBalanceForWalletAsync(param.WalletId, param.Amount, balanceAction);
+                await BalanceUtil.AdjustBalanceForWalletAsync(wallet.Id, param.Amount, balanceAction);
 
                 await UnitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
 
