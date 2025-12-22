@@ -56,14 +56,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var newDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
 
-                var now = DateTime.UtcNow;
-                var dateNow = DateTimeHelper.ParseToUtc(new DateTimeOffset(now.Year, now.Month, now.Day, 0,0,0, TimeSpan.Zero).ToString("dd/MM/yyyy"));
-
-                if (newDate == null || newDate.Value > dateNow!.Value)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDateTime);
-                }
-
                 var wallet = await _unitOfWork.GetRepository<Wallet>()
                                               .Entities
                                               .Include(w => w.WalletType)

@@ -57,15 +57,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var transactionDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
 
-                var day = DateTime.UtcNow.Day ;
-                var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.Zero);
-
-                var dateNow = DateTimeHelper.ParseToUtc(now.ToString("dd/MM/yyyy"));
-                if (transactionDate == null || transactionDate.Value.Date > dateNow!.Value.Date)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDateTime);
-                }
-
                 if (param.EventId.HasValue)
                 {
                     var eventEntity = await _unitOfWork.GetRepository<Event>()

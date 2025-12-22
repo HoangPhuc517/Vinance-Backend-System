@@ -33,12 +33,25 @@
                 IsPaid = false,
             };
 
+
+            var wallet = await UnitOfWork.GetRepository<Wallet>()
+                .Entities
+                .Include(w => w.WalletType)
+                .FirstOrDefaultAsync(w =>
+                    w.UserId == userId &&
+                    w.WalletType.Code == WalletTypeCodeEnum.CASH.ToString() &&
+                    !w.DeletedTime.HasValue, cancellationToken)
+                ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletNotFound);
+
             var transaction = new Transaction
             {
                 UserId = userId.Value,
                 Note = param.Note,
                 Amount = param.Amount,
                 CategoryId = param.CategoryId,
+                TransactionDate = param.TransactionDate.ToUniversalTime(),
+                DebtId = debt.Id,
+                WalletId = wallet.Id
             };
 
             debt.TransactionId = transaction.Id;
@@ -46,15 +59,6 @@
             var balanceAction = category.Type.GetFlowDirection() == FlowDirection.Income
                                                                     ? BalanceEnum.Plus
                                                                     : BalanceEnum.Minus;
-
-            var wallet = await UnitOfWork.GetRepository<Wallet>()
-                .Entities
-                .Include(w => w.WalletType)
-                .FirstOrDefaultAsync(w => 
-                    w.UserId == userId && 
-                    w.WalletType.Code == WalletTypeCodeEnum.CASH.ToString() &&
-                    !w.DeletedTime.HasValue, cancellationToken)
-                ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletNotFound);
 
             UnitOfWork.BeginTransaction();
             try
