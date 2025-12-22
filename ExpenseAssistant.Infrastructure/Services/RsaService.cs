@@ -11,16 +11,11 @@
 
         public string Encrypt(string plainText)
         {
-            Console.WriteLine($"Public key path: {_rsaOptions.PublicKeyPath}");
-
             if (string.IsNullOrWhiteSpace(_rsaOptions.PublicKeyPath))
                 throw new Exception("Public key path is null or empty");
 
-            if (plainText == null)
-                throw new Exception("Plain text input is null");
-
             using var rsa = RSA.Create();
-            rsa.ImportFromPem(_rsaOptions.PublicKeyPath);
+            rsa.ImportFromPem(_rsaOptions.PublicKeyPath.Replace("\\n", "\n"));
 
             var data = Encoding.UTF8.GetBytes(plainText);
             var encrypted = rsa.Encrypt(data, RSAEncryptionPadding.Pkcs1);
@@ -30,8 +25,11 @@
 
         public string Decrypt(string base64Cipher)
         {
+            if (string.IsNullOrWhiteSpace(_rsaOptions.PrivateKeyPath))
+                throw new Exception("Private key is null");
+
             using var rsa = RSA.Create();
-            rsa.ImportFromPem(_rsaOptions.PrivateKeyPath);
+            rsa.ImportFromPem(_rsaOptions.PrivateKeyPath.Replace("\\n", "\n"));
 
             var data = Convert.FromBase64String(base64Cipher);
             var decrypted = rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
@@ -39,12 +37,20 @@
             return Encoding.UTF8.GetString(decrypted);
         }
 
-        public byte[] DecryptImage(byte[] encryptedBytes, byte[] aesKey)
+        public byte[] DecryptImage(byte[] encryptedPayloadBytes, string hexAesKey)
         {
-            byte[] iv = encryptedBytes.Take(16).ToArray();
+            string payload = Encoding.UTF8.GetString(encryptedPayloadBytes);
 
-            byte[] cipher = encryptedBytes.Skip(16).ToArray();
+            if (payload.Length < 32) throw new Exception("Invalid encrypted payload format");
 
+            string ivHex = payload.Substring(0, 32);
+            string cipherBase64 = payload.Substring(32);
+
+            byte[] aesKey = HexStringToByteArray(hexAesKey);
+            byte[] iv = HexStringToByteArray(ivHex);
+            byte[] cipher = Convert.FromBase64String(cipherBase64);
+
+            // 3. Giải mã AES
             using var aes = Aes.Create();
             aes.Key = aesKey;
             aes.IV = iv;
@@ -53,6 +59,19 @@
 
             using var decryptor = aes.CreateDecryptor();
             return decryptor.TransformFinalBlock(cipher, 0, cipher.Length);
+        }
+
+        private static byte[] HexStringToByteArray(string hex)
+        {
+            if (hex.Length % 2 != 0)
+                throw new Exception("Hex string must have an even length");
+
+            byte[] bytes = new byte[hex.Length / 2];
+            for (int i = 0; i < hex.Length; i += 2)
+            {
+                bytes[i / 2] = Convert.ToByte(hex.Substring(i, 2), 16);
+            }
+            return bytes;
         }
     }
 }
