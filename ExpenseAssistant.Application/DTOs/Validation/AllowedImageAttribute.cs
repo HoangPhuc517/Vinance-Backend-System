@@ -21,7 +21,17 @@
             if (!_allowedExtensions.Contains(extension))
                 return new ValidationResult($"Chỉ chấp nhận các định dạng ảnh: {string.Join(", ", _allowedExtensions)}");
 
-            // Kiểm tra MIME type (tùy chọn thêm)
+            var instance = validationContext.ObjectInstance;
+            var aseKeyProperty = instance.GetType().GetProperty("AseKey");
+            if (aseKeyProperty != null)
+            {
+                var aseKeyValue = aseKeyProperty.GetValue(instance) as string;
+                if (!string.IsNullOrWhiteSpace(aseKeyValue))
+                {
+                    return ValidationResult.Success;
+                }
+            }
+
             if (!file.ContentType.StartsWith("image/"))
                 return new ValidationResult("File tải lên phải là ảnh hợp lệ.");
 
