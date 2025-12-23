@@ -97,9 +97,9 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
-        var context = services.GetRequiredService<DatabaseContext>();
-        context.Database.Migrate();
-        SeedDataHelper.SeedAllEntities(context);
+        //var context = services.GetRequiredService<DatabaseContext>();
+        //context.Database.Migrate();
+        //SeedDataHelper.SeedAllEntities(context);
     }
     catch (Exception ex)
     {
