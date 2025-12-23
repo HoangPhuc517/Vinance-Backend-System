@@ -77,8 +77,6 @@ namespace ExpenseAssistant.Application.Handlers.SePay
             bankEntity.HolderName = bankInfo.AccountHolderName;
             bankEntity.Accumulated = bankInfo.Accumulated;
             bankEntity.SubNumber = subNumber ?? bankEntity.SubNumber;
-            bankEntity.AccessToken = request.AccessToken;
-            bankEntity.RefreshToken = request.RefreshToken;
             bankEntity.LastUpdatedTime = DateTimeOffset.UtcNow;
 
             if (!isNew)

@@ -37,14 +37,6 @@ namespace ExpenseAssistant.Infrastructure.Persistence.Configurations
             builder.Property(b => b.SubNumber)
                 .HasMaxLength(64);
 
-            builder.Property(b => b.AccessToken)
-                .HasMaxLength(2048)
-                .IsRequired();
-
-            builder.Property(b => b.RefreshToken)
-                .HasMaxLength(2048)
-                .IsRequired();
-
             builder.HasOne(b => b.User)
                 .WithMany(u => u.Banks)
                 .HasForeignKey(b => b.UserId)
