@@ -60,22 +60,20 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 					throw new BaseException(StatusCodes.Status400BadRequest, "Loại tiết kiệm đã được sử dụng cho mục tiêu khác.");
 				}
 
-				//
-
-
-			var savingGoal = _mapper.Map<SavingGoal>(request.goalRequest);
-
-				var dateNow = DateTimeOffset.UtcNow;
-				var dateNowNew = new DateTimeOffset(dateNow.Year, dateNow.Month, dateNow.Day, 0, 0, 0, TimeSpan.Zero);
-				var dateNowPasre = DateTimeHelper.ParseToUtc(dateNowNew.ToString("dd/MM/yyyy"));
+                var savingGoal = _mapper.Map<SavingGoal>(request.goalRequest);
+				
 				var startdate = DateTimeHelper.ParseToUtc(request.goalRequest.StartDate.ToString("dd/MM/yyyy"))!.Value;
-
 
 				savingGoal.UserId = userId!.Value;
 				savingGoal.StartDate = startdate;
 
 				var endDate = DateTimeHelper.ParseToUtc(request.goalRequest.EndDate.ToString("dd/MM/yyyy"));
 				savingGoal.EndDate = endDate!.Value;
+
+				if (endDate > startdate)
+				{
+					throw new BaseException(StatusCodes.Status400BadRequest, "Ngày kết thúc phải sau ngày bắt đầu.");
+                }
 
 				await _unitOfWork.GetRepository<SavingGoal>().InsertAsync(savingGoal);
 				await _unitOfWork.SaveAsync();

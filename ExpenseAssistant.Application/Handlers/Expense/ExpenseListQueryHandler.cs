@@ -37,6 +37,10 @@
 
                 // Build query
                 var query = _unitOfWork.GetRepository<Transaction>().Entities.AsNoTracking()
+                                .Include(_ => _.Wallet)
+                                    .ThenInclude(w => w.Bank)
+                                .Include(_ => _.Wallet)
+                                    .ThenInclude(w => w.WalletType)
                                .Where(x =>
                                    (startD == null || x.TransactionDate.Date >= startD.Value.Date) &&
                                    (endD == null || x.TransactionDate.Date <= endD.Value.Date) &&

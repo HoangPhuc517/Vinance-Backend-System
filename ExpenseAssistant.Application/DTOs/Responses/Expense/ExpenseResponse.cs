@@ -9,6 +9,7 @@
         public DateTimeOffset LastUpdatedTime { get; set; }
         public Guid? DebtId { get; set; }
         public CategoryInfo Category { get; set; } = new CategoryInfo();
+        public WalletResponse Wallet { get; set; } = null!;
     }
 
     public class CategoryInfo
