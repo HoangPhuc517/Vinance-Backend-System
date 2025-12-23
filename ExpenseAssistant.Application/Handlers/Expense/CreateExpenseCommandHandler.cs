@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.Background;
+using System.Globalization;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -34,7 +35,27 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             _unitOfWork.BeginTransaction();
             try
             {
-                var param = request.createExpenseRequest;  
+
+                var param = request.createExpenseRequest;
+
+
+                DateTime utcNow = DateTime.UtcNow;
+
+                TimeZoneInfo vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+
+                DateTime todayVn = TimeZoneInfo.ConvertTimeFromUtc(utcNow, vnTimeZone).Date;
+
+                DateTime dateValidate = DateTime.ParseExact(
+                    param.TransactionDate,
+                    "dd/MM/yyyy",
+                    System.Globalization.CultureInfo.InvariantCulture
+                );
+
+                if (dateValidate > todayVn)
+                {
+                    throw new Exception("Ngày giao dịch không được lớn hơn ngày hiện tại.");
+                }
+
 
                 var userId = _userContextService.GetUserId();
                 if (userId == null || userId == Guid.Empty)
@@ -56,15 +77,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 }
 
                 var transactionDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
-
-                var day = DateTime.UtcNow.Day ;
-                var now = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, day, 0, 0, 0, TimeSpan.Zero);
-
-                var dateNow = DateTimeHelper.ParseToUtc(now.ToString("dd/MM/yyyy"));
-                if (transactionDate == null || transactionDate.Value.Date > dateNow!.Value.Date)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDateTime);
-                }
 
                 if (param.EventId.HasValue)
                 {

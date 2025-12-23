@@ -13,25 +13,32 @@
             if (value == null)
                 return ValidationResult.Success;
 
-            var now = DateTime.UtcNow;
-            var dateNow = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
-            var dateNowParse = DateTimeHelper.ParseToUtc(dateNow.ToString("dd/MM/yyyy"));
+            DateTime utcNow = DateTime.UtcNow;
 
-            if (value is DateTimeOffset dateValue)
+            TimeZoneInfo vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+
+            DateTime vnNow = TimeZoneInfo.ConvertTimeFromUtc(utcNow, vnTimeZone);
+
+            DateTime todayVn = vnNow.Date;
+
+            DateTime inputDate;
+
+            if (value is DateTimeOffset dto)
             {
-                var dateValueParse = DateTimeHelper.ParseToUtc(dateValue.ToString("dd/MM/yyyy"));
-                if (dateValueParse > dateNowParse)
-                {
-                    return new ValidationResult(ErrorMessage);
-                }
+                inputDate = TimeZoneInfo.ConvertTime(dto, vnTimeZone).Date;
             }
-            else if (value is DateTime dateTimeValue)
+            else if (value is DateTime dt)
             {
-                var dateTimeParse = DateTimeHelper.ParseToUtc(dateTimeValue.ToString("dd/MM/yyyy"));
-                if (dateTimeParse > dateNowParse)
-                {
-                    return new ValidationResult(ErrorMessage);
-                }
+                inputDate = dt.Date;
+            }
+            else
+            {
+                return ValidationResult.Success;
+            }
+
+            if (inputDate > todayVn)
+            {
+                return new ValidationResult(ErrorMessage);
             }
 
             return ValidationResult.Success;

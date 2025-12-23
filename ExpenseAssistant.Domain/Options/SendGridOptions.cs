@@ -7,5 +7,6 @@
         public string SenderEmail { get; set; } = string.Empty;
         public string SenderName { get; set; } = string.Empty;
         public string ConfirmLink { get; set; } = string.Empty;
+        public string ConfirmTemplate { get; set; } = string.Empty;
     }
 }

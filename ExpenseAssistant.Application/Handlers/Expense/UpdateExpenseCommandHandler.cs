@@ -54,15 +54,24 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                 var param = request.updateExpenseRequest;
 
-                var newDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
+                DateTime utcNow = DateTime.UtcNow;
 
-                var now = DateTime.UtcNow;
-                var dateNow = DateTimeHelper.ParseToUtc(new DateTimeOffset(now.Year, now.Month, now.Day, 0,0,0, TimeSpan.Zero).ToString("dd/MM/yyyy"));
+                TimeZoneInfo vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
 
-                if (newDate == null || newDate.Value > dateNow!.Value)
+                DateTime todayVn = TimeZoneInfo.ConvertTimeFromUtc(utcNow, vnTimeZone).Date;
+
+                DateTime dateValidate = DateTime.ParseExact(
+                    param.TransactionDate,
+                    "dd/MM/yyyy",
+                    System.Globalization.CultureInfo.InvariantCulture
+                );
+
+                if (dateValidate > todayVn)
                 {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageDateTime);
+                    throw new Exception("Ngày giao dịch không được lớn hơn ngày hiện tại.");
                 }
+
+                var newDate = DateTimeHelper.ParseToUtc(param.TransactionDate);
 
                 var wallet = await _unitOfWork.GetRepository<Wallet>()
                                               .Entities

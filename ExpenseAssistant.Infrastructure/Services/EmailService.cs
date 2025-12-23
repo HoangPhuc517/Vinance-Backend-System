@@ -32,7 +32,7 @@
             var msg = new SendGridMessage
             {
                 From = from,
-                TemplateId = "d-afc2ddb8d35048c0917c18f836d9c409"
+                TemplateId = _sendGridOptions.ConfirmTemplate
             };
 
             msg.AddTo(to);

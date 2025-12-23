@@ -58,7 +58,7 @@
                     w.UserId == userId && 
                     !w.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCashWalletNotFound);
-
+            transaction.WalletId = wallet.Id;
             UnitOfWork.BeginTransaction();
             try
             {
