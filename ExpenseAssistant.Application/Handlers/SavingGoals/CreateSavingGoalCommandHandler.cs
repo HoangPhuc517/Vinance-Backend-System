@@ -63,9 +63,22 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 
 			var savingGoal = _mapper.Map<SavingGoal>(request.goalRequest);
 
-			var dateNow = DateTimeOffset.UtcNow.Date;
+				var dateNow = DateTimeOffset.UtcNow;
+				var dateNowNew = new DateTimeOffset(dateNow.Year, dateNow.Month, dateNow.Day, 0, 0, 0, TimeSpan.Zero);
+				var dateNowPasre = DateTimeHelper.ParseToUtc(dateNowNew.ToString("dd/MM/yyyy"));
 				var startdate = DateTimeHelper.ParseToUtc(request.goalRequest.StartDate.ToString("dd/MM/yyyy"))!.Value;
-				if (startdate.Date > dateNow)
+
+				DateTime utcNow = DateTime.UtcNow;
+
+                TimeZoneInfo vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+
+                DateTime vnNow = TimeZoneInfo.ConvertTimeFromUtc(utcNow, vnTimeZone);
+
+                DateTime todayVn = vnNow.Date;
+
+                var startdateV = TimeZoneInfo.ConvertTime(request.goalRequest.StartDate, vnTimeZone).Date;
+
+                if (startdateV > todayVn)
 			{
 				savingGoal.Status = SavingGoalStatus.NotStarted.ToString();
 			}

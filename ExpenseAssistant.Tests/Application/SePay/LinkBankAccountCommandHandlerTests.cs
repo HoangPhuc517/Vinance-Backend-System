@@ -146,8 +146,6 @@ namespace ExpenseAssistant.Tests.Application.SePay
 			Assert.NotNull(bank);
 			Assert.Equal(userId, bank.UserId);
 			Assert.Equal(accountNumber, bank.BankNumber);
-			Assert.Equal("access_token", bank.AccessToken);
-			Assert.Equal("refresh_token", bank.RefreshToken);
 		}
 
 		[Fact]
@@ -163,9 +161,7 @@ namespace ExpenseAssistant.Tests.Application.SePay
 				Id = Guid.NewGuid(),
 				UserId = userId,
 				BankNumber = "1234567890",
-				BankName = "Old Bank Name",
-				AccessToken = "old_access_token",
-				RefreshToken = "old_refresh_token"
+				BankName = "Old Bank Name"
 			};
 			await Context.Banks.AddAsync(existingBank);
 			await Context.SaveChangesAsync();
@@ -220,8 +216,6 @@ namespace ExpenseAssistant.Tests.Application.SePay
 			var updatedBank = await Context.Banks.FindAsync(existingBank.Id);
 			Assert.NotNull(updatedBank);
 			Assert.Equal("Updated Bank", updatedBank.BankName);
-			Assert.Equal("new_access_token", updatedBank.AccessToken);
-			Assert.Equal("new_refresh_token", updatedBank.RefreshToken);
 		}
 	}
 }
