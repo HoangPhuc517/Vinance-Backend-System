@@ -101,11 +101,6 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("AccessToken")
-                        .IsRequired()
-                        .HasMaxLength(2048)
-                        .HasColumnType("character varying(2048)");
-
                     b.Property<decimal>("Accumulated")
                         .HasColumnType("decimal(18,2)");
 
@@ -154,11 +149,6 @@ namespace ExpenseAssistant.Infrastructure.Migrations
                     b.Property<string>("Logo")
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
-
-                    b.Property<string>("RefreshToken")
-                        .IsRequired()
-                        .HasMaxLength(2048)
-                        .HasColumnType("character varying(2048)");
 
                     b.Property<string>("SubNumber")
                         .HasMaxLength(64)

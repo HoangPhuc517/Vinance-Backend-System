@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.Background;
+using System.Globalization;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -34,7 +35,27 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             _unitOfWork.BeginTransaction();
             try
             {
-                var param = request.createExpenseRequest;  
+
+                var param = request.createExpenseRequest;
+
+
+                DateTime utcNow = DateTime.UtcNow;
+
+                TimeZoneInfo vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
+
+                DateTime todayVn = TimeZoneInfo.ConvertTimeFromUtc(utcNow, vnTimeZone).Date;
+
+                DateTime dateValidate = DateTime.ParseExact(
+                    param.TransactionDate,
+                    "dd/MM/yyyy",
+                    System.Globalization.CultureInfo.InvariantCulture
+                );
+
+                if (dateValidate > todayVn)
+                {
+                    throw new Exception("Ngày giao dịch không được lớn hơn ngày hiện tại.");
+                }
+
 
                 var userId = _userContextService.GetUserId();
                 if (userId == null || userId == Guid.Empty)

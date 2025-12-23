@@ -79,9 +79,9 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
                 var startdateV = TimeZoneInfo.ConvertTime(request.goalRequest.StartDate, vnTimeZone).Date;
 
                 if (startdateV > todayVn)
-			{
-				savingGoal.Status = SavingGoalStatus.NotStarted.ToString();
-			}
+				{
+					savingGoal.Status = SavingGoalStatus.NotStarted.ToString();
+				}
 
 				savingGoal.UserId = userId!.Value;
 				savingGoal.StartDate = startdate;
