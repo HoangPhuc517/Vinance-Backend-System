@@ -60,6 +60,8 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 					throw new BaseException(StatusCodes.Status400BadRequest, "Loại tiết kiệm đã được sử dụng cho mục tiêu khác.");
 				}
 
+				//
+
 
 			var savingGoal = _mapper.Map<SavingGoal>(request.goalRequest);
 
@@ -68,20 +70,6 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				var dateNowPasre = DateTimeHelper.ParseToUtc(dateNowNew.ToString("dd/MM/yyyy"));
 				var startdate = DateTimeHelper.ParseToUtc(request.goalRequest.StartDate.ToString("dd/MM/yyyy"))!.Value;
 
-				DateTime utcNow = DateTime.UtcNow;
-
-                TimeZoneInfo vnTimeZone = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time");
-
-                DateTime vnNow = TimeZoneInfo.ConvertTimeFromUtc(utcNow, vnTimeZone);
-
-                DateTime todayVn = vnNow.Date;
-
-                var startdateV = TimeZoneInfo.ConvertTime(request.goalRequest.StartDate, vnTimeZone).Date;
-
-                if (startdateV > todayVn)
-				{
-					savingGoal.Status = SavingGoalStatus.NotStarted.ToString();
-				}
 
 				savingGoal.UserId = userId!.Value;
 				savingGoal.StartDate = startdate;
