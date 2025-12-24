@@ -122,8 +122,8 @@
                     {
                         if (ex.Category.Type!.GetFlowDirection() == FlowDirection.Income)
                             response.TotalIn += ex.Amount;
-                        else
-                            response.TotalOut += ex.Amount;
+                        else if (ex.Category.Type!.GetFlowDirection() == FlowDirection.Expense)
+							response.TotalOut += ex.Amount;
                     }
                 }
 
