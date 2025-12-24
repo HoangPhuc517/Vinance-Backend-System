@@ -1,4 +1,5 @@
 ﻿using ExpenseAssistant.Application.Commands.Gmails;
+using ExpenseAssistant.Domain.Entities;
 
 namespace ExpenseAssistant.Application.Handlers.Gmails
 {
@@ -68,6 +69,8 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 				};
 
 				await _unitOfWork.GetRepository<Gmail>().InsertAsync(gmail);
+
+				await _gmailScannerService.WatchAsync(gmail.Id);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
 				return gmail.Id;
