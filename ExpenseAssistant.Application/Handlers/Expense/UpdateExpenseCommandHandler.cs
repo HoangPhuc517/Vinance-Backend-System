@@ -115,6 +115,20 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     // ---- EVENT ----
                     if (param.EventId.HasValue)
                     {
+                        if (expense.EventId != param.EventId)
+                        {
+                            var checkExistEvent = await _unitOfWork.GetRepository<Event>()
+                                .Entities
+                                .AnyAsync(e => e.Id == expense.EventId
+                                           && e.Status == EventStatus.Completed.ToString()
+                                           && !e.DeletedTime.HasValue,
+                                        cancellationToken);
+
+                            if (checkExistEvent)
+                            {
+                                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventCompletedCannotUpdate);
+                            }
+                        }
                         var eventEntity = await _unitOfWork.GetRepository<Event>()
                                                        .Entities
                                                        .FirstOrDefaultAsync(e => e.Id == param.EventId.Value
@@ -258,12 +272,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             // Kiểm tra danh mục trong request có phải danh mục mới hay không?
             if (categoryId != newCategoryId)
             {
-                // Nếu là danh mục mới, kiểm tra tính hợp lệ của danh mục (có cùng loại giao dịch ko, tiền vào hay ra)
-                if (transactionCategory.Type.GetFlowDirection() != newTransactionCategory.Type.GetFlowDirection())
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotSameFlow);
-                }
-
                 var catePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
                 var newCategory = catePerList.FirstOrDefault(c => c.Id == newCategoryId);
 

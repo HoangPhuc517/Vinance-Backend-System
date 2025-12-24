@@ -96,6 +96,20 @@
     "LastUpdatedBy": "System",
     "DeletedTime": null,
     "DeletedBy": null
+  },
+  {
+    "Id": "cccccccc-cccc-cccc-cccc-cccccccccc08",
+    "Key": "EstimateCategories",
+    "Value": "[{\"Name\":\"Ăn uống\",\"Jar\":\"NEC\",\"PercentageOfIncome\":0.22},{\"Name\":\"Giao thông\",\"Jar\":\"NEC\",\"PercentageOfIncome\":0.0825},{\"Name\":\"Hóa đơn\",\"Jar\":\"NEC\",\"PercentageOfIncome\":0.1375},{\"Name\":\"Mua sắm\",\"Jar\":\"NEC\",\"PercentageOfIncome\":0.055},{\"Name\":\"Y tế\",\"Jar\":\"NEC\",\"PercentageOfIncome\":0.055},{\"Name\":\"Giải trí\",\"Jar\":\"PLAY\",\"PercentageOfIncome\":0.1},{\"Name\":\"Giáo dục\",\"Jar\":\"EDU\",\"PercentageOfIncome\":0.1},{\"Name\":\"Đầu tư\",\"Jar\":\"FFA\",\"PercentageOfIncome\":0.1}]",
+    "ValueType": "json",
+    "Category": "Estimate",
+    "Description": "Cấu hình tham số tính estimate theo chi tiêu",
+    "CreatedBy": "System",
+    "CreatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedTime": "2024-01-01T00:00:00Z",
+    "LastUpdatedBy": "System",
+    "DeletedTime": null,
+    "DeletedBy": null
   }
 ]
 

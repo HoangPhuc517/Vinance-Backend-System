@@ -22,7 +22,6 @@ namespace ExpenseAssistant.Presentation
 			services.Configure<OAuthOptions>(configuration.GetSection(OAuthOptions.SectionName));
 			services.Configure<SendGridOptions>(configuration.GetSection(SendGridOptions.SectionName));
 			services.Configure<GmailOptions>(configuration.GetSection(GmailOptions.SectionName));
-			services.Configure<List<EstimateCategoriesOptions>>(configuration.GetSection(EstimateCategoriesOptions.SectionName));
 
 
 

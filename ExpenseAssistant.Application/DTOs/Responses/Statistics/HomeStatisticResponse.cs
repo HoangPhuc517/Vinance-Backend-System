@@ -53,6 +53,12 @@
         public decimal TotalAmount { get; set; }
     }
 
+    public class EstimateCategoryConfig
+    {
+        public string Name { get; set; }
+        public string Jar { get; set; }
+        public decimal PercentageOfIncome { get; set; }
+    }
 
     public class ExpenseEstimateResult
     {

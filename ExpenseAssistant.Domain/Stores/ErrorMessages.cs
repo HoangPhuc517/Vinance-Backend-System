@@ -104,6 +104,10 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageTransactionDateIsNull = "Loại lặp này không được chọn ngày diễn ra.";
 		public const string ErrorMessageCannotDeleteExpenseInNonCashWallet = "Chỉ có thể xóa giao dịch chi tiêu trong ví tiền mặt.";
 		public const string ErrorMessageUpdateNonCashInvalid = "Bạn không thể cập nhật thời gian hoặc tiền khi giao dịch không phải là ví tiền mặt";
+        public const string ErrorMessageEventCompletedCannotUpdate = "Bạn không thể cập nhật giao dịch thuộc sự kiện đã hoàn thành.";
+        public const string ErrorMessageDebtCannotChange = "Bạn không thể đổi chủ/người nợ của giao dịch.";
+        public const string ErrorMessageUpdateTransactionDateBankWallet = "Bạn không thể cập nhập ngày giao dịch của giao dịch thuộc ví liên kết.";
+        public const string ErrorMessageUpdateAmountBankWallet = "Bạn không thể cập nhập số tiền của giao dịch thuộc ví liên kết.";
         #endregion
 
         #region Report Error
@@ -125,10 +129,11 @@ namespace ExpenseAssistant.Domain.Stores
 
         #region Debt Error
         public const string ErrorMessageUpdateDebtAmount = "Số tiền không thể nhỏ hơn tổng tiền đã trả!";
+        public const string ErrorMessageUpdateDebtAmountHasPaid = "Không thể cập nhập số tiền nợ khi đã trả/thu.";
         #endregion
 
         #region Wallet Error
-		public const string ErrorMessageWalletTypeNameExisted = "Tên WalletType này đã được tồn tại.";
+        public const string ErrorMessageWalletTypeNameExisted = "Tên WalletType này đã được tồn tại.";
 		public const string ErrorMessageBankWalletExisted = "Ngân hàng này đã liên kết với ví khác hoặc không tồn tại.";
 		public const string ErrorMessageWalletOfTypeExisted = "Ví loại này đã được tạo.";
 		public const string ErrorMessageWalletNameExisted = "Tên ví này đã được sử dụng.";
