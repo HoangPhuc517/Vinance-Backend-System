@@ -8,6 +8,7 @@
         private readonly IMapper _mapper;
         private readonly ICategoryUtil _categoryUtil;
         private readonly IEstimateCalculatorUltil _estimation;
+        private readonly IForecastService _forecastService;
 
         public HomeStatisticQueryHandler(
             IUnitOfWork unitOfWork,
@@ -15,7 +16,8 @@
             ILogger<HomeStatisticQueryHandler> logger,
             IMapper mapper,
             ICategoryUtil categoryUtil,
-            IEstimateCalculatorUltil estimation)
+            IEstimateCalculatorUltil estimation,
+            IForecastService forecastService)
         {
             _unitOfWork = unitOfWork;
             _userContextService = userContextService;
@@ -23,6 +25,7 @@
             _mapper = mapper;
             _categoryUtil = categoryUtil;
             _estimation = estimation;
+            _forecastService = forecastService;
         }
 
         public async Task<HomeStatisticResponse> Handle(HomeStatisticQuery request, CancellationToken cancellationToken)
@@ -224,6 +227,27 @@
                     .FirstOrDefaultAsync(cancellationToken);
 
                 result.WalletCash = _mapper.Map<WalletResponse>(walletCash);
+
+                var forecast = await _forecastService.GetForecastForUser(userId.Value);
+
+                categories = await _categoryUtil.GetCategoriesAsync(forecast.Select(f => f.CategoryId).ToList(), userId);
+                foreach (var item in forecast)
+                {
+                    if (categories.TryGetValue(item.CategoryId, out var category))
+                    {
+                        result.ProphetResults.Add(new ProphetResult
+                        {
+                            Category = new CategoryInfo
+                            {
+                                Id = item.CategoryId,
+                                Name = category.Name,
+                                Icon = category.Icon,
+                                Type = category.Type
+                            },
+                            EstimatedAmount = item.ForecastAmount,
+                        });
+                    }
+                }
 
                 return result;
             }
