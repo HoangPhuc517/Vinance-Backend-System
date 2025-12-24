@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
+using ExpenseAssistant.Application.DTOs.Validation;
 
 namespace ExpenseAssistant.Application.DTOs.Requests.Expense
 {
@@ -16,6 +17,7 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
         [NotFutureDate]
         public string TransactionDate { get; set; }
 
+        [AllowedImage]
         public IFormFile? Invoice { get; set; }
         public string? ImageType { get; set; }
         public string? AseKey { get; set; }

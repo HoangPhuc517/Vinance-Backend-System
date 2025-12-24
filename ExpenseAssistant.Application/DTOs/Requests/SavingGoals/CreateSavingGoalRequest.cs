@@ -9,12 +9,9 @@
 		[MaxLength(500, ErrorMessage = "Ghi chú không được vượt quá 500 ký tự.")]
 		public string? Note { get; set; }
 
-		[FutureDate]
 		[Required(ErrorMessage = "Ngày bắt đầu là bắt buộc.")]
 		public DateTimeOffset StartDate { get; set; }
 
-		[FutureDate]
-		[DateRange(nameof(StartDate))]
 		[Required(ErrorMessage = "Ngày kết thúc là bắt buộc.")]
 		public DateTimeOffset EndDate { get; set; }
 

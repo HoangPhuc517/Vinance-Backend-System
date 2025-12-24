@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Expense
+﻿using System.Text;
+
+namespace ExpenseAssistant.Application.Handlers.Expense
 {
     public class ExpenseDetailQueryHandler : IRequestHandler<ExpenseDetailQuery, ExpenseDetailResponse>
     {
@@ -47,8 +49,10 @@
 
                     var decryptedBytes = _rsaService.DecryptImage(transaction.Invoice.ImageByte, hexAesKey);
 
+                    var base64String = Encoding.UTF8.GetString(decryptedBytes);
+
                     expenseDetailResponse.InvoiceBase64 =
-                        $"data:{transaction.Invoice.Type};base64,{Convert.ToBase64String(decryptedBytes)}";
+                        $"data:{transaction.Invoice.Type};base64,{base64String}";
                 }
 
                 var wallet = await _unitOfWork.GetRepository<Wallet>()
