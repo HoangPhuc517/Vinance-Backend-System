@@ -35,6 +35,7 @@
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
             var updateRequest = request.UpdateDebtTransactionRequest;
+            updateRequest.TransactionDate = updateRequest.TransactionDate.ToUniversalTime();
             var currentCategory = await _categoryLookupService.GetCategoryAsync(transaction.CategoryId);
 
             ValidateBankWalletRules(transaction, updateRequest);

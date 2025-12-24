@@ -253,13 +253,13 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
             var newTransactionCategory = await _categoryLookupService.GetCategoryAsync(newCategoryId);
 
-            if (newTransactionCategory.Type == CategoryType.ReceiveSaving.ToString() || 
-                newTransactionCategory.Type == CategoryType.TransferSaving.ToString() ||
-                transactionCategory.Type == CategoryType.ReceiveSaving.ToString() ||
-                transactionCategory.Type == CategoryType.TransferSaving.ToString())
+            var isSavingCategory = transactionCategory.Type == CategoryType.ReceiveSaving.ToString() || transactionCategory.Type == CategoryType.TransferSaving.ToString();
+
+            if (transactionCategory.Type != newTransactionCategory.Type && isSavingCategory)
             {
                 throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotUpdateCategorySaving);
             }
+
 
             if (transactionCategory.Type == CategoryType.DebtCollection.ToString() ||
                 transactionCategory.Type == CategoryType.Repay.ToString() ||
