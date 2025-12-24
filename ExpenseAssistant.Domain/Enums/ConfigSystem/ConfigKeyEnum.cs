@@ -8,6 +8,7 @@
         LockoutEnabled,
         MaxFailedAttempts,
         LockoutMinutes,
-        SystemMaintenanceMode
+        SystemMaintenanceMode,
+        EstimateCategories
     }
 }

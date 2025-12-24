@@ -1,20 +1,19 @@
-﻿using ExpenseAssistant.Domain.Options;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Caching.Memory;
+using System.Text.Json;
 
 namespace ExpenseAssistant.Application.Utils.Implements
 {
     public class EstimateCalculatorUltil : IEstimateCalculatorUltil
     {
         private readonly IMemoryCache _cache;
-        private readonly List<EstimateCategoriesOptions> _estimateCategoriesOptions;
+        private readonly IConfigSystemUtil _configSystemUtil;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICategoryUtil _categoryUtil;
 
-        public EstimateCalculatorUltil(IMemoryCache memoryCache, IOptions<List<EstimateCategoriesOptions>> estimateCategoriesOptions, IUnitOfWork unitOfWork, ICategoryUtil categoryUtil)
+        public EstimateCalculatorUltil(IMemoryCache memoryCache, IConfigSystemUtil configSystemUtil, IUnitOfWork unitOfWork, ICategoryUtil categoryUtil)
         {
             _cache = memoryCache;
-            _estimateCategoriesOptions = estimateCategoriesOptions.Value;
+            _configSystemUtil = configSystemUtil;
             _unitOfWork = unitOfWork;
             _categoryUtil = categoryUtil;
         }
@@ -113,7 +112,11 @@ namespace ExpenseAssistant.Application.Utils.Implements
         public async Task<ExpenseEstimateResponse> EstimateMonthlyExpense(Guid userId)
         {
             ExpenseEstimateResponse results = new ExpenseEstimateResponse();
-            List<EstimateCategoriesOptions> baselineCategories = _estimateCategoriesOptions;
+            var baselineCategories = await _configSystemUtil.GetJsonAsync<List<EstimateCategoryConfig>>(
+                "EstimateCategories",
+                new List<EstimateCategoryConfig>()
+            );
+
             var categoriesList = await _categoryUtil.GetCategoriesByUserIdAsync(userId);
             var targetTime = DateTimeOffset.UtcNow.AddMonths(-7);
             var firstDayOfMonth = new DateTime(

@@ -7,7 +7,7 @@ namespace ExpenseAssistant.Tests.Application.Utils
         private readonly MemoryCache _cache;
         private readonly EstimateCalculatorUltil _sut;
         private readonly Mock<ICategoryUtil> _mockCategoryUtil;
-        private readonly Mock<IOptions<List<EstimateCategoriesOptions>>> _options;
+        private readonly Mock<IConfigSystemUtil> _options;
         private readonly Mock<IUnitOfWork> _unitOfWork;
 
         private readonly Guid _userId = Guid.NewGuid();
@@ -19,7 +19,7 @@ namespace ExpenseAssistant.Tests.Application.Utils
             _mockCategoryUtil = new Mock<ICategoryUtil>();
 
             _sut = new EstimateCalculatorUltil(_cache, _options.Object, _unitOfWork.Object, _mockCategoryUtil.Object);
-            _options = new Mock<IOptions<List<EstimateCategoriesOptions>>>();
+            _options = new Mock<IConfigSystemUtil>();
         }
 
         private void MockCategory(string type)

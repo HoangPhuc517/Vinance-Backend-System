@@ -22,7 +22,11 @@
                 var now = _timeProvider.GetUtcNow();
                 var endSavingGoals = await _unitOfWork.GetRepository<SavingGoal>()
                     .Entities
-                    .Where(b => b.EndDate < now && !b.DeletedTime.HasValue)
+                    .Where(b => 
+                        b.EndDate < now && 
+                        b.Status != SavingGoalStatus.UnCompleted.ToString() && 
+                        b.Status != SavingGoalStatus.Completed.ToString() && 
+                        !b.DeletedTime.HasValue)
                     .Include(b => b.SavingType)
                     .ToListAsync();
 
@@ -38,7 +42,12 @@
 
                 var startSavingGoals = await _unitOfWork.GetRepository<SavingGoal>()
                     .Entities
-                    .Where(b => b.StartDate <= now && b.EndDate >= now && !b.DeletedTime.HasValue && b.Status != SavingGoalStatus.Completed.ToString())
+                    .Where(b => 
+                        b.StartDate <= now && 
+                        b.EndDate >= now && 
+                        !b.DeletedTime.HasValue && 
+                        b.Status != SavingGoalStatus.Completed.ToString() &&
+                        b.Status != SavingGoalStatus.NotStarted.ToString())
                     .Include(b => b.SavingType)
                     .ToListAsync();
 
