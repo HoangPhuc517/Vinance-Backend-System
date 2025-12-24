@@ -115,6 +115,20 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     // ---- EVENT ----
                     if (param.EventId.HasValue)
                     {
+                        if (expense.EventId != param.EventId)
+                        {
+                            var checkExistEvent = await _unitOfWork.GetRepository<Event>()
+                                .Entities
+                                .AnyAsync(e => e.Id == expense.EventId
+                                           && e.Status == EventStatus.Completed.ToString()
+                                           && !e.DeletedTime.HasValue,
+                                        cancellationToken);
+
+                            if (checkExistEvent)
+                            {
+                                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventCompletedCannotUpdate);
+                            }
+                        }
                         var eventEntity = await _unitOfWork.GetRepository<Event>()
                                                        .Entities
                                                        .FirstOrDefaultAsync(e => e.Id == param.EventId.Value

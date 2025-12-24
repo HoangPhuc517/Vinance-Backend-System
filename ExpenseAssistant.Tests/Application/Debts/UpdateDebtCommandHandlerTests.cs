@@ -45,7 +45,7 @@
 
             var handler = CreateHandler(context, null);
 
-            var command = new UpdateDebtCommand(Guid.NewGuid(), new UpdateDebtRequest { Amount = 100000 });
+            var command = new UpdateDebtCommand(Guid.NewGuid(), new UpdateDebtRequest());
 
             var ex = await Assert.ThrowsAsync<BaseException>(() =>
                 handler.Handle(command, CancellationToken.None));
@@ -68,7 +68,7 @@
 
             var handler = CreateHandler(context, user.Id);
 
-            var cmd = new UpdateDebtCommand(Guid.NewGuid(), new UpdateDebtRequest { Amount = 500 });
+            var cmd = new UpdateDebtCommand(Guid.NewGuid(), new UpdateDebtRequest());
 
             var ex = await Assert.ThrowsAsync<BaseException>(() => handler.Handle(cmd, CancellationToken.None));
 
@@ -94,7 +94,7 @@
 
             var handler = CreateHandler(context, user.Id);
 
-            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest { Amount = 500 });
+            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest ());
 
             var ex = await Assert.ThrowsAsync<BaseException>(() => handler.Handle(cmd, CancellationToken.None));
 
@@ -126,7 +126,7 @@
 
             var handler = CreateHandler(context, user.Id);
 
-            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest { Amount = 500 });
+            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest ());
 
             var ex = await Assert.ThrowsAsync<BaseException>(() => handler.Handle(cmd, CancellationToken.None));
 
@@ -159,7 +159,7 @@
 
             var handler = CreateHandler(context, user.Id);
 
-            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest { Amount = 800 });
+            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest ());
 
             var result = await handler.Handle(cmd, CancellationToken.None);
 
@@ -195,7 +195,7 @@
 
             var handler = CreateHandler(context, user.Id);
 
-            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest { Amount = 1500 });
+            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest ());
 
             var result = await handler.Handle(cmd, CancellationToken.None);
 
@@ -235,7 +235,7 @@
 
             var handler = CreateHandler(context, user.Id, balanceMock);
 
-            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest { Amount = 1200 });
+            var cmd = new UpdateDebtCommand(debt.Id, new UpdateDebtRequest ());
 
             await handler.Handle(cmd, CancellationToken.None);
 

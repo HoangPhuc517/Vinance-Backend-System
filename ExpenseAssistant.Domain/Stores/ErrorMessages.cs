@@ -104,6 +104,7 @@ namespace ExpenseAssistant.Domain.Stores
 		public const string ErrorMessageTransactionDateIsNull = "Loại lặp này không được chọn ngày diễn ra.";
 		public const string ErrorMessageCannotDeleteExpenseInNonCashWallet = "Chỉ có thể xóa giao dịch chi tiêu trong ví tiền mặt.";
 		public const string ErrorMessageUpdateNonCashInvalid = "Bạn không thể cập nhật thời gian hoặc tiền khi giao dịch không phải là ví tiền mặt";
+        public const string ErrorMessageEventCompletedCannotUpdate = "Bạn không thể cập nhật giao dịch thuộc sự kiện đã hoàn thành.";
         #endregion
 
         #region Report Error

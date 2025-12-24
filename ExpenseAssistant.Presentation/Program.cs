@@ -143,7 +143,12 @@ app.Services.UseScheduler(scheduler =>
     scheduler
         .Schedule<CheckMembershipTimeJob>()
         .EveryMinute()
-        .PreventOverlapping(nameof(CheckMembershipTimeJob));
+        .PreventOverlapping(nameof(CheckMembershipTimeJob)); 
+    
+    scheduler
+        .Schedule<CheckDebtTimeJob>()
+        .Hourly()
+        .PreventOverlapping(nameof(CheckDebtTimeJob));
 })
 .LogScheduledTaskProgress();
 

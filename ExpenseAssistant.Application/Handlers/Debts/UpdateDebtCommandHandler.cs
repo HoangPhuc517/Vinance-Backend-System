@@ -5,7 +5,6 @@
         private ILogger<UpdateDebtCommandHandler> Logger => logger;
         private IUserContextService UserContextService => userContextService;
         private IUnitOfWork UnitOfWork => unitOfWork;
-        private IBalanceUtil BalanceUtil => balanceUtil;
 
         public async Task<bool> Handle(UpdateDebtCommand request, CancellationToken cancellationToken)
         {
@@ -24,44 +23,17 @@
                 .FirstOrDefaultAsync(t => t.Id == debt.TransactionId && t.UserId == userId && !t.DeletedTime.HasValue, cancellationToken)
                 ?? throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidData);
 
-            var alreadyPaid = debt.Amount - debt.Remain;
-
-            if (updateRequest.Amount != transaction.Amount)
-            {
-                if (updateRequest.Amount < alreadyPaid)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageUpdateDebtAmount);
-                }
-                else if (updateRequest.Amount == alreadyPaid)
-                {
-                    debt.Remain = 0;
-                    debt.IsPaid = true;
-                }
-                else if (updateRequest.Amount > alreadyPaid && debt.IsPaid)
-                {
-                    debt.Remain = updateRequest.Amount - alreadyPaid;
-                    debt.IsPaid = false;
-                }
-
-                if (updateRequest.Amount < transaction.Amount)
-                {
-                    await BalanceUtil.AdjustBalanceForWalletAsync(transaction.WalletId, transaction.Amount - updateRequest.Amount, BalanceEnum.Plus);
-                }
-                else
-                {
-                    await BalanceUtil.AdjustBalanceForWalletAsync(transaction.WalletId, updateRequest.Amount - transaction.Amount, BalanceEnum.Minus);
-                }
-            }
-
-            debt.Amount = updateRequest.Amount;
             if (updateRequest.EstimateDate != null)
             {
                 debt.EstimateDate = updateRequest.EstimateDate.Value.ToUniversalTime();
             }
 
-            transaction.TransactionDate = updateRequest.TransactionDate.ToUniversalTime();
+            if (updateRequest.Owner != null)
+            {
+                debt.Owner = updateRequest.Owner;
+            }
+
             transaction.Note = updateRequest.Note;
-            transaction.Amount = updateRequest.Amount;
 
             UnitOfWork.BeginTransaction();
             try

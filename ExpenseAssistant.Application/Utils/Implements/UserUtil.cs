@@ -21,7 +21,10 @@
                 var timeRange = now.AddDays(-90);
                 var users = await _unitOfWork.GetRepository<User>()
                     .Entities
-                    .Where(u => !u.DeletedTime.HasValue && u.IsActive && u.LastAccessTime.Value.Date == timeRange.Date)
+                    .Where(u => 
+                        !u.DeletedTime.HasValue && 
+                        u.IsActive && 
+                        u.LastAccessTime.Value.Date == timeRange.Date)
                     .ToListAsync();
 
                 var periodicTransactionRepo = _unitOfWork.GetRepository<PeriodicTransaction>();
