@@ -92,8 +92,10 @@ namespace ExpenseAssistant.Infrastructure.Services
             // Tính cache expiration time (end of day)
             var now = DateTime.UtcNow;
             var nowNew = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
-            var nowParser = DateTimeHelper.ParseToUtc(nowNew.ToString("dd/MM/yyyy"))!.Value.AddDays(1).AddSeconds(-1);
-            var cacheOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(nowParser);
+            var nowParser = DateTimeHelper.ParseToUtc(nowNew.ToString("dd/MM/yyyy"));
+            var dayOfMonth = DateTime.DaysInMonth(now.Year, now.Month);
+            var timeMonth = new DateTimeOffset(now.Year, now.Month, dayOfMonth, 0, 0, 0, TimeSpan.Zero);
+            var cacheOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(timeMonth.AddDays(1).AddSeconds(-1));
 
             // 1. Lấy danh sách category đủ điều kiện
             var categoryIdList = await _unitOfWork.GetRepository<Transaction>()
