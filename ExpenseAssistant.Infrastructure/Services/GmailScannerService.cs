@@ -9,14 +9,16 @@ namespace ExpenseAssistant.Infrastructure.Services
 		private readonly IHttpContextAccessor _httpContextAccessor;
 		private readonly HttpClient _httpClient;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly ILogger<GmailScannerService> _logger;
 
 		public GmailScannerService(IOptions<GmailOptions> gmailOptions, IHttpContextAccessor httpContextAccessor,
-			HttpClient httpClient, IUnitOfWork unitOfWork)
+			HttpClient httpClient, IUnitOfWork unitOfWork, ILogger<GmailScannerService> logger)
 		{
 			_gmailOptions = gmailOptions.Value;
 			_httpContextAccessor = httpContextAccessor;
 			_httpClient = httpClient;
 			_unitOfWork = unitOfWork;
+			_logger = logger;
 		}
 
 		public Task<string> LinkGmailAsync(Guid userId)
@@ -344,49 +346,72 @@ namespace ExpenseAssistant.Infrastructure.Services
 		}
 
 		public async Task WatchAsync(Guid gmailId)
+	{
+		_logger.LogInformation("[WatchAsync] Bắt đầu đăng ký watch cho GmailId: {GmailId}", gmailId);
+		
+		var gmail = await _unitOfWork.GetRepository<Gmail>()
+			.Entities.FirstOrDefaultAsync(g => g.Id == gmailId && g.IsActive);
+
+		if (gmail == null)
 		{
-			var gmail = await _unitOfWork.GetRepository<Gmail>()
-				.Entities.FirstOrDefaultAsync(g => g.Id == gmailId && g.IsActive);
-
-			if (gmail == null)
-			{
-				throw new BaseException(StatusCodes.Status404NotFound, "Không tìm thấy Gmail đã liên kết.");
-			}
-
-			var topicName = _gmailOptions.TopicName;
-			if (string.IsNullOrWhiteSpace(topicName))
-			{
-				throw new BaseException(StatusCodes.Status500InternalServerError, "TopicName chưa được cấu hình cho Gmail watch.");
-			}
-
-			var watchLabelIds = (_gmailOptions.WatchLabelIds != null && _gmailOptions.WatchLabelIds.Count > 0)
-				? _gmailOptions.WatchLabelIds
-				: new List<string> { "INBOX" };
-
-			var url = _gmailOptions.WatchUrl;
-
-			var body = new
-			{
-				topicName = topicName,
-				labelIds = watchLabelIds
-			};
-
-			var accessToken = await EnsureValidAccessTokenAsync(gmail);
-
-			var content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
-
-			var request = new HttpRequestMessage(HttpMethod.Post, url);
-			request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-			request.Content = content;
-
-			var response = await _httpClient.SendAsync(request);
-			var responseText = await response.Content.ReadAsStringAsync();
-
-			if (!response.IsSuccessStatusCode)
-			{
-				throw new BaseException(StatusCodes.Status502BadGateway, $"Gmail watch đăng ký thất bại: {response.StatusCode} - {responseText}");
-			}
+			_logger.LogWarning("[WatchAsync] Không tìm thấy Gmail với GmailId: {GmailId}", gmailId);
+			throw new BaseException(StatusCodes.Status404NotFound, "Không tìm thấy Gmail đã liên kết.");
 		}
+
+		_logger.LogInformation("[WatchAsync] Tìm thấy Gmail: {Email}", gmail.Address);
+
+		var topicName = _gmailOptions.TopicName;
+		if (string.IsNullOrWhiteSpace(topicName))
+		{
+			_logger.LogError("[WatchAsync] TopicName không được cấu hình trong appsettings");
+			throw new BaseException(StatusCodes.Status500InternalServerError, "TopicName chưa được cấu hình cho Gmail watch.");
+		}
+
+		_logger.LogInformation("[WatchAsync] TopicName: {TopicName}", topicName);
+
+		var watchLabelIds = (_gmailOptions.WatchLabelIds != null && _gmailOptions.WatchLabelIds.Count > 0)
+			? _gmailOptions.WatchLabelIds
+			: new List<string> { "INBOX" };
+
+		_logger.LogInformation("[WatchAsync] LabelIds: {LabelIds}", string.Join(", ", watchLabelIds));
+
+		var url = _gmailOptions.WatchUrl;
+		_logger.LogInformation("[WatchAsync] Watch URL: {WatchUrl}", url);
+
+		var body = new
+		{
+			topicName = topicName,
+			labelIds = watchLabelIds
+		};
+
+		var bodyJson = JsonSerializer.Serialize(body);
+		_logger.LogDebug("[WatchAsync] Request Body: {Body}", bodyJson);
+
+		var accessToken = await EnsureValidAccessTokenAsync(gmail);
+		_logger.LogDebug("[WatchAsync] AccessToken được làm mới thành công");
+
+		var content = new StringContent(bodyJson, Encoding.UTF8, "application/json");
+
+		var request = new HttpRequestMessage(HttpMethod.Post, url);
+		request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+		request.Content = content;
+
+		_logger.LogInformation("[WatchAsync] Gửi request đến Gmail API...");
+		var response = await _httpClient.SendAsync(request);
+		var responseText = await response.Content.ReadAsStringAsync();
+
+		_logger.LogInformation("[WatchAsync] Response Status: {StatusCode}", response.StatusCode);
+		_logger.LogDebug("[WatchAsync] Response Body: {ResponseBody}", responseText);
+
+		if (!response.IsSuccessStatusCode)
+		{
+			_logger.LogError("[WatchAsync] Đăng ký watch thất bại. Status: {StatusCode}, Response: {Response}", 
+				response.StatusCode, responseText);
+			throw new BaseException(StatusCodes.Status502BadGateway, $"Gmail watch đăng ký thất bại: {response.StatusCode} - {responseText}");
+		}
+
+		_logger.LogInformation("[WatchAsync] Đăng ký watch thành công cho Gmail: {Email}", gmail.Address);
+	}
 
 		
 		private string ExtractFirstBodyDataFromPart(GmailMessagePart part)
