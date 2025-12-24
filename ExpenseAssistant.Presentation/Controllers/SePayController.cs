@@ -49,36 +49,6 @@ namespace ExpenseAssistant.Presentation.Controllers
 		}
 
 		[Authorize]
-		[HttpGet("banks/check")]
-		public async Task<IActionResult> CheckBankAccount()
-		{
-			var userId = _userContextService.GetUserId();
-			if (userId == null)
-			{
-				return Unauthorized(new { hasBankAccount = false });
-			}
-
-			var hasBankAccount = await _unitOfWork.GetRepository<Bank>()
-				.Entities
-				.AnyAsync(b => b.UserId == userId);
-
-			return Ok(new { hasBankAccount });
-			}
-
-		[Authorize]
-		[HttpGet("qr-code")]
-		public async Task<IActionResult> GenerateQRCode([FromQuery] decimal amount, [FromQuery] Guid savingGoalId)
-		{
-			var query = new GenerateQRCodeQuery(amount, savingGoalId);
-			var result = await _sender.Send(query);
-
-			return Ok(new
-			{
-				qrUrl = result,
-			});
-		}
-
-		[Authorize]
 		[HttpPost("accounts/link")]
 		public async Task<IActionResult> LinkBankAccount([FromBody] SePayLinkBankAccountRequest request)
 		{
@@ -94,20 +64,6 @@ namespace ExpenseAssistant.Presentation.Controllers
 			var result = await _sender.Send(command);
 
 			return Redirect(result);
-		}
-
-		[HttpPost("refresh")]
-		public async Task<ActionResult<SePayTokenResponse>> RefreshToken([FromQuery] string refreshToken)
-		{
-
-			if (string.IsNullOrEmpty(refreshToken))
-			{
-				throw new BaseException(StatusCodes.Status400BadRequest, "Refresh token is required");
-			}
-
-			var tokenResponse = await _sePayService.RefreshTokenAsync(refreshToken);
-
-			return Ok(tokenResponse);
 		}
 
 		private string? GetAccessTokenFromHeader()
@@ -147,18 +103,6 @@ namespace ExpenseAssistant.Presentation.Controllers
 			}
 			var response = await _sePayService.GetBankAccountDetailsAsync(accessToken, bankAccountId);
 			return Ok(response);
-		}
-
-		[HttpGet("bank-accounts/{bankAccountId}/sub-accounts")]
-		public async Task<IActionResult> GetSubAccounts(int bankAccountId, [FromQuery] int page = 1, [FromQuery] int limit = 20)
-		{
-			var accessToken = GetAccessTokenFromHeader();
-			if (string.IsNullOrEmpty(accessToken))
-			{
-				throw new BaseException(StatusCodes.Status401Unauthorized, "Access token is required.");
-			}
-				var response = await _sePayService.GetSubAccountsAsync(accessToken, bankAccountId, page, limit);
-				return Ok(response);
 		}
 
 		[HttpGet("transactions")]
