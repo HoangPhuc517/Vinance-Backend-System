@@ -70,9 +70,23 @@
                                 !b.DeletedTime.HasValue)
                     .ToListAsync(cancellationToken);
 
-                foreach (var budget in budgets)
+                if (budgets != null)
                 {
-                    budget.AmountUsed -= amount;
+                    foreach (var budget in budgets)
+                    {
+                        budget.AmountUsed -= amount;
+                    }
+                }
+
+                var debt = await _unitOfWork.GetRepository<Debt>()
+                    .Entities
+                    .FirstOrDefaultAsync(d => 
+                        d.Id == expense.DebtId && 
+                        !d.DeletedTime.HasValue, cancellationToken);
+
+                if (debt != null)
+                {
+                    debt.Remain -= amount;
                 }
 
                 expense.UpdateIsDeleted(true, expense.UserId.ToString());
