@@ -230,27 +230,31 @@
 
                 var forecast = await _forecastService.GetForecastForUser(userId.Value);
 
-                categories = await _categoryUtil.GetCategoriesAsync(forecast.Select(f => f.CategoryId).ToList(), userId);
-                foreach (var item in forecast)
+                if (forecast.Any())
                 {
-                    if (categories.TryGetValue(item.CategoryId, out var category))
+                    categories = await _categoryUtil.GetCategoriesAsync(forecast.Select(f => f.CategoryId).ToList(), userId);
+                    foreach (var item in forecast)
                     {
-                        result.ProphetResults.CategoryProphets.Add(new CategoryProphet
+                        if (categories.TryGetValue(item.CategoryId, out var category))
                         {
-                            Category = new CategoryInfo
+                            result.ProphetResults.CategoryProphets.Add(new CategoryProphet
                             {
-                                Id = item.CategoryId,
-                                Name = category.Name,
-                                Icon = category.Icon,
-                                Type = category.Type
-                            },
-                            EstimatedAmount = item.ForecastAmount,
-                        });
+                                Category = new CategoryInfo
+                                {
+                                    Id = item.CategoryId,
+                                    Name = category.Name,
+                                    Icon = category.Icon,
+                                    Type = category.Type
+                                },
+                                EstimatedAmount = item.ForecastAmount,
+                            });
+                        }
                     }
+                    result.ProphetResults.MaxAmount = result.ProphetResults.CategoryProphets
+                                                        .Max(_ => _.EstimatedAmount);
                 }
 
-                result.ProphetResults.MaxAmount = result.ProphetResults.CategoryProphets
-                                                        .Max(_ => _.EstimatedAmount);
+                
 
                 return result;
             }

@@ -104,5 +104,87 @@
 
             await Task.WhenAll(sendTasks);
         }
+
+        /// <summary>
+        /// Generates notification message when Saving Goal reaches milestones (50%, 80%, 100%)
+        /// </summary>
+        public static string GenerateSavingGoalNotificationMessage(decimal amountAvailable, decimal targetAmount, decimal oldAmountAvailable)
+        {
+            // Thông báo 100% - Hoàn thành mục tiêu
+            if (amountAvailable >= targetAmount && oldAmountAvailable < targetAmount)
+            {
+                return "Chúc mừng! Bạn đã hoàn thành mục tiêu tiết kiệm.";
+            }
+            // Thông báo 80% - Gần hoàn thành
+            else if (amountAvailable >= targetAmount * 0.8m && oldAmountAvailable < targetAmount * 0.8m)
+            {
+                return "Tuyệt vời! Bạn đã tiết kiệm được 80% mục tiêu rồi.";
+            }
+            // Thông báo 50% - Đạt nửa chặng đường
+            else if (amountAvailable >= targetAmount * 0.5m && oldAmountAvailable < targetAmount * 0.5m)
+            {
+                return "Bạn đã tiết kiệm được 50% mục tiêu. Cố lên!";
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// Checks saving goal progress when a transaction is created and generates notifications for milestones
+        /// </summary>
+        public async Task<(List<string> UserDeviceToken, Dictionary<Guid, string> Messages)> CheckSavingGoalAsync(TransactionCreatedEvent transaction)
+        {
+            var notifications = new Dictionary<Guid, string>();
+            var users = new List<string>();
+
+            // Nếu transaction không liên quan đến Saving Goal thì bỏ qua
+            if (!transaction.SavingGoalId.HasValue)
+                return (users, notifications);
+
+            try
+            {
+                var savingGoalEntity = await _unitOfWork.GetRepository<SavingGoal>()
+                    .Entities
+                    .Where(sg =>
+                        sg.Id == transaction.SavingGoalId.Value &&
+                        !sg.DeletedTime.HasValue)
+                    .FirstOrDefaultAsync();
+
+                if (savingGoalEntity == null)
+                    return (users, notifications);
+
+                var oldAmountAvailable = savingGoalEntity.AmountAvailable;
+                savingGoalEntity.AmountAvailable += transaction.Amount;
+
+                var message = GenerateSavingGoalNotificationMessage(
+                    savingGoalEntity.AmountAvailable,
+                    savingGoalEntity.TargetAmount,
+                    oldAmountAvailable);
+
+                if (!string.IsNullOrEmpty(message))
+                {
+                    notifications.Add(savingGoalEntity.Id, message);
+                }
+
+                if (notifications.Count > 0)
+                {
+                    users = await _unitOfWork.GetRepository<User>()
+                        .Entities
+                        .Include(u => u.UserDevices)
+                        .Where(u => u.Id == transaction.UserId && !u.DeletedTime.HasValue && u.IsActive)
+                        .SelectMany(u => u.UserDevices.Select(d => d.DeviceToken))
+                        .ToListAsync();
+                }
+
+                await _unitOfWork.SaveAsync();
+
+                return (users, notifications);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to check and update Saving Goal. {GmailMessage}", ex.Message);
+                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
+            }
+        }
     }
 }

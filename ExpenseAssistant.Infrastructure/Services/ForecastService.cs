@@ -39,14 +39,12 @@ namespace ExpenseAssistant.Infrastructure.Services
 
             try
             {
-                // Kiểm tra cache trước
                 if (_cache.TryGetValue(cacheKey, out List<ForecastResponse>? forecatsCache))
                 {
                     _logger.LogInformation("Returning forecast from cache for userId: {userId}", userId);
                     return forecatsCache!;
                 }
 
-                // Nếu không có cache, tính toán mới
                 return await ComputeAndCacheForecast(userId);
             }
             catch (BaseException ex)
@@ -62,24 +60,25 @@ namespace ExpenseAssistant.Infrastructure.Services
         }
 
         public async Task UpdateForecastForUser(Guid userId)
+    {
+        try
         {
-            var cacheKey = CachePrefix + userId.ToString();
-
-            try
+            var result = await ComputeAndCacheForecast(userId);
+            
+            if (result.Any())
             {
-                // Xóa cache cũ
-                _cache.Remove(cacheKey);
-                _logger.LogInformation("Removed cache for userId: {userId}", userId);
-
-                // Tính toán lại và cache
-                await ComputeAndCacheForecast(userId);
-                _logger.LogInformation("Updated forecast for userId: {userId}", userId);
+                _logger.LogInformation("Updated forecast for userId: {userId} with {count} categories", userId, result.Count);
             }
-            catch (Exception ex)
+            else
             {
-                _logger.LogError(ex, "Error updating forecast for userId: {userId}", userId);
+                _logger.LogWarning("No forecast data computed for userId: {userId}, keeping old cache if exists", userId);
             }
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating forecast for userId: {userId}, old cache preserved", userId);
+        }
+    }
 
         /// <summary>
         /// Method chung để tính toán forecast và lưu vào cache
@@ -89,7 +88,6 @@ namespace ExpenseAssistant.Infrastructure.Services
             var result = new List<ForecastResponse>();
             var cacheKey = CachePrefix + userId.ToString();
 
-            // Tính cache expiration time (end of day)
             var now = DateTime.UtcNow;
             var nowNew = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
             var nowParser = DateTimeHelper.ParseToUtc(nowNew.ToString("dd/MM/yyyy"));
@@ -144,7 +142,7 @@ namespace ExpenseAssistant.Infrastructure.Services
                 var requestData = categoryData.TransactionHistories
                     .Select(t => new
                     {
-                        date = t.Date.ToString("yyyy-MM-dd"),
+                        date = t.Date.AddDays(2).ToString("yyyy-MM-dd"),
                         amount = t.TotalAmount
                     })
                     .ToList();

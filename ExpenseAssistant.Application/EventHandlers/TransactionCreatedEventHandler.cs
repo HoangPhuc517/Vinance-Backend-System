@@ -37,6 +37,30 @@ namespace ExpenseAssistant.Application.EventHandlers
                             }
                         }
                     }
+                    
+                    // ===== Kiểm tra Saving Goal =====
+                    var savingGoalUtil = scope.ServiceProvider.GetRequiredService<ISavingGoalUtil>();
+                    var (savingDeviceTokens, savingMessages) = await savingGoalUtil.CheckSavingGoalAsync(notification);
+
+                    if (savingMessages.Count > 0 && savingDeviceTokens.Count > 0)
+                    {
+                        foreach (var device in savingDeviceTokens)
+                        {
+                            foreach (var msg in savingMessages)
+                            {
+                                await fcmService.SendNotificationAsync(
+                                    device,
+                                    "Cập nhật mục tiêu tiết kiệm",
+                                    msg.Value,
+                                    new Dictionary<string, string>
+                                    {
+                                        ["savingGoalId"] = msg.Key.ToString()
+                                    }
+                                );
+                            }
+                        }
+                    }
+                    
                     // ===== Chạy Update Prophet =====
                     var categoryUtil = scope.ServiceProvider.GetRequiredService<ICategoryUtil>();
                     var categories = await categoryUtil.GetCategoriesAsync(
