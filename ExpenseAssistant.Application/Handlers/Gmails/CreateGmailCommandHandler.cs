@@ -21,6 +21,9 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 
 		public async Task<Guid> Handle(CreateGmailCommand request, CancellationToken cancellationToken)
 		{
+			Guid gmailId;
+			bool isNewGmail = false;
+			
 			_unitOfWork.BeginTransaction();
 			try
 			{
@@ -53,27 +56,32 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 					await _unitOfWork.GetRepository<Gmail>().UpdateAsync(existingGmail);
 					await _unitOfWork.SaveAsync();
 					_unitOfWork.CommitTransaction();
-					return existingGmail.Id;
+					
+					gmailId = existingGmail.Id;
+					_logger.LogInformation("Gmail {Email} đã được cập nhật thành công. GmailId: {GmailId}", userProfile.Email, gmailId);
 				}
-
-				var gmail = new Gmail
+				else
 				{
-					Address = userProfile.Email,
-					FullName = userProfile.Name,
-					AvatarUrl = userProfile.Picture,
-					AccessToken = tokenResponse.AccessToken,
-					RefreshToken = tokenResponse.RefreshToken,
-					TokenExpiry = DateTimeOffset.UtcNow.AddSeconds(tokenResponse.ExpiresIn),
-					IsActive = true,
-					UserId = userId.Value,
-				};
+					var gmail = new Gmail
+					{
+						Address = userProfile.Email,
+						FullName = userProfile.Name,
+						AvatarUrl = userProfile.Picture,
+						AccessToken = tokenResponse.AccessToken,
+						RefreshToken = tokenResponse.RefreshToken,
+						TokenExpiry = DateTimeOffset.UtcNow.AddSeconds(tokenResponse.ExpiresIn),
+						IsActive = true,
+						UserId = userId.Value,
+					};
 
-				await _unitOfWork.GetRepository<Gmail>().InsertAsync(gmail);
-
-				await _gmailScannerService.WatchAsync(gmail.Id);
-				await _unitOfWork.SaveAsync();
-				_unitOfWork.CommitTransaction();
-				return gmail.Id;
+					await _unitOfWork.GetRepository<Gmail>().InsertAsync(gmail);
+					await _unitOfWork.SaveAsync();
+					_unitOfWork.CommitTransaction();
+					
+					gmailId = gmail.Id;
+					isNewGmail = true;
+					_logger.LogInformation("Gmail {Email} đã được liên kết thành công. GmailId: {GmailId}", userProfile.Email, gmailId);
+				}
 			}
 			catch
 			{
@@ -81,6 +89,23 @@ namespace ExpenseAssistant.Application.Handlers.Gmails
 				_logger.LogWarning("Có lỗi xảy ra trong quá trình liên kết gmail.");
 				throw;
 			}
+
+			// Đăng ký watch SAU KHI transaction đã commit thành công
+			// Nếu watch fail, Gmail vẫn đã được lưu, user có thể đăng ký watch thủ công sau
+			try
+			{
+				_logger.LogInformation("Đang đăng ký Gmail watch cho GmailId: {GmailId}", gmailId);
+				await _gmailScannerService.WatchAsync(gmailId);
+				_logger.LogInformation("Đăng ký Gmail watch thành công cho GmailId: {GmailId}", gmailId);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogWarning(ex, "Không thể đăng ký Gmail watch cho GmailId: {GmailId}. " +
+					"Gmail đã được lưu thành công. Vui lòng gọi API POST /api/gmail/{gmailId}/watch để đăng ký thủ công.", gmailId);
+				// Không throw exception - Gmail đã được lưu thành công
+			}
+
+			return gmailId;
 		}
 	}
 }

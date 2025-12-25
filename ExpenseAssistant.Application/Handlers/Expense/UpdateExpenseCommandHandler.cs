@@ -281,14 +281,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
                 }
 
-                var checkCategory = transactionCategory.Type != newCategory.Type;
-
-                // Kiểm tra danh mục mới có phải cùng type với danh mục cũ hay không
-                if (checkCategory)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotUpdateCategoryNotSameType);
-                }
-
                 transactionCategory = newCategory;
             }
 

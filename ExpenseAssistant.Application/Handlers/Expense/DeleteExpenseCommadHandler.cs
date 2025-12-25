@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Expense
+﻿using ExpenseAssistant.Application.Background;
+
+namespace ExpenseAssistant.Application.Handlers.Expense
 {
 	public class DeleteExpenseCommadHandler : IRequestHandler<DeleteExpenseCommand, bool>
     {
@@ -7,19 +9,25 @@
         private readonly IUserContextService _userContextService;
         private readonly ICategoryUtil _categoryLookupService;
         private readonly IBalanceUtil _balanceUtil;
+        private readonly IBackgroundTaskQueue _backgroundTaskQueue;
+        private readonly IServiceScopeFactory _serviceScopeFactory;
 
         public DeleteExpenseCommadHandler(
             IUnitOfWork unitOfWork,
             ILogger<DeleteExpenseCommadHandler> logger,
             IUserContextService userContextService,
             ICategoryUtil categoryLookupService,
-            IBalanceUtil balanceUtil)
+            IBalanceUtil balanceUtil,
+            IBackgroundTaskQueue backgroundTaskQueue,
+            IServiceScopeFactory serviceScopeFactory)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _userContextService = userContextService;
             _categoryLookupService = categoryLookupService;
             _balanceUtil = balanceUtil;
+            _backgroundTaskQueue = backgroundTaskQueue;
+            _serviceScopeFactory = serviceScopeFactory;
         }
 
         public async Task<bool> Handle(DeleteExpenseCommand request, CancellationToken cancellationToken)
@@ -94,6 +102,36 @@
 
                 await _unitOfWork.SaveAsync();
                 _unitOfWork.CommitTransaction();
+                // ===== Update forecast nếu là Expense =====
+                if (cate.Type == CategoryType.Expense.ToString())
+                {
+                    var capturedUserId = userId.Value; // Capture variable
+
+                    _backgroundTaskQueue.QueueBackgroundWorkItem(async token =>
+                    {
+                        using var scope = _serviceScopeFactory.CreateScope();
+                        var forecastService = scope.ServiceProvider.GetRequiredService<IForecastService>();
+
+                        try
+                        {
+                            _logger.LogInformation(
+                                "Background: Updating forecast for userId: {UserId} after expense deletion",
+                                capturedUserId);
+
+                            await forecastService.UpdateForecastForUser(capturedUserId);
+
+                            _logger.LogInformation(
+                                "Background: Forecast updated successfully for userId: {UserId}",
+                                capturedUserId);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex,
+                                "Background: Error updating forecast for userId: {UserId}",
+                                capturedUserId);
+                        }
+                    });
+                }
                 return true;
             }
             catch (BaseException ex)

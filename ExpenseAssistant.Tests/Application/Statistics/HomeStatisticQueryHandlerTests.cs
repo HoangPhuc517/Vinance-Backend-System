@@ -5,6 +5,7 @@
         private readonly HomeStatisticQueryHandler _handler;
         private readonly Mock<IUserContextService> _mockUser;
         private readonly Mock<ICategoryUtil> _mockCateUtil;
+        private readonly Mock<IForecastService> _mockForecastService;
         private readonly ILogger<HomeStatisticQueryHandler> _logger;
         private readonly Mock<IEstimateCalculatorUltil> _calculatorUltil;
 
@@ -16,6 +17,7 @@
         {
             _mockUser = new Mock<IUserContextService>();
             _mockCateUtil = new Mock<ICategoryUtil>();
+            _mockForecastService = new Mock<IForecastService>();
             _calculatorUltil = new Mock<IEstimateCalculatorUltil>();
             _logger = LoggerFactory.CreateLogger<HomeStatisticQueryHandler>();
 
@@ -41,7 +43,7 @@
                                 }
 
                                 return dict;
-                            });                 
+                            });                
 
             _handler = new HomeStatisticQueryHandler(
                 UnitOfWork,
@@ -49,7 +51,8 @@
                 _logger,
                 Mapper,
                 _mockCateUtil.Object,
-                _calculatorUltil.Object
+                _calculatorUltil.Object,
+                _mockForecastService.Object
             );
         }
 
