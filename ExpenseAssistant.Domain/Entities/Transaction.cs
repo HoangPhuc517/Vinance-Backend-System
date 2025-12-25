@@ -25,7 +25,7 @@ namespace ExpenseAssistant.Domain.Entities
 
         public void MarkCreated()
         {
-            AddDomainEvent(new TransactionCreatedEvent(this.CategoryId, this.UserId, this.Amount, this.TransactionDate));
+            AddDomainEvent(new TransactionCreatedEvent(this.CategoryId, this.UserId, this.Amount, this.TransactionDate, this.SavingGoalId));
         }
 
 		public void MarkUpdated(decimal oldAmount, DateTimeOffset oldTransactionDate, Guid oldCategoryId)

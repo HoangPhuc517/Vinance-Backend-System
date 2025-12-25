@@ -250,10 +250,11 @@
                             });
                         }
                     }
-
                     result.ProphetResults.MaxAmount = result.ProphetResults.CategoryProphets
-                                                            .Max(_ => _.EstimatedAmount);
+                                                        .Max(_ => _.EstimatedAmount);
                 }
+
+                
 
                 return result;
             }
