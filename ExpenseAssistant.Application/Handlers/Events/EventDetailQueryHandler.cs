@@ -61,6 +61,10 @@ namespace ExpenseAssistant.Application.Handlers.Events
             // 2. Lấy transaction thuộc các ngày đã paging
             var transactions = await UnitOfWork.GetRepository<Transaction>()
                 .Entities
+                .Include(t => t.Wallet)
+                    .ThenInclude(w => w.Bank)
+                .Include(t => t.Wallet)
+                    .ThenInclude(w => w.WalletType)
                 .Where(t =>
                     t.EventId == eventDetail.Id &&
                     !t.DeletedTime.HasValue &&
@@ -117,7 +121,8 @@ namespace ExpenseAssistant.Application.Handlers.Events
                         FullName = isGroup ? tran.User.FullName : null,
                         AvatarUrl = isGroup ? tran.User.AvatarUrl : null,
                         Amount = tran.Amount,
-                        Category = categoryInfo
+                        Category = categoryInfo,
+                        Wallet = Mapper.Map<WalletResponse>(tran.Wallet)
                     });
                 }
 
