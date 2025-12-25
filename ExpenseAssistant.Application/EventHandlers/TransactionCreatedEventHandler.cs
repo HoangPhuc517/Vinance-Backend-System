@@ -37,6 +37,27 @@ namespace ExpenseAssistant.Application.EventHandlers
                             }
                         }
                     }
+                    // ===== Chạy Update Prophet =====
+                    var categoryUtil = scope.ServiceProvider.GetRequiredService<ICategoryUtil>();
+                    var categories = await categoryUtil.GetCategoriesAsync(
+                        new List<Guid> { notification.CategoryId },
+                        notification.UserId);
+                    if (categories.TryGetValue(notification.CategoryId, out var category))
+                    {
+                        // ===== Update forecast nếu là Expense =====
+                        if (category.Type == CategoryType.Expense.ToString())
+                        {
+                            var forecastService = scope.ServiceProvider.GetRequiredService<IForecastService>();
+                            logger.LogInformation(
+                                "Background: Updating forecast for userId: {UserId}, categoryId: {CategoryId}",
+                                notification.UserId,
+                                notification.CategoryId);
+                            await forecastService.UpdateForecastForUser(notification.UserId);
+                            logger.LogInformation(
+                                "Background: Forecast updated successfully for userId: {UserId}",
+                                notification.UserId);
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {

@@ -58,6 +58,7 @@ namespace ExpenseAssistant.Infrastructure
 			services.AddHttpClient<IGmailScannerService, GmailScannerService>();
             services.AddHostedService<BackgroundWorker>();
             services.AddSingleton<TimeProvider, ConfigurableTimeProvider>();
+			services.AddScoped<IForecastService, ForecastService>();
 
             services.AddSingleton(sp =>
 			{

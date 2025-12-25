@@ -7,6 +7,7 @@
         public decimal ExpenseThisMonth { get; set; } = 0;
         public decimal MaxAmount { get; set; } = 0;
         public WalletResponse WalletCash { get; set; } = new WalletResponse();
+        public List<ProphetResult> ProphetResults { get; set; } = new List<ProphetResult>();
         public List<SavingGoalRender> SavingGoals { get; set; } = new List<SavingGoalRender>();
         public List<PeriodOfDate> Chart { get; set; } = new List<PeriodOfDate>();
         public List<CategoriesTop> CategoriesTops { get; set; } = new List<CategoriesTop>();
@@ -71,5 +72,11 @@
     {
         public decimal MaxAmount { get; set; }
         public List<ExpenseEstimateResult> EstimateResults { get; set; } = new List<ExpenseEstimateResult>();
+    }
+
+    public class ProphetResult
+    {
+        public CategoryInfo Category { get; set; }
+        public decimal EstimatedAmount { get; set; }
     }
 }

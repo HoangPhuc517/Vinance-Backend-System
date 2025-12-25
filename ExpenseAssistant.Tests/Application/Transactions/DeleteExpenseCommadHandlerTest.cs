@@ -6,6 +6,8 @@
         private readonly Mock<IUserContextService> _mockUser;
         private readonly Mock<ICategoryUtil> _mockCategoryUtil;
         private readonly Mock<IBalanceUtil> _mockBalanceUtil;
+        private readonly Mock<IBackgroundTaskQueue> _mockBackgroundTaskQueue;
+        private readonly Mock<IServiceScopeFactory> _mockServiceScopeFactory;
         private readonly ILogger<DeleteExpenseCommadHandler> _logger;
 
         private readonly Guid _userId = Guid.NewGuid();
@@ -16,6 +18,8 @@
             _mockUser = MockingHelper.CreateMock<IUserContextService>();
             _mockCategoryUtil = MockingHelper.CreateMock<ICategoryUtil>();
             _mockBalanceUtil = MockingHelper.CreateMock<IBalanceUtil>();
+            _mockBackgroundTaskQueue = MockingHelper.CreateMock<IBackgroundTaskQueue>();
+            _mockServiceScopeFactory = MockingHelper.CreateMock<IServiceScopeFactory>();
 
             _mockUser.SetupReturn(x => x.GetUserId(), _userId);
 
@@ -26,7 +30,9 @@
                 _logger,
                 _mockUser.Object,
                 _mockCategoryUtil.Object,
-                _mockBalanceUtil.Object
+                _mockBalanceUtil.Object,
+                _mockBackgroundTaskQueue.Object,
+                _mockServiceScopeFactory.Object
             );
         }
 
