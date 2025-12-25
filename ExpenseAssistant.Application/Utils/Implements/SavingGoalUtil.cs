@@ -44,10 +44,9 @@
                     .Entities
                     .Where(b => 
                         b.StartDate <= now && 
-                        b.EndDate >= now && 
                         !b.DeletedTime.HasValue && 
                         b.Status != SavingGoalStatus.Completed.ToString() &&
-                        b.Status != SavingGoalStatus.NotStarted.ToString())
+                        b.Status != SavingGoalStatus.Active.ToString())
                     .Include(b => b.SavingType)
                     .ToListAsync();
 
