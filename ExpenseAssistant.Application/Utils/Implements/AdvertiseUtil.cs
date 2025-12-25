@@ -19,7 +19,10 @@
                 var now = _timeProvider.GetUtcNow();
                 var endAdvertises = await _unitOfWork.GetRepository<Advertise>()
                     .Entities
-                    .Where(b => b.EndDate < now && !b.DeletedTime.HasValue)
+                    .Where(b => 
+                        b.EndDate < now &&
+                        b.Status != AdvertiseStatus.Completed.ToString()
+                        && !b.DeletedTime.HasValue)
                     .ToListAsync();
 
                 foreach (var advertise in endAdvertises)
@@ -29,7 +32,11 @@
 
                 var startAdvertises = await _unitOfWork.GetRepository<Advertise>()
                     .Entities
-                    .Where(b => b.StartDate <= now && b.EndDate >= now && !b.DeletedTime.HasValue)
+                    .Where(b => 
+                        b.StartDate <= now && 
+                        b.EndDate >= now && 
+                        b.Status != AdvertiseStatus.Active.ToString() &&
+                        !b.DeletedTime.HasValue)
                     .ToListAsync();
 
                 foreach (var advertise in startAdvertises)
