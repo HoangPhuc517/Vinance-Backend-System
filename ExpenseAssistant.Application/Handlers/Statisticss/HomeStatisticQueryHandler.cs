@@ -235,7 +235,7 @@
                 {
                     if (categories.TryGetValue(item.CategoryId, out var category))
                     {
-                        result.ProphetResults.Add(new ProphetResult
+                        result.ProphetResults.CategoryProphets.Add(new CategoryProphet
                         {
                             Category = new CategoryInfo
                             {
@@ -248,6 +248,9 @@
                         });
                     }
                 }
+
+                result.ProphetResults.MaxAmount = result.ProphetResults.CategoryProphets
+                                                        .Max(_ => _.EstimatedAmount);
 
                 return result;
             }
