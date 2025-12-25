@@ -1,5 +1,5 @@
-﻿
-using Microsoft.Extensions.Caching.Memory;
+﻿using Microsoft.Extensions.Caching.Memory;
+using System.Text.Json;
 
 namespace ExpenseAssistant.Application.Utils.Implements
 {
@@ -59,5 +59,35 @@ namespace ExpenseAssistant.Application.Utils.Implements
                 default: return value;
             }
         }
+
+        public async Task<T?> GetJsonAsync<T>(string key, T? defaultValue = default)
+        {
+            var cacheKey = CachePrefix + key;
+
+            if (_cache.TryGetValue(cacheKey, out T? cachedValue))
+                return cachedValue;
+
+            var repo = _unitOfWork.GetRepository<SystemConfig>().Entities;
+            var config = await repo.FirstOrDefaultAsync(x => x.Key == key);
+            if (config == null || config.ValueType.ToLower() != "json")
+                return defaultValue;
+
+            try
+            {
+                var value = JsonSerializer.Deserialize<T>(config.Value);
+                if (value != null)
+                {
+                    _cache.Set(cacheKey, value);
+                    return value;
+                }
+            }
+            catch
+            {
+                throw new BaseException(StatusCodes.Status500InternalServerError, $"Configuration value for key '{key}' is not a valid JSON.");
+            }
+
+            return defaultValue;
+        }
+
     }
 }

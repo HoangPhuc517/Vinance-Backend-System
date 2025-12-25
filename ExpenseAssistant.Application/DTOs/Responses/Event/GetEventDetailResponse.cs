@@ -27,5 +27,6 @@
         public string? FullName { get; set; }
         public string? AvatarUrl { get; set; }
         public CategoryInfo Category { get; set; } = null!;
+        public WalletResponse Wallet { get; set; } = null!;
     } 
 }

@@ -51,14 +51,14 @@ namespace ExpenseAssistant.Application.Handlers.Events
                 .Where(s => 
                     s.EventId == updateEvent.Id &&
                     !s.DeletedTime.HasValue)
-                .OrderBy(s => s.TransactionDate)
-                .Select(s => s.TransactionDate)
-                .FirstAsync();
+                .OrderByDescending(s => s.TransactionDate)
+                .Select(s => (DateTimeOffset?)s.TransactionDate)
+                .FirstOrDefaultAsync(cancellationToken);
 
-            if (transactionDate.Date < updateEventRequest.StartDate.ToUniversalTime().Date) 
+            if (transactionDate.HasValue && transactionDate.Value.Date < updateEventRequest.StartDate.ToUniversalTime().Date)
             {
                 throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventUpdateTime);
-            }            
+            }          
 
             UnitOfWork.BeginTransaction();
             try

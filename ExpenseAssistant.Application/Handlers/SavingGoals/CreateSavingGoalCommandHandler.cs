@@ -70,7 +70,7 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				var endDate = DateTimeHelper.ParseToUtc(request.goalRequest.EndDate.ToString("dd/MM/yyyy"));
 				savingGoal.EndDate = endDate!.Value;
 
-				if (endDate > startdate)
+				if (endDate <= startdate)
 				{
 					throw new BaseException(StatusCodes.Status400BadRequest, "Ngày kết thúc phải sau ngày bắt đầu.");
                 }

@@ -85,8 +85,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 			await _gmailScannerService.WatchAsync(id);
 			return Ok(new { message = "Đăng ký Gmail watch thành công" });
 		}
-
-
+		[AllowAnonymous]
 		[HttpPost("webhook")]
 		public IActionResult ReceivePush([FromBody] PubSubPush body)
 		{
@@ -122,14 +121,6 @@ namespace ExpenseAssistant.Presentation.Controllers
 		{
 			var result = await _sender.Send(new GetStoredMessageContentQuery(id));
 			return Ok(result);
-		}
-
-		[Authorize]
-		[HttpPost("{id}/refresh")]
-		public async Task<IActionResult> RefreshToken(Guid id)
-		{
-			var accessToken = await _gmailScannerService.RefreshAccessTokenAsync(id);
-			return Ok(new { accessToken });
 		}
 
 		[Authorize]

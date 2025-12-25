@@ -115,6 +115,20 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     // ---- EVENT ----
                     if (param.EventId.HasValue)
                     {
+                        if (expense.EventId != param.EventId)
+                        {
+                            var checkExistEvent = await _unitOfWork.GetRepository<Event>()
+                                .Entities
+                                .AnyAsync(e => e.Id == expense.EventId
+                                           && e.Status == EventStatus.Completed.ToString()
+                                           && !e.DeletedTime.HasValue,
+                                        cancellationToken);
+
+                            if (checkExistEvent)
+                            {
+                                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventCompletedCannotUpdate);
+                            }
+                        }
                         var eventEntity = await _unitOfWork.GetRepository<Event>()
                                                        .Entities
                                                        .FirstOrDefaultAsync(e => e.Id == param.EventId.Value
@@ -239,13 +253,13 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
             var newTransactionCategory = await _categoryLookupService.GetCategoryAsync(newCategoryId);
 
-            if (newTransactionCategory.Type == CategoryType.ReceiveSaving.ToString() || 
-                newTransactionCategory.Type == CategoryType.TransferSaving.ToString() ||
-                transactionCategory.Type == CategoryType.ReceiveSaving.ToString() ||
-                transactionCategory.Type == CategoryType.TransferSaving.ToString())
+            var isSavingCategory = transactionCategory.Type == CategoryType.ReceiveSaving.ToString() || transactionCategory.Type == CategoryType.TransferSaving.ToString();
+
+            if (transactionCategory.Type != newTransactionCategory.Type && isSavingCategory)
             {
                 throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotUpdateCategorySaving);
             }
+
 
             if (transactionCategory.Type == CategoryType.DebtCollection.ToString() ||
                 transactionCategory.Type == CategoryType.Repay.ToString() ||
@@ -258,12 +272,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             // Kiểm tra danh mục trong request có phải danh mục mới hay không?
             if (categoryId != newCategoryId)
             {
-                // Nếu là danh mục mới, kiểm tra tính hợp lệ của danh mục (có cùng loại giao dịch ko, tiền vào hay ra)
-                if (transactionCategory.Type.GetFlowDirection() != newTransactionCategory.Type.GetFlowDirection())
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotSameFlow);
-                }
-
                 var catePerList = await _categoryLookupService.GetCategoriesByUserIdAsync(userId);
                 var newCategory = catePerList.FirstOrDefault(c => c.Id == newCategoryId);
 
@@ -271,14 +279,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 if (newCategory == null)
                 {
                     throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageInvalidCategory);
-                }
-
-                var checkCategory = transactionCategory.Type != newCategory.Type;
-
-                // Kiểm tra danh mục mới có phải cùng type với danh mục cũ hay không
-                if (checkCategory)
-                {
-                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageCannotUpdateCategoryNotSameType);
                 }
 
                 transactionCategory = newCategory;

@@ -43,6 +43,14 @@ namespace ExpenseAssistant.Presentation.Controllers
             return result;
         }
 
+        [HttpPatch("{id}/debt-transaction")]
+        public async Task<ActionResult<bool>> UpdateDebtTransaction(Guid id, UpdateDebtTransactionRequest model)
+        {
+            var command = new UpdateDebtTransactionCommand(id, model);
+            var result = await sender.Send(command);
+            return result;
+        }
+
         [HttpDelete("{id}")]
         public async Task<ActionResult<bool>> DeleteExpense(Guid id)
         {

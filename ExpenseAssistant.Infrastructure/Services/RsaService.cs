@@ -41,10 +41,21 @@
         {
             string payload = Encoding.UTF8.GetString(encryptedPayloadBytes);
 
-            if (payload.Length < 32) throw new Exception("Invalid encrypted payload format");
+            if (payload.Length < 32) throw new Exception($"Invalid encrypted payload format: payload length is {payload.Length}, expected at least 32");
 
             string ivHex = payload.Substring(0, 32);
             string cipherBase64 = payload.Substring(32);
+
+            // Remove any invalid base64 characters (whitespace, newlines, etc.)
+            cipherBase64 = cipherBase64.Trim().Replace("\r", "").Replace("\n", "").Replace(" ", "");
+
+            // Validate base64 string
+            if (cipherBase64.Length % 4 != 0)
+            {
+                // Pad with '=' if needed
+                int padding = 4 - (cipherBase64.Length % 4);
+                cipherBase64 = cipherBase64.PadRight(cipherBase64.Length + padding, '=');
+            }
 
             byte[] aesKey = HexStringToByteArray(hexAesKey);
             byte[] iv = HexStringToByteArray(ivHex);

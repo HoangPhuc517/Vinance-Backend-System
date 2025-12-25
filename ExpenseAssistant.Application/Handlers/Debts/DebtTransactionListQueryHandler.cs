@@ -50,6 +50,10 @@ namespace ExpenseAssistant.Application.Handlers.Debts
             // 2. Lấy transactions thuộc các ngày đã phân trang
             var transactions = await UnitOfWork.GetRepository<Transaction>()
                 .Entities
+                .Include(t => t.Wallet)
+                    .ThenInclude(w => w.Bank)
+                .Include(t => t.Wallet)
+                    .ThenInclude(w => w.WalletType)
                 .Where(t =>
                     t.DebtId == debt.Id &&
                     t.UserId == userId &&
