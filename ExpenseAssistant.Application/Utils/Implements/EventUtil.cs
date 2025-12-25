@@ -36,7 +36,7 @@
 
                 var startEvents = await _unitOfWork.GetRepository<Event>()
                     .Entities
-                    .Where(b => b.StartDate <= now && b.EndDate >= now && !b.DeletedTime.HasValue && b.Status != EventStatus.NotStarted.ToString())
+                    .Where(b => b.StartDate <= now && b.EndDate >= now && !b.DeletedTime.HasValue && b.Status != EventStatus.Active.ToString())
                     .ToListAsync();
 
                 foreach (var userEvent in startEvents)

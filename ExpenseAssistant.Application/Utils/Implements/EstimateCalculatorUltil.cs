@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Caching.Memory;
+using System.Linq;
 using System.Text.Json;
 
 namespace ExpenseAssistant.Application.Utils.Implements
@@ -111,33 +112,18 @@ namespace ExpenseAssistant.Application.Utils.Implements
 
         public async Task<ExpenseEstimateResponse> EstimateMonthlyExpense(Guid userId)
         {
-            ExpenseEstimateResponse results = new ExpenseEstimateResponse();
+            var results = new ExpenseEstimateResponse();
+
             var baselineCategories = await _configSystemUtil.GetJsonAsync<List<EstimateCategoryConfig>>(
                 "EstimateCategories",
                 new List<EstimateCategoryConfig>()
             );
 
             var categoriesList = await _categoryUtil.GetCategoriesByUserIdAsync(userId);
-            var targetTime = DateTimeOffset.UtcNow.AddMonths(-7);
-            var firstDayOfMonth = new DateTime(
-                targetTime.Year,
-                targetTime.Month,
-                1,
-                0, 0, 0,
-                DateTimeKind.Unspecified
-            );
 
-            var endTarget = new DateTime(
-                DateTime.UtcNow.Year,
-                DateTime.UtcNow.Month,
-                1,
-                0, 0, 0,
-                DateTimeKind.Unspecified
-            );
+            var targetMonth = GetStartMonthUtc(-7);
+            var endTargetTime = GetStartMonthUtc(0);
 
-            var endTargetTime = new DateTimeOffset(endTarget, TimeSpan.FromHours(7)).ToUniversalTime();
-
-            var targetMonth = new DateTimeOffset(firstDayOfMonth, TimeSpan.FromHours(7)).ToUniversalTime();
             var salary = await _unitOfWork.GetRepository<UserProfile>()
                 .Entities
                 .AsNoTracking()
@@ -145,65 +131,34 @@ namespace ExpenseAssistant.Application.Utils.Implements
                 .Select(s => s.Salary)
                 .FirstOrDefaultAsync();
 
-            var parentCategoryList = categoriesList.Where(c => c.Type == CategoryType.Expense.ToString() && c.ParentId == null)
+            var parentCategories = categoriesList
+                .Where(c => c.Type == CategoryType.Expense.ToString() && c.ParentId == null)
                 .ToList();
 
-            foreach (var category in parentCategoryList)
+            foreach (var category in parentCategories)
             {
-                var childCategoryIds = categoriesList
-                    .Where(c => c.ParentId == category.Id)
-                    .Select(c => c.Id)
-                    .ToList();
+                var monthlyTotals = await GetMonthlyTotalsAsync(
+                    userId,
+                    category,
+                    categoriesList,
+                    targetMonth,
+                    endTargetTime
+                );
 
-                var monthlyTotals = await _unitOfWork
-                        .GetRepository<Transaction>()
-                        .Entities
-                        .AsNoTracking()
-                        .Where(t =>
-                            t.CategoryId == category.Id || childCategoryIds.Contains(t.CategoryId) &&
-                            t.UserId == userId &&
-                            t.TransactionDate >= targetMonth &&
-                            t.TransactionDate <= endTargetTime &&
-                            !t.DeletedTime.HasValue)
-                        .GroupBy(t => new
-                        {
-                            t.TransactionDate.Year,
-                            t.TransactionDate.Month
-                        })
-                        .Select(g => g.Sum(x => x.Amount))
-                        .ToListAsync();
+                if (!monthlyTotals.Any())
+                    continue;
 
-                ExpenseEstimateResult estimateCategory = new();
+                var baseline = baselineCategories
+                    .FirstOrDefault(x => x.Name == category.Name);
 
-                if (baselineCategories.Find(s => s.Name == category.Name) != null)
-                {
-                    decimal baselineAmount = (decimal)(baselineCategories.First(s => s.Name == category.Name).PercentageOfIncome) * salary;
-                    estimateCategory = monthlyTotals.Count switch
-                    {
-                        >= 6 => EstimateWithOutlierFilter(monthlyTotals),
-                        >= 3 => EstimateWithTrimmedMean(monthlyTotals),
-                        _ => EstimateWithBaselineBlend(monthlyTotals, baselineAmount)
-                    };
-                } else
-                {
-                    if (monthlyTotals.Count == 0)
-                    {
-                        continue;
-                    }
+                var estimate = baseline != null
+                    ? EstimateMonthlyExpenseOfCategory(monthlyTotals, baseline.PercentageOfIncome * salary)
+                    : EstimateWithoutBaseline(monthlyTotals);
 
-                    estimateCategory = monthlyTotals.Count switch
-                    {
-                        >= 6 => EstimateWithOutlierFilter(monthlyTotals),
-                        >= 3 => EstimateWithTrimmedMean(monthlyTotals),
-                        _ => new ExpenseEstimateResult()
-                        {
-                            EstimatedAmount = monthlyTotals.Average(),
-                            Confidence = EstimateConfidence.Low
-                        },
-                    };
-                }
+                if (estimate.EstimatedAmount <= 0)
+                    continue;
 
-                estimateCategory.CategoryInfo = new CategoryInfo()
+                estimate.CategoryInfo = new CategoryInfo
                 {
                     Id = category.Id,
                     Name = category.Name,
@@ -211,16 +166,13 @@ namespace ExpenseAssistant.Application.Utils.Implements
                     Type = category.Type
                 };
 
-                if (estimateCategory.EstimatedAmount == 0) continue;
-                results.EstimateResults.Add(estimateCategory);
-
-                decimal step = 500_000m;
-
-                results.MaxAmount = Math.Max(results.MaxAmount, (Math.Floor(estimateCategory.EstimatedAmount / step) + 1) * step);
+                results.EstimateResults.Add(estimate);
+                UpdateMaxAmount(results, estimate.EstimatedAmount);
             }
 
             return results;
         }
+
 
         public ExpenseEstimateResult EstimateMonthlyExpenseOfCategory(List<decimal> monthlyTotals, decimal baselineAmount)
         {
@@ -245,6 +197,8 @@ namespace ExpenseAssistant.Application.Utils.Implements
         private ExpenseEstimateResult EstimateWithOutlierFilter(List<decimal> monthlyTotals)
         {
             var sorted = monthlyTotals.OrderBy(x => x).ToList();
+            if (!sorted.Any())
+                return EmptyEstimate();
 
             decimal median = sorted.Count % 2 == 0
                 ? (sorted[sorted.Count / 2 - 1] + sorted[sorted.Count / 2]) / 2
@@ -254,34 +208,40 @@ namespace ExpenseAssistant.Application.Utils.Implements
                 .Where(x => x >= median * 0.5m && x <= median * 1.5m)
                 .ToList();
 
-            var estimate = filtered.Any()
-                ? filtered.Average()
-                : median;
+            var estimate = filtered.Any() ? filtered.Average() : median;
 
-            return new ExpenseEstimateResult()
+            return new ExpenseEstimateResult
             {
                 EstimatedAmount = Math.Round(estimate, 0),
                 Confidence = EstimateConfidence.High
             };
         }
 
+
         private ExpenseEstimateResult EstimateWithTrimmedMean(List<decimal> monthlyTotals)
         {
             var sorted = monthlyTotals.OrderBy(x => x).ToList();
 
-            // Nếu đủ >=4 tháng → bỏ min & max
             var trimmed = sorted.Count >= 4
                 ? sorted.Skip(1).Take(sorted.Count - 2).ToList()
                 : sorted;
 
-            var estimate = trimmed.Average();
-
-            return new ExpenseEstimateResult() 
+            if (!trimmed.Any())
             {
-                EstimatedAmount = Math.Round(estimate, 0),
+                return new ExpenseEstimateResult
+                {
+                    EstimatedAmount = 0,
+                    Confidence = EstimateConfidence.VeryLow
+                };
+            }
+
+            return new ExpenseEstimateResult
+            {
+                EstimatedAmount = Math.Round(trimmed.Average(), 0),
                 Confidence = EstimateConfidence.Medium
             };
         }
+
 
         private ExpenseEstimateResult EstimateWithBaselineBlend(List<decimal> monthlyTotals, decimal baselineAmount)
         {
@@ -303,5 +263,80 @@ namespace ExpenseAssistant.Application.Utils.Implements
                 Confidence = EstimateConfidence.Low
             };
         }
+
+        private ExpenseEstimateResult EstimateWithoutBaseline(List<decimal> monthlyTotals)
+        {
+            if (!monthlyTotals.Any())
+            {
+                return new ExpenseEstimateResult
+                {
+                    EstimatedAmount = 0,
+                    Confidence = EstimateConfidence.VeryLow
+                };
+            }
+
+            return monthlyTotals.Count switch
+            {
+                >= 6 => EstimateWithOutlierFilter(monthlyTotals),
+                >= 3 => EstimateWithTrimmedMean(monthlyTotals),
+                _ => new ExpenseEstimateResult
+                {
+                    EstimatedAmount = Math.Round(monthlyTotals.Average(), 0),
+                    Confidence = EstimateConfidence.Low
+                }
+            };
+        }
+
+
+        private async Task<List<decimal>> GetMonthlyTotalsAsync(
+            Guid userId,
+            CategoryLookupResponse category,
+            List<CategoryLookupResponse> categories,
+            DateTimeOffset from,
+            DateTimeOffset to)
+        {
+            var childCategoryIds = categories
+                .Where(c => c.ParentId == category.Id)
+                .Select(c => c.Id)
+                .ToList();
+
+            return await _unitOfWork.GetRepository<Transaction>()
+                .Entities
+                .AsNoTracking()
+                .Where(t =>
+                    (t.CategoryId == category.Id || childCategoryIds.Contains(t.CategoryId)) &&
+                    t.UserId == userId &&
+                    t.TransactionDate >= from &&
+                    t.TransactionDate <= to &&
+                    !t.DeletedTime.HasValue)
+                .GroupBy(t => new { t.TransactionDate.Year, t.TransactionDate.Month })
+                .Select(g => g.Sum(x => x.Amount))
+                .ToListAsync();
+        }
+
+        private static DateTimeOffset GetStartMonthUtc(int monthOffset)
+        {
+            var date = DateTime.UtcNow.AddMonths(monthOffset);
+            return new DateTimeOffset(date.Year, date.Month, 1, 0, 0, 0, TimeSpan.Zero);
+        }
+
+        private static ExpenseEstimateResult EmptyEstimate()
+        {
+            return new ExpenseEstimateResult
+            {
+                EstimatedAmount = 0,
+                Confidence = EstimateConfidence.VeryLow
+            };
+        }
+
+        private static void UpdateMaxAmount(ExpenseEstimateResponse results, decimal amount)
+        {
+            const decimal step = 500_000m;
+            results.MaxAmount = Math.Max(
+                results.MaxAmount,
+                (Math.Floor(amount / step) + 1) * step
+            );
+        }
+
     }
 }
