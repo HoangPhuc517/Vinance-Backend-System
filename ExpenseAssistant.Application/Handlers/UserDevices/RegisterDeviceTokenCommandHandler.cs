@@ -24,6 +24,7 @@ namespace ExpenseAssistant.Application.Handlers.UserDevices
                 if (existingToken != null)
                 {
                     await UnitOfWork.GetRepository<UserDevice>().DeleteAsync(existingToken);
+                    await UnitOfWork.SaveAsync();
                 }
 
                 var newToken = new UserDevice
