@@ -9,6 +9,7 @@ using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
 using Microsoft.Extensions.Configuration;
 using OfficeOpenXml;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -84,6 +85,17 @@ CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 
 var app = builder.Build();
+
+// Configure ForwardedHeaders for Azure load balancer
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+	ForwardedHeaders = ForwardedHeaders.XForwardedFor | 
+					  ForwardedHeaders.XForwardedProto | 
+					  ForwardedHeaders.XForwardedHost,
+	// Azure load balancer doesn't provide known proxy IPs, accept all
+	KnownNetworks = { },
+	KnownProxies = { }
+});
 
 
 app.UseSwagger();
