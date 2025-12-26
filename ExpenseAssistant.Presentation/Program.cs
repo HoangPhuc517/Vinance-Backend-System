@@ -171,6 +171,7 @@ app.UseCors("AllowSpecificOrigins");
 
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseCookiePolicy();
 
 app.UseSession();
 

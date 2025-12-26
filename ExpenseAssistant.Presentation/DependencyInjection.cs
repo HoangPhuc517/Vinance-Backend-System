@@ -34,6 +34,13 @@ namespace ExpenseAssistant.Presentation
 			services.AddAuthenticationBearer(configuration);
 			services.AddCors();
 			services.AddSwaggerExamplesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies());
+
+			services.Configure<CookiePolicyOptions>(options =>
+			{
+				options.MinimumSameSitePolicy = SameSiteMode.Unspecified;
+				options.Secure = CookieSecurePolicy.SameAsRequest;
+				options.CheckConsentNeeded = context => false; 
+			});
 		}
 
 		public static void ConfigureIdentity(this IServiceCollection services)
@@ -163,7 +170,14 @@ namespace ExpenseAssistant.Presentation
 					}
 				};
 			})
-			.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme)
+			.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+			{
+				options.Cookie.SameSite = SameSiteMode.None;
+				options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+				options.Cookie.IsEssential = true;
+
+				options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+			})
 			.AddGoogle("Google", googleOptions =>
 			{
 				googleOptions.ClientId = configuration["Google:ClientId"];
