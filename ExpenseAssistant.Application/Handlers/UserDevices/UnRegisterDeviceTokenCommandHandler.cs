@@ -10,19 +10,19 @@ namespace ExpenseAssistant.Application.Handlers.UserDevices
         {
             var deviceToken = request.DeviceToken;
 
-            var existingToken = await UnitOfWork.GetRepository<UserDevice>().Entities.FirstOrDefaultAsync(s => s.DeviceToken == deviceToken && !s.DeletedTime.HasValue, cancellationToken);
-
-            if (existingToken != null)
-            {
-                existingToken.IsActive = true;
-            }
-            else
-            {
-                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotFound);
-            }
+            var existingToken = await UnitOfWork.GetRepository<UserDevice>().Entities.FirstOrDefaultAsync(s => s.DeviceToken == deviceToken, cancellationToken);
 
             try
             {
+                if (existingToken != null)
+                {
+                    await UnitOfWork.GetRepository<UserDevice>().DeleteAsync(existingToken, cancellationToken);
+                }
+                else
+                {
+                    throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageNotFound);
+                }
+
                 await UnitOfWork.SaveAsync();
                 return true;
             }
