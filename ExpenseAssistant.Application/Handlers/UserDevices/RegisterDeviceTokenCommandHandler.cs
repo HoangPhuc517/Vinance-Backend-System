@@ -15,36 +15,28 @@ namespace ExpenseAssistant.Application.Handlers.UserDevices
 
             var registerRequest = request.RegisterDeviceTokenRequest;
 
-            var existingToken = await UnitOfWork.GetRepository<UserDevice>().Entities
-                .FirstOrDefaultAsync(s => 
-                    s.DeviceToken == registerRequest.DeviceToken && 
-                    !s.DeletedTime.HasValue, cancellationToken);
-
             try
             {
-                Guid result;
+                var existingToken = await UnitOfWork.GetRepository<UserDevice>()
+                    .Entities
+                    .FirstOrDefaultAsync(ud => ud.DeviceToken == registerRequest.DeviceToken, cancellationToken);
+
                 if (existingToken != null)
                 {
-                    // Cập nhật thời gian nếu token đã tồn tại
-                    existingToken.UpdateModifiedProperties(null, userId.ToString());
-                    existingToken.IsActive = true;
-                    result = existingToken.Id;
-                }
-                else
-                {
-                    // Tạo mới nếu là token mới
-                    var newToken = new UserDevice
-                    {
-                        UserId = userId.Value,
-                        DeviceToken = registerRequest.DeviceToken,
-                        DeviceType = registerRequest.DeviceType ?? string.Empty,
-                    };
-                    await UnitOfWork.GetRepository<UserDevice>().InsertAsync(newToken);
-                    result = newToken.Id;
+                    await UnitOfWork.GetRepository<UserDevice>().DeleteAsync(existingToken);
                 }
 
+                var newToken = new UserDevice
+                {
+                    UserId = userId.Value,
+                    DeviceToken = registerRequest.DeviceToken,
+                    DeviceType = registerRequest.DeviceType ?? string.Empty,
+                };
+
+                await UnitOfWork.GetRepository<UserDevice>().InsertAsync(newToken);
+
                 await UnitOfWork.SaveAsync();
-                return result;
+                return newToken.Id;
             }
             catch (Exception ex)
             {
