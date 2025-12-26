@@ -45,6 +45,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 			return Ok(new { message = result });
 		}
 
+		[AllowAnonymous]
 		[HttpPost("webhook/payos")]
 		public async Task<IActionResult> HandlePayOSWebhook([FromBody] PayOSWebhookRequest webhookData)
 		{
@@ -54,6 +55,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 			return Ok(response);
 		}
 
+		[AllowAnonymous]
 		[HttpPost("webhook/momo")]
 		public async Task<IActionResult> HandleMomoIpn([FromBody] MomoIpnRequest ipnRequest)
 		{
