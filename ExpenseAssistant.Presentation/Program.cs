@@ -66,38 +66,38 @@ builder.Services.AddSwaggerGen();
 
 string credentialJson = builder.Configuration.GetValue<string>("FirebaseAdminCredentials");
 
-//if (!string.IsNullOrEmpty(credentialJson))
-//{
-//    try
-//    {
-//        GoogleCredential credential = GoogleCredential.FromJson(credentialJson);
+if (!string.IsNullOrEmpty(credentialJson))
+{
+    try
+    {
+        GoogleCredential credential = GoogleCredential.FromJson(credentialJson);
 
-//        if (FirebaseApp.DefaultInstance == null)
-//        {
-//            FirebaseApp.Create(new AppOptions()
-//            {
-//                Credential = credential
-//            });
-//            Console.WriteLine("Firebase App initialized successfully from Environment Variable.");
-//        }
-//    }
-//    catch (Exception ex)
-//    {
-//        Console.WriteLine($"FATAL: Failed to initialize Firebase from JSON. Error: {ex.Message}");
-//    }
-//}
-//else
-//{
-//    Console.WriteLine("WARNING: Firebase not initialized. Credential variable is missing.");
-//}
+        if (FirebaseApp.DefaultInstance == null)
+        {
+            FirebaseApp.Create(new AppOptions()
+            {
+                Credential = credential
+            });
+            Console.WriteLine("Firebase App initialized successfully from Environment Variable.");
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"FATAL: Failed to initialize Firebase from JSON. Error: {ex.Message}");
+    }
+}
+else
+{
+    Console.WriteLine("WARNING: Firebase not initialized. Credential variable is missing.");
+}
 
 // Initialize Firebase from a file (for local development)
-var credential = GoogleCredential.FromFile("firebase-adminsdk.json");
+//var credential = GoogleCredential.FromFile("firebase-adminsdk.json");
 
-FirebaseApp.Create(new AppOptions
-{
-    Credential = credential
-});
+//FirebaseApp.Create(new AppOptions
+//{
+//    Credential = credential
+//});
 
 var cultureInfo = new CultureInfo("vi-VN");
 CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
@@ -193,10 +193,7 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
-app.UseHangfireDashboard("/hangfire", new DashboardOptions
-{
-    Authorization = new[] { new HangfireAuthorizationFilter() }
-});
+app.UseHangfireDashboard("/hangfire");
 
 app.UseMiddleware<MaintenanceMiddleware>();
 
