@@ -36,8 +36,8 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromMinutes(30);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
-    options.Cookie.SameSite = SameSiteMode.Lax; // Allow session cookie to be sent during OAuth redirects
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // Use HTTPS in production
+    options.Cookie.SameSite = SameSiteMode.None; // Required for cross-origin OAuth with React Native
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // Force HTTPS for security
 });
 
 builder.Services.AddConfig(builder.Configuration);

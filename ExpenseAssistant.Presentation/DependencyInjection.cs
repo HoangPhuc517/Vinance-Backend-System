@@ -169,6 +169,8 @@ namespace ExpenseAssistant.Presentation
 				googleOptions.ClientId = configuration["Google:ClientId"];
 				googleOptions.ClientSecret = configuration["Google:ClientSecret"];
 				googleOptions.CallbackPath = "/signin-google";
+				googleOptions.CorrelationCookie.SameSite = SameSiteMode.None;
+				googleOptions.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
 				googleOptions.Scope.Add("profile");
 				googleOptions.Scope.Add("email");
 				googleOptions.SaveTokens = true;
@@ -183,6 +185,9 @@ namespace ExpenseAssistant.Presentation
 			{
 				opt.ClientId = configuration["Facebook:AppId"];
 				opt.ClientSecret = configuration["Facebook:AppSecret"];
+				opt.CallbackPath = "/signin-facebook";
+				opt.CorrelationCookie.SameSite = SameSiteMode.None;
+				opt.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
 
 				opt.Fields.Add("picture");
 				opt.Scope.Add("email");
