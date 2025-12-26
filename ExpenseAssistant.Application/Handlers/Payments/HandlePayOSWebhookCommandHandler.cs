@@ -2,6 +2,7 @@ using ExpenseAssistant.Application.Commands.Payments;
 using ExpenseAssistant.Application.DTOs.Requests.PayOS;
 using ExpenseAssistant.Application.DTOs.Responses.PayOS;
 using ExpenseAssistant.Domain.Enums.Payment;
+using ExpenseAssistant.Domain.ValueObjects;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace ExpenseAssistant.Application.Handlers.Payments
@@ -11,15 +12,18 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 		private readonly IPayOSService _payOSService;
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IMemoryCache _memoryCache;
+		private readonly IBalanceUtil _balanceUtil;
 		private readonly ILogger<HandlePayOSWebhookCommandHandler> _logger;
+
 
 		private const long PAYOS_TEST_ORDER_CODE = 123;
 
-		public HandlePayOSWebhookCommandHandler(IPayOSService payOSService, IUnitOfWork unitOfWork, IMemoryCache memoryCache, ILogger<HandlePayOSWebhookCommandHandler> logger)
+		public HandlePayOSWebhookCommandHandler(IPayOSService payOSService, IUnitOfWork unitOfWork, IMemoryCache memoryCache, IBalanceUtil balanceUtil, ILogger<HandlePayOSWebhookCommandHandler> logger)
 		{
 			_payOSService = payOSService;
 			_unitOfWork = unitOfWork;
 			_memoryCache = memoryCache;
+			_balanceUtil = balanceUtil;
 			_logger = logger;
 		}
 
@@ -97,7 +101,46 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 					IsActive = true,
 				};
 
+				var repo = _unitOfWork.GetRepository<DefaultCategory>();
+
+				var cate = await repo.Entities
+									.FirstOrDefaultAsync(c => c.Name.Contains(Service.service) && !c.DeletedTime.HasValue, cancellationToken);
+
+				if (cate == null)
+				{
+					cate = await repo.Entities
+						.FirstOrDefaultAsync(c => c.Type == CategoryType.TransferBank.ToString() && !c.DeletedTime.HasValue, cancellationToken);
+				}
+
+				var bank = await _unitOfWork.GetRepository<Bank>()
+					.Entities
+					.FirstOrDefaultAsync(b => b.UserId == mapping.UserId && b.BankNumber == request.WebhookRequest.Data.CounterAccountNumber && !b.DeletedTime.HasValue, cancellationToken);
+
+				if (bank == null)
+				{
+					var wallet = await _unitOfWork.GetRepository<Wallet>()
+					.Entities
+					.Include(w => w.WalletType)
+					.FirstOrDefaultAsync(w => w.UserId == mapping.UserId && w.WalletType.Code == WalletTypeCodeEnum.CASH.ToString(), cancellationToken);
+
+					var transaction = new Transaction
+					{
+						Note = $"Thanh toán thành công gói {subscription.Name}",
+						UserId = mapping.UserId,
+						Amount = verifiedData.Amount,
+						CategoryId = cate.Id,
+						WalletId = wallet.Id,
+						TransactionDate = (DateTimeOffset)DateTimeHelper.ParseToUtc(DateTimeOffset.UtcNow.ToString("dd/MM/yyyy")),
+					};
+
+					await _unitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
+
+					await _balanceUtil.AdjustBalanceForWalletAsync(wallet.Id, verifiedData.Amount, BalanceEnum.Minus);
+				}
+
 				await _unitOfWork.GetRepository<Membership>().InsertAsync(membership);
+
+
 				await _unitOfWork.SaveAsync();
 
 				_memoryCache.Remove(cacheKey);

@@ -92,7 +92,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 
 		[HttpPost("parse-text")]
 		[RequireFeature(FeatureType.ChatInput)]
-		public async Task<string> TextToJson([FromForm] TextToJsonRequest request)
+		public async Task<TextToTranResponse> TextToJson([FromForm] TextToJsonRequest request)
 		{
 			var command = new TextToTransactionCommand(request);
 
