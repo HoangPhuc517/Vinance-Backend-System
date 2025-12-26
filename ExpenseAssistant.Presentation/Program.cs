@@ -2,14 +2,16 @@
 using DotNetEnv;
 using ExpenseAssistant.Infrastructure.Background.Jobs;
 using ExpenseAssistant.Infrastructure.Serialization;
-using System.Globalization;
-using System.Text.Json.Serialization;
+using ExpenseAssistant.Presentation.Hangfire;
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
+using Hangfire;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using OfficeOpenXml;
-using Microsoft.AspNetCore.DataProtection;
+using System.Globalization;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,43 +60,44 @@ builder.Services.AddSession(options =>
 });
 
 builder.Services.AddConfig(builder.Configuration);
+builder.Services.AddHangfireServer();
 
 builder.Services.AddSwaggerGen();
 
 string credentialJson = builder.Configuration.GetValue<string>("FirebaseAdminCredentials");
 
-if (!string.IsNullOrEmpty(credentialJson))
-{
-    try
-    {
-        GoogleCredential credential = GoogleCredential.FromJson(credentialJson);
+//if (!string.IsNullOrEmpty(credentialJson))
+//{
+//    try
+//    {
+//        GoogleCredential credential = GoogleCredential.FromJson(credentialJson);
 
-        if (FirebaseApp.DefaultInstance == null)
-        {
-            FirebaseApp.Create(new AppOptions()
-            {
-                Credential = credential
-            });
-            Console.WriteLine("Firebase App initialized successfully from Environment Variable.");
-        }
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"FATAL: Failed to initialize Firebase from JSON. Error: {ex.Message}");
-    }
-}
-else
-{
-    Console.WriteLine("WARNING: Firebase not initialized. Credential variable is missing.");
-}
+//        if (FirebaseApp.DefaultInstance == null)
+//        {
+//            FirebaseApp.Create(new AppOptions()
+//            {
+//                Credential = credential
+//            });
+//            Console.WriteLine("Firebase App initialized successfully from Environment Variable.");
+//        }
+//    }
+//    catch (Exception ex)
+//    {
+//        Console.WriteLine($"FATAL: Failed to initialize Firebase from JSON. Error: {ex.Message}");
+//    }
+//}
+//else
+//{
+//    Console.WriteLine("WARNING: Firebase not initialized. Credential variable is missing.");
+//}
 
 // Initialize Firebase from a file (for local development)
-//var credential = GoogleCredential.FromFile("firebase-adminsdk.json");
+var credential = GoogleCredential.FromFile("firebase-adminsdk.json");
 
-//FirebaseApp.Create(new AppOptions
-//{
-//    Credential = credential
-//});
+FirebaseApp.Create(new AppOptions
+{
+    Credential = credential
+});
 
 var cultureInfo = new CultureInfo("vi-VN");
 CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
@@ -180,14 +183,20 @@ if (app.Environment.IsProduction())
     app.UseHttpsRedirection();
 }
 
-
 app.UseMiddleware<GlobalExceptionMiddleware>();
+
+app.UseRouting();
 
 app.UseSession();
 
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = new[] { new HangfireAuthorizationFilter() }
+});
 
 app.UseMiddleware<MaintenanceMiddleware>();
 
