@@ -7,6 +7,7 @@
 		public string ClientId { get; set; } = string.Empty;
 		public string ClientSecret { get; set; } = string.Empty;
 		public string RedirectUri { get; set; } = string.Empty;
+		public string CallbackUrl { get; set; } = string.Empty;
 		public string AuthUrl { get; set; } = string.Empty;
 		public string TokenUrl { get; set; } = string.Empty;
 		public string ProfileUrl { get; set; } = string.Empty;
