@@ -114,6 +114,7 @@
             var defaultCategories = await _unitOfWork.GetRepository<DefaultCategory>()
                                                      .Entities
                                                      .AsNoTracking()
+                                                     .Where(c => !c.DeletedTime.HasValue)
                                                      .Select(c => new CategoryLookupResponse
                                                         {
                                                             Id = c.Id,
@@ -128,7 +129,8 @@
             var personalCategories = await _unitOfWork.GetRepository<PersonalCategory>()
                                                       .Entities
                                                       .AsNoTracking()
-                                                      .Where(c => c.UserId == userId)
+													  .Where(c => !c.DeletedTime.HasValue)
+													  .Where(c => c.UserId == userId)
                                                       .Select(c => new CategoryLookupResponse
                                                           {
                                                               Id = c.Id,

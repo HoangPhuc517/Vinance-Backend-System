@@ -6,6 +6,5 @@ namespace ExpenseAssistant.Application.DTOs.Requests.Expense
     {
         [Required(ErrorMessage = "Dữ liệu là bắt buộc")]
         public string Promp { get; set; }
-        public Emotion EmotionAI { get; set; } = Emotion.Neutral;
     }
 }
