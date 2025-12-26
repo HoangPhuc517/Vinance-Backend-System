@@ -46,7 +46,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 		{
 			var properties = new AuthenticationProperties
 			{
-				RedirectUri = Url.Action("OAuthCallback", "Auth", new { provider }, Request.Scheme)
+				RedirectUri = Url.Action("OAuthCallback", new { provider })
 			};
 
 			return Challenge(properties, provider.ToString());

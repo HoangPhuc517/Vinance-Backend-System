@@ -9,7 +9,6 @@ using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
 using Microsoft.Extensions.Configuration;
 using OfficeOpenXml;
-using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +29,12 @@ builder.Services.AddHttpClient();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
+// Configure Data Protection for Azure (để persist cookies khi app restart)
+var dataProtectionPath = Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys");
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionPath))
+    .SetApplicationName("ExpenseAssistant");
+
 // Configure session for state parameter security
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -37,8 +42,18 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromMinutes(30);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
-    options.Cookie.SameSite = SameSiteMode.None; // Required for cross-origin OAuth with React Native
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // Force HTTPS for security
+    
+    // Trên production (HTTPS), cần SameSite=None để OAuth redirect hoạt động
+    if (builder.Environment.IsProduction())
+    {
+        options.Cookie.SameSite = SameSiteMode.None;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    }
+    else
+    {
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    }
 });
 
 builder.Services.AddConfig(builder.Configuration);
@@ -85,17 +100,6 @@ CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 
 var app = builder.Build();
-
-// Configure ForwardedHeaders for Azure load balancer
-app.UseForwardedHeaders(new ForwardedHeadersOptions
-{
-	ForwardedHeaders = ForwardedHeaders.XForwardedFor | 
-					  ForwardedHeaders.XForwardedProto | 
-					  ForwardedHeaders.XForwardedHost,
-	// Azure load balancer doesn't provide known proxy IPs, accept all
-	KnownNetworks = { },
-	KnownProxies = { }
-});
 
 
 app.UseSwagger();
@@ -170,8 +174,13 @@ app.UseStaticFiles();
 app.UseCors("AllowSpecificOrigins");
 
 
+if (app.Environment.IsProduction())
+{
+    app.UseHttpsRedirection();
+}
+
+
 app.UseMiddleware<GlobalExceptionMiddleware>();
-app.UseCookiePolicy();
 
 app.UseSession();
 
