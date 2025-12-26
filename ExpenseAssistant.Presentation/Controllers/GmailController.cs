@@ -13,17 +13,18 @@ namespace ExpenseAssistant.Presentation.Controllers
 		private readonly IHttpContextAccessor _httpContextAccessor;
 		private readonly ISender _sender;
 		private readonly IUserContextService _userContextService;
+		private readonly GmailOptions _gmailOptions;
 
-		public GmailController(IGmailScannerService gmailScannerService, ILogger<GmailController> logger,
-			IHttpContextAccessor httpContextAccessor, ISender sender, IUserContextService userContextService)
+		public GmailController(IGmailScannerService gmailScannerService, ILogger<GmailController> logger, IHttpContextAccessor httpContextAccessor, ISender sender, IUserContextService userContextService, IOptions<GmailOptions> gmailOptions)
 		{
 			_gmailScannerService = gmailScannerService;
 			_logger = logger;
 			_httpContextAccessor = httpContextAccessor;
 			_sender = sender;
 			_userContextService = userContextService;
+			_gmailOptions = gmailOptions.Value;
 		}
-	
+
 		[Authorize]
 		[HttpGet("link")]
 		public async Task<IActionResult> GetOAuthUrl()
@@ -73,9 +74,9 @@ namespace ExpenseAssistant.Presentation.Controllers
 
 				var command = new CreateGmailCommand(code, state);
 
-				var gmailId = await _sender.Send(command);
+				await _sender.Send(command);
 
-				return Ok(gmailId);
+			return Redirect(_gmailOptions.CallbackUrl);
 		}
 
 		[Authorize]
