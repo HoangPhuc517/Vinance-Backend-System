@@ -1,15 +1,14 @@
 ﻿using Coravel;
 using ExpenseAssistant.Application.Background;
-using ExpenseAssistant.Application.Services;
 using ExpenseAssistant.Application.Utils.Implements;
-using ExpenseAssistant.Application.Utils.Interface;
 using ExpenseAssistant.Infrastructure.Background;
 using ExpenseAssistant.Infrastructure.Background.Jobs;
 using ExpenseAssistant.Infrastructure.Providers;
 using ExpenseAssistant.Infrastructure.Serialization;
 using ExpenseAssistant.Infrastructure.Services;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Net.payOS;
-using System.Text.Json;
 
 namespace ExpenseAssistant.Infrastructure
 {
@@ -24,7 +23,31 @@ namespace ExpenseAssistant.Infrastructure
 				options.UseNpgsql(provider.GetRequiredService<IOptionsSnapshot<ConnectionStringOptions>>().Value.DefaultConnection);
 			});
 
-			services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddHangfire((provider, config) =>
+            {
+                var conn = provider
+                    .GetRequiredService<IOptions<ConnectionStringOptions>>()
+                    .Value
+                    .DefaultConnection;
+
+                config
+                    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                    .UseSimpleAssemblyNameTypeSerializer()
+                    .UseRecommendedSerializerSettings()
+                    .UsePostgreSqlStorage(
+                        options =>
+                        {
+                            options.UseNpgsqlConnection(conn);
+                        },
+                        new PostgreSqlStorageOptions
+                        {
+                            SchemaName = "hangfire",
+                            QueuePollInterval = TimeSpan.FromSeconds(15),
+                            InvisibilityTimeout = TimeSpan.FromMinutes(5)
+                        });
+            });
+
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
 			services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
 
@@ -59,6 +82,8 @@ namespace ExpenseAssistant.Infrastructure
             services.AddHostedService<BackgroundWorker>();
             services.AddSingleton<TimeProvider, ConfigurableTimeProvider>();
 			services.AddScoped<IForecastService, ForecastService>();
+            services.AddTransient<TransactionBackgroundJob>();
+			services.AddTransient<UpdateTransBackgroundJob>();
 
             services.AddSingleton(sp =>
 			{
