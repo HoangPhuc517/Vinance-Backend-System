@@ -120,7 +120,6 @@ namespace ExpenseAssistant.Tests.Application.Transactions
             var request = new TextToJsonRequest
             {
                 Promp = "Tôi đã chi 100000 cho đồ ăn",
-                EmotionAI = Emotion.Neutral
             };
 
             var command = new TextToTransactionCommand(request);
@@ -142,7 +141,6 @@ namespace ExpenseAssistant.Tests.Application.Transactions
             var request = new TextToJsonRequest
             {
                 Promp = "Test prompt",
-                EmotionAI = Emotion.Happy
             };
 
             var command = new TextToTransactionCommand(request);
@@ -166,7 +164,6 @@ namespace ExpenseAssistant.Tests.Application.Transactions
             var request = new TextToJsonRequest
             {
                 Promp = "Test prompt",
-                EmotionAI = Emotion.Neutral
             };
 
             var command = new TextToTransactionCommand(request);
@@ -189,8 +186,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Test prompt",
-                EmotionAI = Emotion.Sad
+                Promp = "Test prompt"
             };
 
             var command = new TextToTransactionCommand(request);
@@ -214,8 +210,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Test prompt",
-                EmotionAI = Emotion.Excited
+                Promp = "Test prompt"
             };
 
             var command = new TextToTransactionCommand(request);
@@ -239,8 +234,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Test prompt",
-                EmotionAI = Emotion.Neutral
+                Promp = "Test prompt"
             };
 
             var command = new TextToTransactionCommand(request);
@@ -261,8 +255,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Test prompt",
-                EmotionAI = Emotion.Neutral
+                Promp = "Test prompt"
             };
 
             var command = new TextToTransactionCommand(request);
@@ -283,8 +276,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Test prompt",
-                EmotionAI = Emotion.Neutral
+                Promp = "Test prompt"
             };
 
             var command = new TextToTransactionCommand(request);
@@ -307,8 +299,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Test prompt",
-                EmotionAI = Emotion.Anxious
+                Promp = "Test prompt"
             };
 
             var command = new TextToTransactionCommand(request);
@@ -332,8 +323,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Test prompt",
-                EmotionAI = Emotion.Neutral
+                Promp = "Test prompt"
             };
 
             var command = new TextToTransactionCommand(request);
@@ -368,8 +358,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Test prompt",
-                EmotionAI = Emotion.Neutral
+                Promp = "Test prompt"
             };
 
             var command = new TextToTransactionCommand(request);
@@ -393,8 +382,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Tôi đã mua đồ ăn với giá 50000",
-                EmotionAI = Emotion.Happy
+                Promp = "Tôi đã mua đồ ăn với giá 50000"
             };
 
             var command = new TextToTransactionCommand(request);
@@ -415,8 +403,7 @@ namespace ExpenseAssistant.Tests.Application.Transactions
 
             var request = new TextToJsonRequest
             {
-                Promp = "Test prompt",
-                EmotionAI = Emotion.Neutral
+                Promp = "Test prompt"
             };
 
             var command = new TextToTransactionCommand(request);

@@ -1,6 +1,7 @@
 ﻿using ExpenseAssistant.Application.DTOs.Responses.Auth;
 using ExpenseAssistant.Domain.Enums;
 using System.Security.Claims;
+using System.Threading;
 
 namespace ExpenseAssistant.Application.Handlers.Account
 {
@@ -109,6 +110,22 @@ namespace ExpenseAssistant.Application.Handlers.Account
 				case OAuthProvider.Google:
 					newUser.GoogleId = providerId;
 					break;
+			}
+
+			var walletTypeCash = await _unitOfWork.GetRepository<WalletType>()
+				.Entities
+				.FirstOrDefaultAsync(wt => wt.Code == "CASH"
+										&& !wt.DeletedTime.HasValue);
+			if (walletTypeCash != null)
+			{
+				var wallet = new Wallet
+				{
+					Name = "Ví tiền mặt",
+					Balance = 0,
+					UserId = newUser.Id,
+					WalletTypeId = walletTypeCash.Id
+				};
+				newUser.Wallets.Add(wallet);
 			}
 
 			var createResult = await _userManager.CreateAsync(newUser);

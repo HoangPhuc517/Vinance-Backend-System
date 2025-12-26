@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Tests.Presentation
+﻿using Moq;
+
+namespace ExpenseAssistant.Tests.Presentation
 {
     public class TransactionControllerTest
     {
@@ -149,22 +151,5 @@
             await Assert.ThrowsAsync<BaseException>(() => _controller.SpeechToText(null));
         }
 
-        // ---------------------------------------------------------
-        // 8. TEXT PARSER
-        // ---------------------------------------------------------
-        [Fact]
-        public async Task TextToJson_ReturnsJsonString()
-        {
-            var request = new TextToJsonRequest { Promp = "Chi 50k" };
-            var expected = "{\"amount\":50000}";
-
-            _sender.Setup(x => x.Send(It.IsAny<TextToTransactionCommand>(), It.IsAny<CancellationToken>()))
-                   .ReturnsAsync(expected);
-
-            var result = await _controller.TextToJson(request);
-
-            Assert.Equal(expected, result);
-            _sender.Verify(x => x.Send(It.IsAny<TextToTransactionCommand>(), It.IsAny<CancellationToken>()), Times.Once);
-        }
     }
 }

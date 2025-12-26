@@ -2,6 +2,7 @@ using ExpenseAssistant.Application.Commands.Payments;
 using ExpenseAssistant.Application.DTOs.Requests.PayOS;
 using ExpenseAssistant.Application.DTOs.Responses.PayOS;
 using ExpenseAssistant.Domain.Enums.Payment;
+using ExpenseAssistant.Domain.ValueObjects;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace ExpenseAssistant.Application.Handlers.Payments
@@ -12,17 +13,15 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IMemoryCache _memoryCache;
 		private readonly ILogger<HandleMomoIpnCommandHandler> _logger;
+		private readonly IBalanceUtil _balanceUtil;
 
-		public HandleMomoIpnCommandHandler(
-			IMomoService momoService,
-			IUnitOfWork unitOfWork,
-			IMemoryCache memoryCache,
-			ILogger<HandleMomoIpnCommandHandler> logger)
+		public HandleMomoIpnCommandHandler(IMomoService momoService, IUnitOfWork unitOfWork, IMemoryCache memoryCache, ILogger<HandleMomoIpnCommandHandler> logger, IBalanceUtil balanceUtil)
 		{
 			_momoService = momoService;
 			_unitOfWork = unitOfWork;
 			_memoryCache = memoryCache;
 			_logger = logger;
+			_balanceUtil = balanceUtil;
 		}
 
 		public async Task<HandleWebhookResponse> Handle(HandleMomoIpnCommand request, CancellationToken cancellationToken)
@@ -52,7 +51,7 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 				}
 				else
 				{
-					throw new BaseException(StatusCodes.Status404NotFound, 
+					throw new BaseException(StatusCodes.Status404NotFound,
 						$"Không tìm thấy thông tin. OrderId: {verifiedData.OrderId}. " +
 						$"Có thể cache đã hết hạn. Vui lòng kiểm tra lại từ return URL.");
 				}
@@ -60,7 +59,7 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 				var recentCutoff = DateTimeOffset.UtcNow.AddMinutes(-5);
 				var existingMembership = await _unitOfWork.GetRepository<Membership>()
 					.Entities
-					.Where(m => m.UserId == mapping.UserId && 
+					.Where(m => m.UserId == mapping.UserId &&
 								m.SubscriptionId == mapping.SubscriptionId &&
 								m.DeletedTime == null &&
 								m.CreatedTime >= recentCutoff)
@@ -69,7 +68,7 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 
 				if (existingMembership != null)
 				{
-					
+
 					_unitOfWork.CommitTransaction();
 					return new HandleWebhookResponse
 					{
@@ -97,8 +96,8 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 
 				var activeMemberships = await _unitOfWork.GetRepository<Membership>()
 					.Entities
-					.Where(m => m.UserId == mapping.UserId 
-						&& m.IsActive 
+					.Where(m => m.UserId == mapping.UserId
+						&& m.IsActive
 						&& !m.DeletedTime.HasValue)
 					.ToListAsync(cancellationToken);
 
@@ -121,6 +120,36 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 					IsActive = true,
 				};
 
+				var repo = _unitOfWork.GetRepository<DefaultCategory>();
+
+				var cate = await repo.Entities
+									.FirstOrDefaultAsync(c => c.Name.Contains(Service.service) && !c.DeletedTime.HasValue, cancellationToken);
+
+				if (cate == null)
+				{
+					cate = await repo.Entities
+						.FirstOrDefaultAsync(c => c.Type == CategoryType.TransferBank.ToString() && !c.DeletedTime.HasValue, cancellationToken);
+				}
+
+				var wallet = await _unitOfWork.GetRepository<Wallet>()
+					.Entities
+					.Include(w => w.WalletType)
+					.FirstOrDefaultAsync(w => w.UserId == mapping.UserId && w.WalletType.Code == WalletTypeCodeEnum.CASH.ToString(), cancellationToken);
+
+				var transaction = new Transaction
+				{
+					Note = $"Thanh toán thành công gói {subscription.Name}",
+					UserId = mapping.UserId,
+					Amount = verifiedData.Amount,
+					CategoryId = cate.Id,
+					WalletId = wallet.Id,
+					TransactionDate = (DateTimeOffset)DateTimeHelper.ParseToUtc(DateTimeOffset.UtcNow.ToString("dd/MM/yyyy")),
+				};
+
+				await _unitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
+
+				await _balanceUtil.AdjustBalanceForWalletAsync(wallet.Id, verifiedData.Amount, BalanceEnum.Minus);
+
 				await _unitOfWork.GetRepository<Membership>().InsertAsync(membership);
 				await _unitOfWork.SaveAsync();
 
@@ -135,7 +164,7 @@ namespace ExpenseAssistant.Application.Handlers.Payments
 					Message = "Thanh toán thành công"
 				};
 			}
-			
+
 			catch
 			{
 				_logger.LogError("Error processing MoMo IPN: OrderId={OrderId}", verifiedData.OrderId);
