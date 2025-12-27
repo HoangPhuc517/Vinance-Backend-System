@@ -19,6 +19,11 @@ namespace ExpenseAssistant.Infrastructure.Services
 
 		public async Task<CreateMomoPaymentLinkResponse> CreatePaymentLink(string orderId, long amount, string orderInfo, string requestId, List<MomoItem> items)
 		{
+			_logger.LogInformation("=== CREATING MOMO PAYMENT LINK ===");
+			_logger.LogInformation("OrderId: {OrderId}, Amount: {Amount}", orderId, amount);
+			_logger.LogInformation("IpnUrl (Webhook): {IpnUrl}", _momoOptions.IpnUrl);
+			_logger.LogInformation("RedirectUrl: {RedirectUrl}", _momoOptions.RedirectUrl);
+			
 			var extraData = string.Empty;
 			var rawHash = $"accessKey={_momoOptions.AccessKey}&amount={amount}&extraData={extraData}&ipnUrl={_momoOptions.IpnUrl}&orderId={orderId}&orderInfo={orderInfo}&partnerCode={_momoOptions.PartnerCode}&redirectUrl={_momoOptions.RedirectUrl}&requestId={requestId}&requestType={_momoOptions.RequestType}";
 			

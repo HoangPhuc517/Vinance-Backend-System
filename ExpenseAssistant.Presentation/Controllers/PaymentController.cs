@@ -12,12 +12,14 @@ namespace ExpenseAssistant.Presentation.Controllers
 		private readonly ISender sender;
 		private readonly IPayOSService _payOSService;
 		private readonly PaymentReturnOptions _paymentReturnOptions;
+		private readonly ILogger<PaymentController> _logger; // Added ILogger
 		
-		public PaymentController(ISender sender, IPayOSService payOSService, IOptions<PaymentReturnOptions> paymentReturnOptions)
+		public PaymentController(ISender sender, IPayOSService payOSService, IOptions<PaymentReturnOptions> paymentReturnOptions, ILogger<PaymentController> logger) // Added ILogger to constructor
 		{
 			this.sender = sender;
 			_payOSService = payOSService;
 			_paymentReturnOptions = paymentReturnOptions.Value;
+			_logger = logger; // Initialized ILogger
 		}
 
 		[HttpPost("{id}/payos")]
@@ -45,24 +47,52 @@ namespace ExpenseAssistant.Presentation.Controllers
 			return Ok(new { message = result });
 		}
 
+		[IgnoreAntiforgeryToken]
 		[AllowAnonymous]
 		[HttpPost("webhook/payos")]
 		public async Task<IActionResult> HandlePayOSWebhook([FromBody] PayOSWebhookRequest webhookData)
 		{
-			var command = new HandlePayOSWebhookCommand(webhookData);
-			var response = await sender.Send(command);
-
-			return Ok(response);
+			_logger.LogInformation("=== PAYOS WEBHOOK RECEIVED ===");
+			_logger.LogInformation("OrderCode: {OrderCode}, Amount: {Amount}, Code: {Code}", 
+				webhookData?.Data?.OrderCode, webhookData?.Data?.Amount, webhookData?.Code);
+			
+			try
+			{
+				var command = new HandlePayOSWebhookCommand(webhookData);
+				var response = await sender.Send(command);
+				
+				_logger.LogInformation("PayOS webhook processed successfully");
+				return Ok(response);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Error processing PayOS webhook");
+				throw;
+			}
 		}
 
+		[IgnoreAntiforgeryToken]
 		[AllowAnonymous]
 		[HttpPost("webhook/momo")]
 		public async Task<IActionResult> HandleMomoIpn([FromBody] MomoIpnRequest ipnRequest)
 		{
-			var command = new HandleMomoIpnCommand(ipnRequest);
-			var response = await sender.Send(command);
-
-			return Ok(response);
+			_logger.LogInformation("=== MOMO WEBHOOK RECEIVED ===");
+			_logger.LogInformation("OrderId: {OrderId}, ResultCode: {ResultCode}, Amount: {Amount}", 
+				ipnRequest?.OrderId, ipnRequest?.ResultCode, ipnRequest?.Amount);
+			
+			try
+			{
+				var command = new HandleMomoIpnCommand(ipnRequest);
+				var response = await sender.Send(command);
+				
+				_logger.LogInformation("Momo webhook processed successfully");
+				return Ok(response);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Error processing Momo webhook");
+				throw;
+			}
 		}
 
 		[HttpGet("return/momo")]

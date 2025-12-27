@@ -108,9 +108,9 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 
 					Guid? targetSavingGoalId = null;
 
+					var isSaving = wallet!.WalletType.Code == WalletTypeCodeEnum.SAVINGS.ToString();
 
-
-					if (category == null)
+					if (category == null && !isSaving)
 					{
 						category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
 						c.Type == CategoryType.ReceiveBank.ToString()
@@ -119,7 +119,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 					}
 					else
 					{
-						var isSaving = wallet!.WalletType.Code == WalletTypeCodeEnum.SAVINGS.ToString();
+						
 						var isInternalTranfer = category.Type == CategoryType.InternalTransferOut.ToString();
 
 						if (isSaving)
@@ -148,7 +148,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 						{
 							category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
 										c.Type == CategoryType.InternalTransferIn.ToString()
-						: c.Type == CategoryType.InternalTransferOut.ToString());   // cần sửa khi có InternalTranferIn && InternalTranferOut
+						: c.Type == CategoryType.InternalTransferOut.ToString());
 						}
 
 						targetSavingGoalId = category!.Id;

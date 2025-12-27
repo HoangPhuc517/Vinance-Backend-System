@@ -4,6 +4,7 @@ using ExpenseAssistant.Domain.Options;
 using Microsoft.Extensions.Options;
 using Net.payOS;
 using Net.payOS.Types;
+using Microsoft.Extensions.Logging;
 
 namespace ExpenseAssistant.Infrastructure.Services
 {
@@ -12,21 +13,31 @@ namespace ExpenseAssistant.Infrastructure.Services
 		private readonly PayOS _payOS;
 		private readonly PayOSOptions _payOSOptions;
 		private readonly PaymentReturnOptions _paymentReturnOptions;
+		private readonly ILogger<PayOSService> _logger;
 
-		public PayOSService(PayOS payOS, IOptions<PayOSOptions> payOSOptions, IOptions<PaymentReturnOptions> paymentReturnOptions)
+		public PayOSService(PayOS payOS, IOptions<PayOSOptions> payOSOptions, IOptions<PaymentReturnOptions> paymentReturnOptions, ILogger<PayOSService> logger)
 		{
 			_payOS = payOS;
 			_payOSOptions = payOSOptions.Value;
 			_paymentReturnOptions = paymentReturnOptions.Value;
+			_logger = logger;
 		}
 
 		public async Task<string> ConfirmWebhook(string webhookURL)
 		{
-			return await _payOS.confirmWebhook(webhookURL);
+			_logger.LogInformation("=== CONFIRMING PAYOS WEBHOOK ===");
+			_logger.LogInformation("Webhook URL: {WebhookURL}", webhookURL);
+			var result = await _payOS.confirmWebhook(webhookURL);
+			_logger.LogInformation("PayOS webhook confirmation result: {Result}", result);
+			return result;
 		}
 
 		public async Task<CreatePaymentLinkResponse> CreatePaymentLink(string subname, int quantity, int price, string description)
 		{
+			_logger.LogInformation("=== CREATING PAYOS PAYMENT LINK ===");
+			_logger.LogInformation("Subscription: {SubName}, Price: {Price}", subname, price);
+			_logger.LogWarning("IMPORTANT: PayOS webhook must be confirmed via /api/payment/confirm-webhook before webhooks will work!");
+			
 			long orderCode = long.Parse(DateTimeOffset.Now.ToString("ffffff"));
 			ItemData item = new ItemData(subname, quantity, price);
 			List<ItemData> items = new List<ItemData> { item };
