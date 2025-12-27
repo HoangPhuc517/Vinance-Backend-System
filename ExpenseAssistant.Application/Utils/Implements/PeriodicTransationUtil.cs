@@ -86,7 +86,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
                         transaction.IsActive = false;
                     }
 
-                    transaction.TransactionDate = nextTransactionDate.ToUniversalTime();
+                    transaction.TransactionDate = nextTransactionDate.Date.ToUniversalTime();
 
                     newTransaction.MarkCreated();
                     domainEvents = newTransaction.DomainEvents.ToList();
