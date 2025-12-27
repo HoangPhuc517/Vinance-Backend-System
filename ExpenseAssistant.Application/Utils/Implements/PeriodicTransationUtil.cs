@@ -84,8 +84,8 @@ namespace ExpenseAssistant.Application.Utils.Implements
                     if (transaction.EndDate != null && nextTransactionDate > transaction.EndDate)
                     {
                         transaction.IsActive = false;
-                        continue;
                     }
+
                     transaction.TransactionDate = nextTransactionDate.ToUniversalTime();
 
                     newTransaction.MarkCreated();
@@ -159,7 +159,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
             }
             else if (nextIdx > idx && todayDow == 0) // trường hợp hôm nay là Chủ Nhật, ngày tiếp theo là trong tuần kế tiếp
             {
-                var daysToAdd = (int)nextDow + (7 * numberOfPeriods); // daysToAdd = 1 + 7 = 8 (case Monday, Sunday)
+                var daysToAdd = (int)nextDow + (7 * (numberOfPeriods - 1)); // daysToAdd = 1 + 7 = 8 (case Monday, Sunday)
                 return currentDate.Date.AddDays(daysToAdd);
             }
             else // khác tuần (theo lịch US)
