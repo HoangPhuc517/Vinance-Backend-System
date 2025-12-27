@@ -86,7 +86,7 @@ namespace ExpenseAssistant.Application.Utils.Implements
                         transaction.IsActive = false;
                     }
 
-                    transaction.TransactionDate = nextTransactionDate.Date.ToUniversalTime();
+                    transaction.TransactionDate = nextTransactionDate.ToUniversalTime();
 
                     newTransaction.MarkCreated();
                     domainEvents = newTransaction.DomainEvents.ToList();
@@ -151,20 +151,18 @@ namespace ExpenseAssistant.Application.Utils.Implements
             // Tìm index của ngày tiếp theo trong danh sách
             var nextIdx = (idx + 1) % ordered.Count; // nextIdx = (2 + 1) % 3 = 0
             var nextDow = ordered[nextIdx]; // nextDow = ordered[0] => Sunday
+            int daysToAdd = 0;
 
             if (nextIdx > idx && todayDow != 0) // trường hợp trong cùng tuần, hôm nay không phải Chủ Nhật
             {
-                var daysToAdd = (int)nextDow - (int)todayDow;
-                return currentDate.Date.AddDays(daysToAdd);
+                daysToAdd = (int)nextDow - (int)todayDow;
             }
             else if (nextIdx > idx && todayDow == 0) // trường hợp hôm nay là Chủ Nhật, ngày tiếp theo là trong tuần kế tiếp
             {
-                var daysToAdd = (int)nextDow + (7 * (numberOfPeriods - 1)); // daysToAdd = 1 + 7 = 8 (case Monday, Sunday)
-                return currentDate.Date.AddDays(daysToAdd);
+                daysToAdd = (int)nextDow + (7 * (numberOfPeriods - 1)); // daysToAdd = 1 + 7 = 8 (case Monday, Sunday)
             }
             else // khác tuần (theo lịch US)
             {
-                int daysToAdd;
                 // theo lịch VN: today = Friday(5), nextDow = Sunday(0), numberOfPeriods = 1
                 if (nextDow == DayOfWeek.Sunday)
                 {
@@ -174,8 +172,9 @@ namespace ExpenseAssistant.Application.Utils.Implements
                 {
                     daysToAdd = (7 * numberOfPeriods) + (7 - (int)todayDow) + (int)nextDow; // daysToAdd = (7 * 1) + (7 - 5) + 1 = 9 (case Monday, Friday)
                 }
-                return currentDate.Date.AddDays(daysToAdd);
             }
+            var resultDate = currentDate.Date.AddDays(daysToAdd);
+            return new DateTimeOffset(resultDate, currentDate.Offset);
         }
 
         public static DateTimeOffset CalculateNextTransactionDate(DateTimeOffset now, PeriodicTransaction transaction)
