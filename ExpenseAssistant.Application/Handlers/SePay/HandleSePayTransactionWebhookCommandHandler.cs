@@ -126,11 +126,30 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 						{
 							var saving = await _unitOfWork.GetRepository<SavingGoal>()
 								.Entities
-								.FirstOrDefaultAsync(sg => sg.WalletId == wallet.Id, cancellationToken);
+								.FirstOrDefaultAsync(sg => sg.WalletId == wallet.Id && sg.Status == SavingGoalStatus.Active.ToString(), cancellationToken);
 
 							category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
 										c.Type == CategoryType.ReceiveSaving.ToString()
 										: c.Type == CategoryType.TransferSaving.ToString());
+
+							if (saving == null)
+							{
+								var request = new Transaction
+								{
+									Amount = webhook.TransferAmount,
+									Note = webhook.Content,
+									TransactionDate = (DateTimeOffset)ParseTransactionDate(webhook.TransactionDate)!,
+									UserId = wallet.UserId,
+									WalletId = wallet.Id,
+									CategoryId = category!.Id
+								};
+
+								var transactionMap = _mapper.Map<Transaction>(request);
+								await _unitOfWork.GetRepository<Transaction>().InsertAsync(transactionMap);
+								await _unitOfWork.SaveAsync();
+								_unitOfWork.CommitTransaction();
+								return;
+							}
 
 							if (webhook.TransferType == "in")
 							{

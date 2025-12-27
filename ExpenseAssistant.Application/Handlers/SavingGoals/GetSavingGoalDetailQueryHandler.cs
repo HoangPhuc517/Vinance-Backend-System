@@ -33,13 +33,36 @@ namespace ExpenseAssistant.Application.Handlers.SavingGoals
 				int magnitude = (int)Math.Pow(10, Math.Max(0, (int)Math.Floor(Math.Log10((double)maxAmount)) - 2));
 				decimal roundedMax = Math.Ceiling(maxAmount / magnitude) * magnitude;
 
+				var dailyTransactions = savingGoal.Transactions
+					.GroupBy(t => t.CreatedTime.Date)
+					.Select(g => new
+					{
+						Date = g.Key,
+						DailyAmount = g.Sum(t => t.Amount)
+					})
+					.OrderBy(x => x.Date)
+					.ToList();
+
+				var chartValues = new List<ColumnValue>();
+				decimal cumulativeSum = 0;
+
+				foreach (var dailyTrans in dailyTransactions)
+				{
+					cumulativeSum += dailyTrans.DailyAmount;
+					chartValues.Add(new ColumnValue
+					{
+						Label = dailyTrans.Date.ToString("dd/MM/yyyy"),
+						TotalSavingAmount = cumulativeSum
+					});
+				}
+
 				var result = new GetSavingGoalDetailResponse
 				{
 					Sumaries = _mapper.Map<SavingSumary>(savingGoal),
                     Statistic = new StatisticS
                     {
 						MaxAmount = roundedMax,
-						ChartValue = _mapper.Map<List<ColumnValue>>(savingGoal.Transactions)
+						ChartValue = chartValues
 					}
 				};
 
