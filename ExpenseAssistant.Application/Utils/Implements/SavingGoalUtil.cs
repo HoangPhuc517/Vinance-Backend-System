@@ -107,20 +107,20 @@
         /// <summary>
         /// Generates notification message when Saving Goal reaches milestones (50%, 80%, 100%)
         /// </summary>
-        public static string GenerateSavingGoalNotificationMessage(decimal amountAvailable, decimal targetAmount, decimal oldAmountAvailable)
+        public static string GenerateSavingGoalNotificationMessage(decimal amountAvailable, decimal targetAmount)
         {
             // Thông báo 100% - Hoàn thành mục tiêu
-            if (amountAvailable >= targetAmount && oldAmountAvailable < targetAmount)
+            if (amountAvailable >= targetAmount)
             {
                 return "Chúc mừng! Bạn đã hoàn thành mục tiêu tiết kiệm.";
             }
             // Thông báo 80% - Gần hoàn thành
-            else if (amountAvailable >= targetAmount * 0.8m && oldAmountAvailable < targetAmount * 0.8m)
+            else if (amountAvailable >= targetAmount * 0.8m)
             {
                 return "Tuyệt vời! Bạn đã tiết kiệm được 80% mục tiêu rồi.";
             }
             // Thông báo 50% - Đạt nửa chặng đường
-            else if (amountAvailable >= targetAmount * 0.5m && oldAmountAvailable < targetAmount * 0.5m)
+            else if (amountAvailable >= targetAmount * 0.5m)
             {
                 return "Bạn đã tiết kiệm được 50% mục tiêu. Cố lên!";
             }
@@ -152,13 +152,9 @@
                 if (savingGoalEntity == null)
                     return (users, notifications);
 
-                var oldAmountAvailable = savingGoalEntity.AmountAvailable;
-                savingGoalEntity.AmountAvailable += transaction.Amount;
-
                 var message = GenerateSavingGoalNotificationMessage(
                     savingGoalEntity.AmountAvailable,
-                    savingGoalEntity.TargetAmount,
-                    oldAmountAvailable);
+                    savingGoalEntity.TargetAmount);
 
                 if (!string.IsNullOrEmpty(message))
                 {
@@ -174,8 +170,6 @@
                         .SelectMany(u => u.UserDevices.Select(d => d.DeviceToken))
                         .ToListAsync();
                 }
-
-                await _unitOfWork.SaveAsync();
 
                 return (users, notifications);
             }

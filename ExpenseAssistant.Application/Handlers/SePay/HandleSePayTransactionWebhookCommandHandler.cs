@@ -25,7 +25,8 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 				using var scope = _scopeFactory.CreateScope();
 				var _mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
 				var _unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-				try
+				var _eventPublisher = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
+                try
 				{
 					_unitOfWork.BeginTransaction();
 
@@ -189,10 +190,16 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 					wallet.Balance = webhook.Accumulated;
 					await _unitOfWork.GetRepository<Wallet>().UpdateAsync(wallet);
 
-					await _unitOfWork.SaveAsync();
+                    transaction.MarkCreated();
+                    var domainEvents = transaction.DomainEvents.ToList();
+                    transaction.ClearDomainEvents();
+
+                    await _unitOfWork.SaveAsync();
 
 					_unitOfWork.CommitTransaction();
-				}
+
+                    _eventPublisher.PublishInBackground(domainEvents);
+                }
 				catch
 				{
 					_unitOfWork.RollBack();
