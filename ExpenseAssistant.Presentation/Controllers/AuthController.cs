@@ -10,7 +10,7 @@ namespace ExpenseAssistant.Presentation.Controllers
 {
 	[Route("api/auth")]
 	[ApiController]
-	public class AuthController(ISender sender, IJwtTokenService jwtTokenService, IUserContextService userContextService, UserManager<User> userManager, IOptions<OAuthOptions> oauthOptions) : ControllerBase
+	public class AuthController(ISender sender, IJwtTokenService jwtTokenService, IUserContextService userContextService, UserManager<User> userManager, IOptions<OAuthOptions> oauthOptions, IOptions<SendGridOptions> emailOptions) : ControllerBase
 	{
 		[HttpPost("login")]
 		[SwaggerRequestExample(typeof(LoginRequest), typeof(LoginRequestExample))]
@@ -33,13 +33,21 @@ namespace ExpenseAssistant.Presentation.Controllers
 
 		[AllowAnonymous]
 		[HttpGet("confirm-email")]
-		public async Task<ActionResult<string>> ConfirmEmail([FromQuery] ConfirmEmailRequest request)
+		public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailRequest request)
 		{
 			var command = new ConfirmEmailCommand(request);
 
 			var result = await sender.Send(command);
-			return result;
-		}
+			var returnLink = emailOptions.Value;
+            if (result == SuccessMessages.SuccessMessageConfirmEmail)
+			{
+				return Redirect(returnLink.ConfirmSuccessReturn);
+			}
+			else
+			{
+				return Redirect(returnLink.ConfirmFailReturn);
+            }
+        }
 
 		[HttpGet("oauth-login")]
 		public IActionResult OAuthLogin(OAuthProvider provider)

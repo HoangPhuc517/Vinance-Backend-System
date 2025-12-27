@@ -46,7 +46,8 @@ namespace ExpenseAssistant.Tests.Presentation
 			Mock<IJwtTokenService>? jwtTokenServiceMock = null,
 			Mock<IUserContextService>? userContextServiceMock = null,
 			Mock<UserManager<User>>? userManagerMock = null,
-			Mock<IOptions<OAuthOptions>>? oauthOptionsMock = null)
+			Mock<IOptions<OAuthOptions>>? oauthOptionsMock = null,
+			Mock<IOptions<SendGridOptions>>? emailOptionsMock = null)
 		{
 			senderMock ??= CreateSenderMock();
 			jwtTokenServiceMock ??= CreateJwtTokenServiceMock();
@@ -59,7 +60,8 @@ namespace ExpenseAssistant.Tests.Presentation
 				jwtTokenServiceMock.Object,
 				userContextServiceMock.Object,
 				userManagerMock.Object,
-				oauthOptionsMock.Object);
+				oauthOptionsMock.Object,
+				emailOptionsMock.Object);
 
 			// Setup HttpContext for controller
 			var httpContext = new DefaultHttpContext();

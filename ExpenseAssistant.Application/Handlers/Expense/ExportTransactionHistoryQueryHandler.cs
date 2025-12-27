@@ -3,6 +3,7 @@ using OfficeOpenXml;
 using ExpenseAssistant.Application.Utils.Interface;
 using OfficeOpenXml.Style;
 using System.Drawing;
+using AutoMapper.Configuration.Annotations;
 
 namespace ExpenseAssistant.Application.Handlers.Expense
 {
@@ -34,6 +35,9 @@ namespace ExpenseAssistant.Application.Handlers.Expense
             {
                 var userId = _userContextService.GetUserId();
 
+                var startDate = DateTimeHelper.ParseToUtc(request.StartDate);
+                var endDate = DateTimeHelper.ParseToUtc(request.EndDate);
+
                 var wallets = await _unitOfWork.GetRepository<Wallet>()
                                                .Entities
                                                .Include(_ => _.WalletType)
@@ -41,7 +45,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                                                .Where(w => w.UserId == userId && !w.DeletedTime.HasValue)
                                                .ToListAsync(cancellationToken);
 
-                // Cấu hình License EPPlus
                 ExcelPackage.License.SetNonCommercialPersonal("Vinance");
 
                 using (var package = new ExcelPackage())
@@ -52,7 +55,10 @@ namespace ExpenseAssistant.Application.Handlers.Expense
 
                         var transactionHistories = await _unitOfWork.GetRepository<Transaction>()
                                                         .Entities
-                                                        .Where(t => t.WalletId == wallet.Id && !t.DeletedTime.HasValue)
+                                                        .Where(t => t.WalletId == wallet.Id 
+                                                                 && !t.DeletedTime.HasValue
+                                                                 && (startDate == null || t.TransactionDate >= startDate)
+                                                                 && (endDate == null || t.TransactionDate <= endDate))
                                                         .ToListAsync(cancellationToken);
                         var transactionHistoryParse = _mapper.Map<List<TransactionHistoryExcel>>(transactionHistories);
 

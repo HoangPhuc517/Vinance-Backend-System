@@ -2,13 +2,16 @@
 using DotNetEnv;
 using ExpenseAssistant.Infrastructure.Background.Jobs;
 using ExpenseAssistant.Infrastructure.Serialization;
-using System.Globalization;
-using System.Text.Json.Serialization;
+using ExpenseAssistant.Presentation.Hangfire;
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
+using Hangfire;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using OfficeOpenXml;
+using System.Globalization;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +44,7 @@ builder.Services.AddSession(options =>
 });
 
 builder.Services.AddConfig(builder.Configuration);
+builder.Services.AddHangfireServer();
 
 builder.Services.AddSwaggerGen();
 
@@ -163,14 +167,17 @@ if (app.Environment.IsProduction())
     app.UseHttpsRedirection();
 }
 
-
 app.UseMiddleware<GlobalExceptionMiddleware>();
+
+app.UseRouting();
 
 app.UseSession();
 
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.UseHangfireDashboard("/hangfire");
 
 app.UseMiddleware<MaintenanceMiddleware>();
 
