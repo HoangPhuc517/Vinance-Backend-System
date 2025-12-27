@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Utils.Implements
+﻿using ExpenseAssistant.Application.Background;
+
+namespace ExpenseAssistant.Application.Utils.Implements
 {
     public class PeriodicTransationUtil : IPeriodicTransationUtil
     {
@@ -6,45 +8,63 @@
         private readonly ILogger<PeriodicTransationUtil> _logger;
         private readonly TimeProvider _timeProvider;
         private readonly IFirebaseService _firebaseService;
-        public PeriodicTransationUtil(IUnitOfWork unitOfWork, ILogger<PeriodicTransationUtil> logger, TimeProvider timeProvider, IFirebaseService firebaseService)
+        private readonly IEventPublisher _eventPublisher;
+        private readonly IBalanceUtil _balanceUtil;
+        private readonly ICategoryUtil _categoryUtil;
+
+        public PeriodicTransationUtil(IUnitOfWork unitOfWork, ILogger<PeriodicTransationUtil> logger, TimeProvider timeProvider, IFirebaseService firebaseService, IEventPublisher eventPublisher, IBalanceUtil balanceUtil, ICategoryUtil categoryUtil)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _timeProvider = timeProvider;
             _firebaseService = firebaseService;
+            _eventPublisher = eventPublisher;
+            _balanceUtil = balanceUtil;
+            _categoryUtil = categoryUtil;
         }
 
         public async Task CheckAndCreateTransaction()
         {
-            _unitOfWork.BeginTransaction();
-            try
+            var now = _timeProvider.GetUtcNow();
+            var periodicTransactions = await _unitOfWork.GetRepository<PeriodicTransaction>()
+                .Entities
+                .Where(p => p.TransactionDate.Date == now.Date && !p.DeletedTime.HasValue && p.IsActive)
+                .ToListAsync();
+
+            foreach (var transaction in periodicTransactions)
             {
-                var now = _timeProvider.GetUtcNow();
-                var periodicTransactions = await _unitOfWork.GetRepository<PeriodicTransaction>()
+                var cateOfTran = await _categoryUtil.GetCategoryAsync(transaction.CategoryId);
+
+                var balanceAction = cateOfTran.Type.GetFlowDirection() == FlowDirection.Income
+                                                                    ? BalanceEnum.Plus
+                                                                    : BalanceEnum.Minus;
+
+                var walletId = await _unitOfWork.GetRepository<Wallet>()
                     .Entities
-                    .Where(p => p.TransactionDate.Date == now.Date && !p.DeletedTime.HasValue && p.IsActive)
-                    .ToListAsync();
+                    .Where(c => c.UserId == transaction.UserId
+                        && c.WalletType.Code == WalletTypeCodeEnum.CASH.ToString()
+                        && !c.DeletedTime.HasValue)
+                    .Select(c => c.Id)
+                    .FirstOrDefaultAsync();
 
-                foreach (var transaction in periodicTransactions)
+                var newTransaction = new Transaction
                 {
-                    var walletId = await _unitOfWork.GetRepository<Wallet>()
-                        .Entities
-                        .Where(c => c.UserId == transaction.UserId
-                            && c.WalletType.Code == WalletTypeCodeEnum.CASH.ToString()
-                            && !c.DeletedTime.HasValue)
-                        .Select(c => c.Id)
-                        .FirstOrDefaultAsync();
+                    UserId = transaction.UserId,
+                    Amount = transaction.Amount,
+                    CategoryId = transaction.CategoryId,
+                    TransactionDate = transaction.TransactionDate,
+                    WalletId = walletId,
+                };
 
-                    var newTransaction = new Transaction
-                    {
-                        UserId = transaction.UserId,
-                        Amount = transaction.Amount,
-                        CategoryId = transaction.CategoryId,
-                        TransactionDate = transaction.TransactionDate,
-                        WalletId = walletId,
-                    };
 
+                List<IDomainEvent> domainEvents = null;
+
+                _unitOfWork.BeginTransaction();
+
+                try
+                {
                     await _unitOfWork.GetRepository<Transaction>().InsertAsync(newTransaction);
+                    await _balanceUtil.AdjustBalanceForWalletAsync(walletId, transaction.Amount, balanceAction);
 
                     // Kiểm tra và cập nhật số lần lặp lại hiện tại
                     if (transaction.NumberOfRepetitions != null)
@@ -68,19 +88,38 @@
                     }
                     transaction.TransactionDate = nextTransactionDate.ToUniversalTime();
 
-                    var userDevices = await _unitOfWork.GetRepository<PeriodicTransaction>()
+                    newTransaction.MarkCreated();
+                    domainEvents = newTransaction.DomainEvents.ToList();
+                    newTransaction.ClearDomainEvents();
+                    await _unitOfWork.SaveAsync();
+
+                    _unitOfWork.CommitTransaction();
+                }
+                catch (Exception ex)
+                {
+                    _unitOfWork.RollBack();
+                    _logger.LogError(ex, "Lỗi khi tạo giao dịch định kỳ ID: {Id}", transaction.Id);
+                    continue;
+                }
+
+                if (domainEvents != null)
+                {
+                    _eventPublisher.PublishInBackground(domainEvents);
+                }
+
+                try
+                {
+                    var userDevices = await _unitOfWork.GetRepository<UserDevice>()
                         .Entities
-                        .Where(pt => pt.Id == transaction.Id
-                            && !pt.DeletedTime.HasValue)
-                        .SelectMany(pt => pt.User.UserDevices)
+                        .Where(ud => ud.UserId == transaction.UserId)
                         .ToListAsync();
 
                     foreach (var device in userDevices)
                     {
                         await _firebaseService.SendNotificationAsync(
-                            device.DeviceToken, 
-                            "Giao dịch định kỳ được tạo", 
-                            $"Giao dịch định kỳ của bạn đã được tạo.",
+                            device.DeviceToken,
+                            "Giao dịch định kỳ được tạo",
+                            $"Giao dịch định kỳ '{cateOfTran.Name}' của bạn đã được tạo.",
                             new Dictionary<string, string>
                             {
                                 ["transactionId"] = newTransaction.Id.ToString()
@@ -88,16 +127,13 @@
                         );
                     }
                 }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Giao dịch {Id} đã tạo nhưng gửi thông báo thất bại.", newTransaction.Id);
+                }
+            }
 
-                await _unitOfWork.SaveAsync();
-                _unitOfWork.CommitTransaction();
-            }
-            catch (Exception ex)
-            {
-                _unitOfWork.RollBack();
-                _logger.LogError(ex, "Failed to Check and Update Event Status. {GmailMessage}", ex.Message);
-                throw new BaseException(StatusCodes.Status500InternalServerError, ErrorMessages.ErrorMessageInternalServerError);
-            }
+
         }
 
         public static DateTimeOffset GetNextMultiWeeklyDate(DateTimeOffset currentDate, IEnumerable<DayOfWeek> dayOfWeeks, int numberOfPeriods)

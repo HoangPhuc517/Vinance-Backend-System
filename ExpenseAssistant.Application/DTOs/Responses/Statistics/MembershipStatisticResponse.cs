@@ -7,8 +7,8 @@
 		public DateTimeOffset EndDate { get; set; }
 		public bool IsAutoRenew { get; set; } = false;
 		public string Source { get; set; } = null!;
-		public DateTimeOffset CreatedTime { get; set; }
-		public Buyer buyer { get; set; } = null!;
+		public string CreatedTime { get; set; } = null!;
+        public Buyer buyer { get; set; } = null!;
 		public Plan plan { get; set; } = null!;
 		
 	}
