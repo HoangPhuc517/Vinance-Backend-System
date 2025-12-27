@@ -1,5 +1,6 @@
 using ExpenseAssistant.Application.Background;
 using ExpenseAssistant.Application.Commands.SePay;
+using System.Formats.Tar;
 using System.Globalization;
 using System.Text;
 
@@ -109,20 +110,18 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 
 					Guid? targetSavingGoalId = null;
 
+					var isSaving = wallet!.WalletType.Code == WalletTypeCodeEnum.SAVINGS.ToString();
 
 
-					if (category == null)
+					if (category == null && !isSaving)
 					{
+						
 						category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
 						c.Type == CategoryType.ReceiveBank.ToString()
 						: c.Type == CategoryType.TransferBank.ToString());
-						targetSavingGoalId = category!.Id;
 					}
 					else
 					{
-						var isSaving = wallet!.WalletType.Code == WalletTypeCodeEnum.SAVINGS.ToString();
-						var isInternalTranfer = category.Type == CategoryType.InternalTransferOut.ToString();
-
 						if (isSaving)
 						{
 							var saving = await _unitOfWork.GetRepository<SavingGoal>()
@@ -140,19 +139,23 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 								{
 									saving.Status = SavingGoalStatus.Completed.ToString();
 								}
-								targetSavingGoalId = saving.Id;
 								await _unitOfWork.GetRepository<SavingGoal>().UpdateAsync(saving);
 							}
+
+							targetSavingGoalId = saving!.Id;
 						}
 
-						if (isInternalTranfer)
-						{
-							category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
-										c.Type == CategoryType.InternalTransferIn.ToString()
-						: c.Type == CategoryType.InternalTransferOut.ToString());   // cần sửa khi có InternalTranferIn && InternalTranferOut
-						}
+						if (category != null)
+                        {
+							var isInternalTranfer = category.Type == CategoryType.InternalTransferOut.ToString();
 
-						targetSavingGoalId = category!.Id;
+							if (isInternalTranfer)
+							{
+								category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
+											c.Type == CategoryType.InternalTransferIn.ToString()
+							: c.Type == CategoryType.InternalTransferOut.ToString());
+							}
+						}
 					}
 
 					var transactionRequest = new Transaction
@@ -164,8 +167,13 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 						WalletId = wallet.Id,
 						CategoryId = category!.Id
 					};
-					//Luôn tạo transaction
-					var transaction = _mapper.Map<Transaction>(transactionRequest);
+
+                    if (targetSavingGoalId != null)
+                    {
+						transactionRequest.SavingGoalId = targetSavingGoalId;
+					}
+                    //Luôn tạo transaction
+                    var transaction = _mapper.Map<Transaction>(transactionRequest);
 					await _unitOfWork.GetRepository<Transaction>().InsertAsync(transaction);
 
 					//nếu là cho vay thì tạo thêm debt

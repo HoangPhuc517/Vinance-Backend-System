@@ -32,6 +32,7 @@ namespace ExpenseAssistant.Application.Handlers.UserDevices
                     UserId = userId.Value,
                     DeviceToken = registerRequest.DeviceToken,
                     DeviceType = registerRequest.DeviceType ?? string.Empty,
+                    IsActive = true,
                 };
 
                 await UnitOfWork.GetRepository<UserDevice>().InsertAsync(newToken);
