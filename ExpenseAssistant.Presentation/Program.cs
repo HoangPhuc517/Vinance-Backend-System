@@ -9,7 +9,6 @@ using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
 using Microsoft.Extensions.Configuration;
 using OfficeOpenXml;
-using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,12 +29,6 @@ builder.Services.AddHttpClient();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
-// Configure Data Protection for Azure (để persist cookies khi app restart)
-var dataProtectionPath = Path.Combine(builder.Environment.ContentRootPath, "DataProtection-Keys");
-builder.Services.AddDataProtection()
-    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionPath))
-    .SetApplicationName("ExpenseAssistant");
-
 // Configure session for state parameter security
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -43,18 +36,8 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromMinutes(30);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
-    
-    // Trên production (HTTPS), cần SameSite=None để OAuth redirect hoạt động
-    if (builder.Environment.IsProduction())
-    {
-        options.Cookie.SameSite = SameSiteMode.None;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-    }
-    else
-    {
-        options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-    }
+    options.Cookie.SameSite = SameSiteMode.Lax; // Allow session cookie to be sent during OAuth redirects
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // Use HTTPS in production
 });
 
 builder.Services.AddConfig(builder.Configuration);

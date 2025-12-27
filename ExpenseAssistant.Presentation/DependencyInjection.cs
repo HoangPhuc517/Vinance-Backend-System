@@ -99,7 +99,6 @@ namespace ExpenseAssistant.Presentation
 
 		public static void AddAuthenticationBearer(this IServiceCollection services, IConfiguration configuration)
 		{
-			var isProduction = configuration.GetValue<bool>("IsProduction", false);
 
 			services.AddAuthentication(options =>
 			{
@@ -164,23 +163,7 @@ namespace ExpenseAssistant.Presentation
 					}
 				};
 			})
-			.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
-			{
-				// Cấu hình cookie cho OAuth trên production
-				options.Cookie.HttpOnly = true;
-				options.Cookie.IsEssential = true;
-				
-				if (isProduction)
-				{
-					options.Cookie.SameSite = SameSiteMode.None;
-					options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-				}
-				else
-				{
-					options.Cookie.SameSite = SameSiteMode.Lax;
-					options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-				}
-			})
+			.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme)
 			.AddGoogle("Google", googleOptions =>
 			{
 				googleOptions.ClientId = configuration["Google:ClientId"];
@@ -195,21 +178,6 @@ namespace ExpenseAssistant.Presentation
 				googleOptions.ClaimActions.MapJsonKey(ClaimTypes.Name, "name");
 				googleOptions.ClaimActions.MapJsonKey(ClaimTypes.Email, "email");
 				googleOptions.ClaimActions.MapJsonKey("picture", "picture");
-				
-				// Cấu hình Correlation Cookie cho OAuth flow
-				googleOptions.CorrelationCookie.HttpOnly = true;
-				googleOptions.CorrelationCookie.IsEssential = true;
-				
-				if (isProduction)
-				{
-					googleOptions.CorrelationCookie.SameSite = SameSiteMode.None;
-					googleOptions.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
-				}
-				else
-				{
-					googleOptions.CorrelationCookie.SameSite = SameSiteMode.Lax;
-					googleOptions.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-				}
 			})
 			.AddFacebook("Facebook", opt =>
 			{
@@ -228,21 +196,6 @@ namespace ExpenseAssistant.Presentation
 						? urlProp.GetString()
 						: null;
 				});
-				
-				// Cấu hình Correlation Cookie cho OAuth flow
-				opt.CorrelationCookie.HttpOnly = true;
-				opt.CorrelationCookie.IsEssential = true;
-				
-				if (isProduction)
-				{
-					opt.CorrelationCookie.SameSite = SameSiteMode.None;
-					opt.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
-				}
-				else
-				{
-					opt.CorrelationCookie.SameSite = SameSiteMode.Lax;
-					opt.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-				}
 			});
 		}
 		public static void AddCors(this IServiceCollection services)
