@@ -34,7 +34,7 @@ namespace ExpenseAssistant.Tests.Application.AdminStatistic
                             EndDate = m.EndDate ?? DateTimeOffset.UtcNow,
                             IsAutoRenew = m.IsAutoRenew,
                             Source = m.Source,
-                            CreatedTime = m.CreatedTime,
+                            CreatedTime = m.CreatedTime.ToString(),
                             buyer = new Buyer
                             {
                                 FullName = m.User.FullName,

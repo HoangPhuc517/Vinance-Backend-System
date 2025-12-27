@@ -27,6 +27,9 @@
             // Mock repository PeriodicTransaction
             var periodicRepoMock = MockingHelper.CreateMock<IGenericRepository<PeriodicTransaction>>();
             var transactionRepoMock = MockingHelper.CreateMock<IGenericRepository<Transaction>>();
+            var eventPublisherMock = MockingHelper.CreateMock<IEventPublisher>();
+            var balanceUtilMock = MockingHelper.CreateMock<IBalanceUtil>();
+            var categoryUtilMock = MockingHelper.CreateMock<ICategoryUtil>();
 
             var periodicList = new List<PeriodicTransaction> { periodicDaily, periodicMonthly, periodicYearly };
 
@@ -46,7 +49,7 @@
                 .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
                 .Returns(Task.CompletedTask);
 
-            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object, firebaseServiceMock.Object);
+            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object, firebaseServiceMock.Object, eventPublisherMock.Object, balanceUtilMock.Object, categoryUtilMock.Object);
 
             // Act
             await util.CheckAndCreateTransaction();
@@ -87,6 +90,9 @@
             // Mock repository PeriodicTransaction
             var periodicRepoMock = MockingHelper.CreateMock<IGenericRepository<PeriodicTransaction>>();
             var transactionRepoMock = MockingHelper.CreateMock<IGenericRepository<Transaction>>();
+            var eventPublisherMock = MockingHelper.CreateMock<IEventPublisher>();
+            var balanceUtilMock = MockingHelper.CreateMock<IBalanceUtil>();
+            var categoryUtilMock = MockingHelper.CreateMock<ICategoryUtil>();
 
             var periodicList = new List<PeriodicTransaction> { periodicDaily, periodicMonthly, periodicYearly };
 
@@ -106,7 +112,7 @@
                 .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
                 .Returns(Task.CompletedTask);
 
-            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object, firebaseServiceMock.Object);
+            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object, firebaseServiceMock.Object, eventPublisherMock.Object, balanceUtilMock.Object, categoryUtilMock.Object);
 
             // Act
             await util.CheckAndCreateTransaction();
@@ -152,6 +158,9 @@
             // Mock repository PeriodicTransaction
             var periodicRepoMock = MockingHelper.CreateMock<IGenericRepository<PeriodicTransaction>>();
             var transactionRepoMock = MockingHelper.CreateMock<IGenericRepository<Transaction>>();
+            var eventPublisherMock = MockingHelper.CreateMock<IEventPublisher>();
+            var balanceUtilMock = MockingHelper.CreateMock<IBalanceUtil>();
+            var categoryUtilMock = MockingHelper.CreateMock<ICategoryUtil>();
 
             var periodicList = new List<PeriodicTransaction> { periodicDaily, periodicMonthly, periodicYearly };
 
@@ -171,7 +180,7 @@
                 .Setup(f => f.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null))
                 .Returns(Task.CompletedTask);
 
-            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object, firebaseServiceMock.Object);
+            var util = new PeriodicTransationUtil(unitOfWorkMock.Object, CreateLogger<PeriodicTransationUtil>(), timeProviderMock.Object, firebaseServiceMock.Object, eventPublisherMock.Object, balanceUtilMock.Object, categoryUtilMock.Object);
 
             // Act
             await util.CheckAndCreateTransaction();
