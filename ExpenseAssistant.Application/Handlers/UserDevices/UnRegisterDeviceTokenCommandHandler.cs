@@ -16,7 +16,7 @@ namespace ExpenseAssistant.Application.Handlers.UserDevices
             {
                 if (existingToken != null)
                 {
-                    await UnitOfWork.GetRepository<UserDevice>().DeleteAsync(existingToken, cancellationToken);
+                    await UnitOfWork.GetRepository<UserDevice>().DeleteAsync(existingToken.Id, cancellationToken);
                 }
                 else
                 {
