@@ -50,6 +50,15 @@ namespace ExpenseAssistant.Presentation.Controllers
 
             return Ok(membershipInfo);
         }
+
+        [HttpGet("{id}/membership-history")]
+        public async Task<ActionResult<SubscriptionMembershipHistoryResponse>> GetSubscriptionMembershipHistory(Guid id)
+        {
+          
+                var query = new GetSubscriptionMembershipHistoryQuery(id);
+                var result = await _sender.Send(query);
+                return Ok(result);
+        }
     }
 }
 

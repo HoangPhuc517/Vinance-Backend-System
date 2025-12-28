@@ -112,59 +112,6 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                 {
                     var amountDiff = param.Amount - expense.Amount;
 
-                    // ---- EVENT ----
-                    if (param.EventId.HasValue)
-                    {
-                        if (expense.EventId != param.EventId)
-                        {
-                            var checkExistEvent = await _unitOfWork.GetRepository<Event>()
-                                .Entities
-                                .AnyAsync(e => e.Id == expense.EventId
-                                           && e.Status == EventStatus.Completed.ToString()
-                                           && !e.DeletedTime.HasValue,
-                                        cancellationToken);
-
-                            if (checkExistEvent)
-                            {
-                                throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventCompletedCannotUpdate);
-                            }
-                        }
-                        var eventEntity = await _unitOfWork.GetRepository<Event>()
-                                                       .Entities
-                                                       .FirstOrDefaultAsync(e => e.Id == param.EventId.Value
-                                                                              && e.Status == EventStatus.Active.ToString()
-                                                                              && !e.DeletedTime.HasValue,
-                                                                           cancellationToken);
-                        var isOwner = eventEntity?.UserId == userId;
-
-                        var isMember = await _unitOfWork.GetRepository<EventMember>()
-                            .Entities
-                            .AnyAsync(em =>
-                                em.EventId == param.EventId.Value &&
-                                em.UserId == userId &&
-                                !em.DeletedTime.HasValue,
-                                cancellationToken);
-
-                        if (!isOwner && !isMember)
-                        {
-                            throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventInValid);
-                        }
-
-                        if (eventEntity != null)
-                        {
-                            ValidateDateRange(
-                                newDate,
-                                expense.TransactionDate,
-                                eventEntity.StartDate,
-                                eventEntity.EndDate,
-                                "Event",
-                                eventEntity.Id
-                            );
-
-                            expense.EventId = param.EventId;
-                        }
-                    }
-
                     // ---- UPDATE BALANCE ----
                     var balanceAction = transactionCategory.Type.GetFlowDirection() == FlowDirection.Income
                         ? BalanceEnum.Plus
@@ -173,8 +120,61 @@ namespace ExpenseAssistant.Application.Handlers.Expense
                     await _balanceUtil.AdjustBalanceForWalletAsync(expense.WalletId, amountDiff, balanceAction);
                 }
 
+                // ---- EVENT ----
+                if (param.EventId.HasValue)
+                {
+                    if (expense.EventId != param.EventId)
+                    {
+                        var checkExistEventInValidate = await _unitOfWork.GetRepository<Event>()
+                            .Entities
+                            .AnyAsync(e => e.Id == expense.EventId
+                                       && e.Status != EventStatus.Active.ToString()
+                                       && !e.DeletedTime.HasValue,
+                                    cancellationToken);
+
+                        if (checkExistEventInValidate)
+                        {
+                            throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventCompletedCannotUpdate);
+                        }
+                    }
+                    var eventEntity = await _unitOfWork.GetRepository<Event>()
+                                                   .Entities
+                                                   .FirstOrDefaultAsync(e => e.Id == param.EventId.Value
+                                                                          && e.Status == EventStatus.Active.ToString()
+                                                                          && !e.DeletedTime.HasValue,
+                                                                       cancellationToken);
+                    var isOwner = eventEntity?.UserId == userId;
+
+                    var isMember = await _unitOfWork.GetRepository<EventMember>()
+                        .Entities
+                        .AnyAsync(em =>
+                            em.EventId == param.EventId.Value &&
+                            em.UserId == userId &&
+                            !em.DeletedTime.HasValue,
+                            cancellationToken);
+
+                    if (!isOwner && !isMember)
+                    {
+                        throw new BaseException(StatusCodes.Status400BadRequest, ErrorMessages.ErrorMessageEventInValid);
+                    }
+
+                    if (eventEntity != null)
+                    {
+                        ValidateDateRange(
+                            newDate,
+                            expense.TransactionDate,
+                            eventEntity.StartDate,
+                            eventEntity.EndDate,
+                            "Event",
+                            eventEntity.Id
+                        );
+
+                        expense.EventId = param.EventId;
+                    }
+                }
+
                 // ------------------ UPDATE EXPENSE ------------------
-                
+
                 var oldAmount = expense.Amount;
                 var oldTransactionDate = expense.TransactionDate;
                 var oldCategoryId = expense.CategoryId;

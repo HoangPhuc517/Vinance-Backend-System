@@ -8,27 +8,19 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 {
 	public class HandleSePayTransactionWebhookCommandHandler : IRequestHandler<HandleSePayTransactionWebhookCommand>
 	{
-		private readonly ILogger<HandleSePayTransactionWebhookCommandHandler> _logger;
-		private readonly IBackgroundTaskQueue _taskQueue;
-		private readonly IServiceScopeFactory _scopeFactory;
+		private readonly IUnitOfWork _unitOfWork;
+		private readonly IMapper _mapper;
+		private readonly IEventPublisher _event;
 
-		public HandleSePayTransactionWebhookCommandHandler(ILogger<HandleSePayTransactionWebhookCommandHandler> logger, IMapper mapper, IBackgroundTaskQueue taskQueue, IServiceScopeFactory scopeFactory)
+		public HandleSePayTransactionWebhookCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, IEventPublisher @event)
 		{
-			_logger = logger;
-			_taskQueue = taskQueue;
-			_scopeFactory = scopeFactory;
+			_unitOfWork = unitOfWork;
+			_mapper = mapper;
+			_event = @event;
 		}
 
 		public async Task Handle(HandleSePayTransactionWebhookCommand request, CancellationToken cancellationToken)
 		{
-			_taskQueue.QueueBackgroundWorkItem(async token =>
-			{
-				using var scope = _scopeFactory.CreateScope();
-				var _mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
-				var _unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-				var _eventPublisher = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
-                try
-				{
 					_unitOfWork.BeginTransaction();
 
 					var webhook = request.WebhookRequest;
@@ -103,7 +95,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 													Type = c.Type
 												});
 
-					var categoriesResult = await defaultQuery.Concat(personalQuery).ToListAsync(token);
+					var categoriesResult = await defaultQuery.Concat(personalQuery).ToListAsync();
 
 					var normalizedContent = RemoveDiacritics(webhook.Content);
 					var category = categoriesResult.FirstOrDefault(c => normalizedContent.Equals(RemoveDiacritics(c.Name)));
@@ -126,11 +118,30 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 						{
 							var saving = await _unitOfWork.GetRepository<SavingGoal>()
 								.Entities
-								.FirstOrDefaultAsync(sg => sg.WalletId == wallet.Id, cancellationToken);
+								.FirstOrDefaultAsync(sg => sg.WalletId == wallet.Id && sg.Status == SavingGoalStatus.Active.ToString(), cancellationToken);
 
 							category = categoriesResult.FirstOrDefault(c => webhook.TransferType == "in" ?
 										c.Type == CategoryType.ReceiveSaving.ToString()
 										: c.Type == CategoryType.TransferSaving.ToString());
+
+							if (saving == null)
+							{
+								var requestt = new Transaction
+								{
+									Amount = webhook.TransferAmount,
+									Note = webhook.Content,
+									TransactionDate = (DateTimeOffset)ParseTransactionDate(webhook.TransactionDate)!,
+									UserId = wallet.UserId,
+									WalletId = wallet.Id,
+									CategoryId = category!.Id
+								};
+
+								var transactionMap = _mapper.Map<Transaction>(requestt);
+								await _unitOfWork.GetRepository<Transaction>().InsertAsync(transactionMap);
+								await _unitOfWork.SaveAsync();
+								_unitOfWork.CommitTransaction();
+								return;
+							}
 
 							if (webhook.TransferType == "in")
 							{
@@ -206,16 +217,9 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 
 					_unitOfWork.CommitTransaction();
 
-                    _eventPublisher.PublishInBackground(domainEvents);
-                }
-				catch
-				{
-					_unitOfWork.RollBack();
-					_logger.LogError("CreateSavingGoalTran: An error occurred while creating saving goal transaction for user.");
-				}
-			});
-		}
-
+                    _event.PublishInBackground(domainEvents);
+               
+			}
 		private DateTimeOffset? ParseTransactionDate(string? transactionDate)
 		{
 			if (string.IsNullOrWhiteSpace(transactionDate))
@@ -254,5 +258,8 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 			return stringBuilder.ToString().Normalize(NormalizationForm.FormC).ToLower();
 		}
 	}
+
+	
+	
 }
 
