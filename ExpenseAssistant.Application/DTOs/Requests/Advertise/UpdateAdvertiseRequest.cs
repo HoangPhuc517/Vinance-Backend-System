@@ -12,7 +12,6 @@
         [Required(ErrorMessage = "Đường dẫn là bắt buộc.")]
         [StringLength(255, ErrorMessage = "Đường dẫn không được vượt quá 255 ký tự.")]
         public string RedirectUrl { get; set; } = null!;
-        [FutureDate]
         [Required(ErrorMessage = "Ngày bắt đầu là bắt buộc.")]
         public DateTimeOffset StartDate { get; set; }
         [FutureDate]

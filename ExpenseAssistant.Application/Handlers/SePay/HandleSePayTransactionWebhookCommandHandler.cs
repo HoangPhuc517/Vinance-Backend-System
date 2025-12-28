@@ -95,7 +95,7 @@ namespace ExpenseAssistant.Application.Handlers.SePay
 													Type = c.Type
 												});
 
-					var categoriesResult = await defaultQuery.Concat(personalQuery).ToListAsync(token);
+					var categoriesResult = await defaultQuery.Concat(personalQuery).ToListAsync();
 
 					var normalizedContent = RemoveDiacritics(webhook.Content);
 					var category = categoriesResult.FirstOrDefault(c => normalizedContent.Equals(RemoveDiacritics(c.Name)));
