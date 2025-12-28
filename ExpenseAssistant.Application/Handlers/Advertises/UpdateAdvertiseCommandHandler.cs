@@ -1,4 +1,6 @@
-﻿namespace ExpenseAssistant.Application.Handlers.Advertises
+﻿using ExpenseAssistant.Domain.Entities;
+
+namespace ExpenseAssistant.Application.Handlers.Advertises
 {
     public class UpdateAdvertiseCommandHandler(ILogger<UpdateAdvertiseCommandHandler> logger, IUserContextService userContextService, IUnitOfWork unitOfWork, ICloudinaryService cloudinaryService) : IRequestHandler<UpdateAdvertiseCommand, bool>
     {
@@ -20,11 +22,10 @@
 
             updateAdvertise.Title = updateRequest.Title;
             updateAdvertise.Description = updateRequest.Description;
-            updateAdvertise.StartDate = updateRequest.StartDate;
-            updateAdvertise.EndDate = updateRequest.EndDate;
             updateAdvertise.RedirectUrl = updateRequest.RedirectUrl;
 
-            updateAdvertise.StartDate = new DateTimeOffset(updateAdvertise.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
+            updateAdvertise.StartDate = new DateTimeOffset(updateRequest.StartDate.Date, TimeSpan.FromHours(7)).ToUniversalTime();
+            updateAdvertise.EndDate = new DateTimeOffset(updateRequest.EndDate.Date.AddDays(1).AddTicks(-1), TimeSpan.FromHours(7)).ToUniversalTime();
             var today = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)).Date;
 
             if (updateAdvertise.StartDate > today)

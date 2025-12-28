@@ -23,8 +23,8 @@ namespace ExpenseAssistant.Infrastructure.Services
 			_logger.LogInformation("OrderId: {OrderId}, Amount: {Amount}", orderId, amount);
 			_logger.LogInformation("IpnUrl (Webhook): {IpnUrl}", _momoOptions.IpnUrl);
 			_logger.LogInformation("RedirectUrl: {RedirectUrl}", _momoOptions.RedirectUrl);
-			
-			var extraData = string.Empty;
+
+            var extraData = string.Empty;
 			var rawHash = $"accessKey={_momoOptions.AccessKey}&amount={amount}&extraData={extraData}&ipnUrl={_momoOptions.IpnUrl}&orderId={orderId}&orderInfo={orderInfo}&partnerCode={_momoOptions.PartnerCode}&redirectUrl={_momoOptions.RedirectUrl}&requestId={requestId}&requestType={_momoOptions.RequestType}";
 			
 			var signature = ComputeHmacSha256(rawHash, _momoOptions.SecretKey);

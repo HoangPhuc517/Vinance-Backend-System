@@ -86,7 +86,9 @@ namespace ExpenseAssistant.Application.Utils.Implements
                         transaction.IsActive = false;
                     }
 
-                    transaction.TransactionDate = nextTransactionDate.ToUniversalTime();
+                    var userOffset = transaction.TransactionDate.Offset;
+                    var localTime = new DateTimeOffset(nextTransactionDate.Date, userOffset);
+                    transaction.TransactionDate = localTime.ToUniversalTime();
 
                     newTransaction.MarkCreated();
                     domainEvents = newTransaction.DomainEvents.ToList();
